@@ -17,7 +17,7 @@ const DEMOS = [
 ];
 
 export function LoginPage() {
-  const { user, login, demoLogin, resendActivation, requestPasswordReset } = useStore();
+  const { user, login, demoLogin, resendActivation, requestPasswordReset, demoMode, mailEnabled } = useStore();
   const [inactive, setInactive] = useState(false);
   const nav = useNavigate();
   const loc = useLocation();
@@ -68,9 +68,11 @@ export function LoginPage() {
             {errors.form}
             {inactive && (
               <span className="mt-1 flex flex-wrap gap-3">
-                <Link to={`/inbox?to=${encodeURIComponent(email.trim().toLowerCase())}`} className="font-semibold underline">
-                  Open demo inbox
-                </Link>
+                {demoMode && (
+                  <Link to={`/inbox?to=${encodeURIComponent(email.trim().toLowerCase())}`} className="font-semibold underline">
+                    Open demo inbox
+                  </Link>
+                )}
                 <button type="button" className="font-semibold underline" onClick={async () => {
                     const r = await resendActivation(email);
                     r.ok ? toast.success('Activation e-mail sent again') : toast.error('Couldn’t send the e-mail', r.error);
@@ -150,11 +152,17 @@ export function LoginPage() {
       <Modal open={forgot} onClose={() => setForgot(false)} title="Reset your password" size="sm" footer={!resetSent ? <Button onClick={() => (isMiuEmail(resetEmail) ? void requestPasswordReset(resetEmail).then((r) => (r.ok ? setResetSent(true) : toast.error('Couldn’t send the link', r.error))) : toast.error('Enter a valid MIU email'))}>Send reset link</Button> : <Button onClick={() => setForgot(false)}>Done</Button>}>
         {resetSent ? (
           <p className="text-sm text-ink-muted">
-            If an account exists for <strong className="text-ink">{resetEmail}</strong>, a reset link is on its way.{' '}
-            <Link to={`/inbox?to=${encodeURIComponent(resetEmail.trim().toLowerCase())}`} className="font-semibold text-royal-600 underline">
-              Open the demo inbox
-            </Link>{' '}
-            to use it.
+            If an account exists for <strong className="text-ink">{resetEmail}</strong>, a reset link is on its way.
+            {mailEnabled && ' Check your e-mail, including the Spam or Junk folder.'}
+            {demoMode && (
+              <>
+                {' '}
+                <Link to={`/inbox?to=${encodeURIComponent(resetEmail.trim().toLowerCase())}`} className="font-semibold text-royal-600 underline">
+                  Open the demo inbox
+                </Link>{' '}
+                {mailEnabled ? 'to see a copy.' : 'to use it.'}
+              </>
+            )}
           </p>
         ) : (
           <Field label="MIU email" htmlFor="reset-email">

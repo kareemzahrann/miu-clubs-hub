@@ -15,23 +15,146 @@ function notify(array $userIds, string $kind, string $title, string $body, strin
         return;
     }
     $in = implode(',', array_fill(0, count($userIds), '?'));
-    $prefs = q_all("SELECT id, email_notifications FROM users WHERE id IN ($in)", $userIds);
+    $prefs = q_all("SELECT id, email, email_notifications FROM users WHERE id IN ($in)", $userIds);
     $now = now_db();
     $st = db()->prepare('INSERT INTO notifications (id, user_id, kind, title, body, link, created_at, is_read, emailed) VALUES (?,?,?,?,?,?,?,0,?)');
     foreach ($prefs as $p) {
         $st->execute([uid('n'), $p['id'], $kind, mb_substr($title, 0, 255), $body, $link, $now, (int) $p['email_notifications']]);
+        if ((int) $p['email_notifications'] === 1) {
+            // Real e-mail copy (sent after the response by deliver_mail_later(), when mail is enabled).
+            mail_queue()[] = [$p['email'], mb_substr($title, 0, 255), $body, $link, 'notification'];
+        }
     }
 }
 
 /**
- * Account e-mail (activation, password reset). Stored in the outbox table; in demo mode
- * it is shown in the demo inbox. On a real server, also send it here with mail()/SMTP.
+ * Account e-mail (activation, password reset). Always stored in the emails table (shown in the
+ * demo inbox in demo mode). When mail is enabled in config, it is also really sent to the address,
+ * but only after the action's database changes are saved: call deliver_mail() after the transaction.
  */
 function send_email(array $user, string $subject, string $body, ?string $link = null): void
 {
     q('INSERT INTO emails (id, to_addr, user_id, subject, body, link, sent_at) VALUES (?,?,?,?,?,?,?)', [
         uid('mail'), $user['email'], $user['id'], $subject, $body, $link, now_db(),
     ]);
+    mail_queue()[] = [$user['email'], $subject, $body, $link, 'account'];
+}
+
+/** Messages waiting to be sent by deliver_mail(). */
+function &mail_queue(): array
+{
+    static $q = [];
+    return $q;
+}
+
+/** True when real e-mail sending is switched on in config. */
+function mail_enabled(): bool
+{
+    return !empty(config('mail')['enabled']);
+}
+
+/**
+ * Sends the queued e-mails. Returns null when all were sent (or sending is off),
+ * otherwise the first error message.
+ */
+function deliver_mail(): ?string
+{
+    $q = &mail_queue();
+    $items = $q;
+    $q = [];
+    if (!mail_enabled()) {
+        return null;
+    }
+    require_once __DIR__ . '/mailer.php';
+    $messages = [];
+    foreach ($items as [$to, $subject, $body, $link, $type]) {
+        // The built-in demo accounts have made-up addresses in the real MIU format (and the office
+        // and club addresses may be real mailboxes), so they never get real e-mail. Their copies
+        // are still in the demo inbox.
+        if (!empty(config('mail')['skip_demo_accounts']) && is_demo_address($to)) {
+            mail_log("skipped $to (built-in demo account): $subject");
+            continue;
+        }
+        $never = (string) (config('mail')['never_send_pattern'] ?? '');
+        if ($never !== '' && @preg_match($never, $to)) {
+            mail_log("skipped $to (test account): $subject");
+            continue;
+        }
+        $url = $link ? app_url($link) : null;
+        $foot = $type === 'notification' ? "\nYou get these e-mails because e-mail notifications are on in your profile.\n" : '';
+        $text = $body . ($url ? "\n\n$url\n" : "\n") . $foot . "\n— MIU Clubs Hub, Student Activities Office\n";
+        $messages[] = [$to, $subject, $text, email_html($subject, $body, $url, $type)];
+    }
+    return smtp_send_all($messages);
+}
+
+/** True for an e-mail address of one of the built-in demo accounts (from backend/database/seed.json). */
+function is_demo_address(string $email): bool
+{
+    static $set = null;
+    if ($set === null) {
+        $seed = json_decode((string) @file_get_contents(__DIR__ . '/../database/seed.json'), true);
+        $set = array_fill_keys(array_map('strtolower', array_column($seed['users'] ?? [], 'email')), true);
+    }
+    return isset($set[strtolower(trim($email))]);
+}
+
+/** Sends any queued e-mails after the answer has gone to the browser, so the page never waits for them. */
+function deliver_mail_later(): void
+{
+    $q = &mail_queue();
+    if (!$q || !mail_enabled()) {
+        $q = [];
+        return;
+    }
+    ignore_user_abort(true);
+    set_time_limit(120);
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    } else {
+        while (ob_get_level() > 0) {
+            ob_end_flush();
+        }
+        flush();
+    }
+    deliver_mail();
+}
+
+/**
+ * Full address of a page in the app, e.g. "/activate/abc" -> "http://localhost/miu-clubs-hub/#/activate/abc".
+ * Uses config 'app_url' when set; otherwise works it out from the current request.
+ */
+function app_url(string $route): string
+{
+    $base = rtrim((string) (config('app_url') ?? ''), '/');
+    if ($base === '') {
+        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+        $cut = strpos($path, '/api');
+        $base = ($https ? 'https' : 'http') . "://$host" . rtrim($cut === false ? '' : substr($path, 0, $cut), '/');
+    }
+    return "$base/#" . (str_starts_with($route, '/') ? $route : "/$route");
+}
+
+/** Simple, mail-client-friendly HTML version of an account e-mail. */
+function email_html(string $subject, string $body, ?string $url, string $type = 'account'): string
+{
+    $h = static fn(string $s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+    $button = $url
+        ? '<p style="margin:28px 0"><a href="' . $h($url) . '" style="background:#A51C30;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600;display:inline-block">'
+            . $h($type === 'notification' ? 'Open MIU Clubs Hub' : (str_contains($subject, 'password') ? 'Choose a new password' : 'Activate my account')) . '</a></p>'
+            . '<p style="color:#64748b;font-size:13px">If the button doesn’t work, copy this link into your browser:<br><a href="' . $h($url) . '" style="color:#2E4A7A;word-break:break-all">' . $h($url) . '</a></p>'
+        : '';
+    return '<!DOCTYPE html><html><body style="margin:0;background:#f4f6fa;font-family:Arial,Helvetica,sans-serif">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 12px">'
+        . '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden">'
+        . '<tr><td style="background:#10284B;color:#fff;padding:18px 28px;font-size:18px;font-weight:700">MIU Clubs Hub</td></tr>'
+        . '<tr><td style="padding:28px;color:#0f172a;font-size:15px;line-height:1.6">'
+        . '<h1 style="font-size:20px;margin:0 0 12px">' . $h($subject) . '</h1><p style="margin:0">' . $h($body) . '</p>' . $button
+        . '</td></tr><tr><td style="padding:16px 28px;background:#f8fafc;color:#94a3b8;font-size:12px">Student Activities Office, Misr International University'
+        . ($type === 'notification' ? '<br>You get these e-mails because e-mail notifications are on in your profile.' : '') . '</td></tr>'
+        . '</table></td></tr></table></body></html>';
 }
 
 function log_activity(string $text): void

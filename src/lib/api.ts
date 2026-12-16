@@ -13,6 +13,8 @@ export interface ApiResponse<T = unknown> {
   value?: T;
   userId?: string | null;
   demoMode?: boolean;
+  /** Real e-mails are sent (SMTP is set up on the server). */
+  mailEnabled?: boolean;
   data?: DataState;
   status: number;
 }

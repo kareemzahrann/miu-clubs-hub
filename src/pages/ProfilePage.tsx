@@ -14,7 +14,7 @@ import { formatDate, formatDateTime, formatTime } from '../lib/utils';
 
 /** SR-02: every user can change their password, including ready-made club and admin accounts. */
 function SecurityCard() {
-  const { user, changePassword, setEmailNotifications } = useStore();
+  const { user, changePassword, setEmailNotifications, demoMode } = useStore();
   const toast = useToast();
   const [f, setF] = useState({ current: '', next: '', confirm: '' });
   const [err, setErr] = useState('');
@@ -65,9 +65,11 @@ function SecurityCard() {
             }} />
           Send me e-mails too
         </label>
-        <Link to={`/inbox?to=${encodeURIComponent(user.email)}`} className="mt-3 inline-block text-[13px] font-semibold text-royal-600 hover:underline">
-          Open the demo inbox
-        </Link>
+        {demoMode && (
+          <Link to={`/inbox?to=${encodeURIComponent(user.email)}`} className="mt-3 inline-block text-[13px] font-semibold text-royal-600 hover:underline">
+            Open the demo inbox
+          </Link>
+        )}
       </Card>
     </div>
   );

@@ -32,7 +32,18 @@ header('Referrer-Policy: same-origin');
 function respond(array $payload, int $status = 200): never
 {
     http_response_code($status);
-    echo jenc($payload);
+    $json = jenc($payload);
+    // E-mails queued by a successful action (notification copies) are sent after this answer
+    // reaches the browser. After a failed action they are dropped, because its changes were undone.
+    $sendMail = !empty($payload['ok']) && mail_queue() && mail_enabled();
+    if ($sendMail) {
+        header('Content-Length: ' . strlen($json));
+        header('Connection: close');
+    }
+    echo $json;
+    if ($sendMail) {
+        deliver_mail_later();
+    }
     exit;
 }
 
@@ -79,7 +90,7 @@ try {
         if ($action === 'state' || $action === '') {
             send_due_reminders();
             $me = current_user(true);
-            respond(['ok' => true, 'userId' => $me['id'] ?? null, 'demoMode' => (bool) config('demo_mode'), 'data' => build_state($me)]);
+            respond(['ok' => true, 'userId' => $me['id'] ?? null, 'demoMode' => (bool) config('demo_mode'), 'mailEnabled' => mail_enabled(), 'data' => build_state($me)]);
         }
         if ($action === 'mailbox') {
             respond(['ok' => true, 'value' => action_mailbox([])]);

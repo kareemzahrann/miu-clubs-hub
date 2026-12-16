@@ -104,6 +104,9 @@ function action_register(array $in)
         send_email($u, 'Activate your MIU Clubs Hub account', 'Hi ' . first_name($name) . ', confirm your e-mail address to activate your student account.', "/activate/$token");
         log_activity("$name created a student account");
     });
+    if (deliver_mail() !== null) {
+        throw new ApiError('Your account was created, but the activation e-mail could not be sent right now. In a few minutes, try to log in and choose “Resend link”.', 502);
+    }
     return $email;
 }
 
@@ -118,6 +121,9 @@ function action_resendActivation(array $in)
         q('UPDATE users SET activation_token = ? WHERE id = ?', [$token, $u['id']]);
         send_email($u, 'Activate your MIU Clubs Hub account', 'Here is a new activation link for your student account.', "/activate/$token");
     });
+    if (deliver_mail() !== null) {
+        throw new ApiError('The activation e-mail could not be sent right now. Please try again in a few minutes.', 502);
+    }
     return null;
 }
 
@@ -150,6 +156,9 @@ function action_requestPasswordReset(array $in)
         q('UPDATE users SET reset_token = ?, reset_expires_at = ? WHERE id = ?', [$token, $expires, $u['id']]);
         send_email($u, 'Reset your MIU Clubs Hub password', 'Use this link to choose a new password. It works for ' . config('reset_link_hours') . ' hours. If you didn’t ask for this, ignore this e-mail.', "/reset/$token");
     });
+    // A sending problem is written to backend/storage/mail.log; the answer stays the same,
+    // so this form still can't be used to find out which e-mails have accounts.
+    deliver_mail();
     return null;
 }
 

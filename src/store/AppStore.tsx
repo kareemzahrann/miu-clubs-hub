@@ -37,11 +37,12 @@ export type EventInput = Omit<ClubEvent, 'id' | 'registrations' | 'attended' | '
 /** How often the app re-reads the data (new notifications, reminders, other users' changes). */
 const REFRESH_MS = 60_000;
 
-function useStoreValue(initial: { data: DataState; userId: string | null; demoMode: boolean }) {
+function useStoreValue(initial: { data: DataState; userId: string | null; demoMode: boolean; mailEnabled: boolean }) {
   const toast = useToast();
   const [data, setData] = useState<DataState>(initial.data);
   const [userId, setUserId] = useState<string | null>(initial.userId);
   const [demoMode, setDemoMode] = useState(initial.demoMode);
+  const mailEnabled = initial.mailEnabled;
   const toastRef = useRef(toast);
   toastRef.current = toast;
 
@@ -98,6 +99,7 @@ function useStoreValue(initial: { data: DataState; userId: string | null; demoMo
     data,
     user,
     demoMode,
+    mailEnabled,
     refresh,
 
     // ---------- Accounts ----------
@@ -185,7 +187,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     setError(null);
     const res = await apiGet('state');
-    if (res.ok && res.data) setInitial({ data: res.data, userId: res.userId ?? null, demoMode: !!res.demoMode });
+    if (res.ok && res.data) setInitial({ data: res.data, userId: res.userId ?? null, demoMode: !!res.demoMode, mailEnabled: !!res.mailEnabled });
     else setError(res.error ?? 'Could not load the app data.');
   }, []);
 

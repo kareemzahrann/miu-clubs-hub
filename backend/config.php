@@ -30,6 +30,27 @@ $config = [
     'reset_link_hours' => 2,
     // Failed logins allowed per e-mail address in 15 minutes before it is temporarily locked.
     'max_login_attempts' => 5,
+    // Address of the site, used for links inside e-mails. Empty = worked out from the request
+    // (e.g. http://localhost/miu-clubs-hub). Set it on a real server: https://clubs.miuegypt.edu.eg
+    'app_url' => $env('MIU_APP_URL', ''),
+    // Real e-mail (activation and password-reset links) through an SMTP server.
+    // Put your settings and password in backend/config.local.php (never committed); see config.local.example.php.
+    'mail' => [
+        'enabled' => filter_var($env('MIU_MAIL_ENABLED', 'false'), FILTER_VALIDATE_BOOLEAN),
+        'host' => $env('MIU_MAIL_HOST', 'smtp.gmail.com'),
+        'port' => (int) $env('MIU_MAIL_PORT', 587),
+        'secure' => $env('MIU_MAIL_SECURE', 'tls'),       // 'tls' (587, STARTTLS), 'ssl' (465) or 'none'
+        'username' => $env('MIU_MAIL_USER', ''),
+        'password' => $env('MIU_MAIL_PASS', ''),
+        'from' => $env('MIU_MAIL_FROM', ''),              // usually the same as username
+        'from_name' => $env('MIU_MAIL_FROM_NAME', 'MIU Clubs Hub'),
+        'allow_self_signed' => false,                     // only for testing with a local mail server
+        // Never send real e-mail to the built-in demo accounts: their addresses are made up but look
+        // like real MIU addresses. Accounts people register themselves always get real e-mail.
+        'skip_demo_accounts' => true,
+        // Addresses that never get real e-mail: the made-up students the automated tests sign up.
+        'never_send_pattern' => '/^tester\d{7}@/i',
+    ],
 ];
 
 $local = __DIR__ . '/config.local.php';

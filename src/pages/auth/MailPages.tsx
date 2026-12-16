@@ -105,7 +105,7 @@ export function DemoInboxPage() {
 
 export function CheckEmailPage() {
   const [params] = useSearchParams();
-  const { resendActivation } = useStore();
+  const { resendActivation, demoMode, mailEnabled } = useStore();
   const toast = useToast();
   const to = params.get('to') ?? '';
   return (
@@ -115,11 +115,14 @@ export function CheckEmailPage() {
           <MailCheck className="mt-0.5 h-6 w-6 shrink-0 text-royal-600" />
           <p className="text-sm text-ink">
             We sent an activation link to <strong>{to}</strong>. Open it to activate your student account, then you can log in.
+            {mailEnabled && ' It can take a minute to arrive. If you can’t see it, check your Spam or Junk folder.'}
           </p>
         </div>
-        <ButtonLink to={`/inbox?to=${encodeURIComponent(to)}`} size="lg" className="w-full">
-          <MailOpen className="h-4 w-4" /> Open the demo inbox
-        </ButtonLink>
+        {demoMode && (
+          <ButtonLink to={`/inbox?to=${encodeURIComponent(to)}`} size={mailEnabled ? 'md' : 'lg'} variant={mailEnabled ? 'secondary' : 'primary'} className="w-full">
+            <MailOpen className="h-4 w-4" /> Open the demo inbox{mailEnabled ? ' (copy of the e-mail)' : ''}
+          </ButtonLink>
+        )}
         <Button
           variant="secondary"
           onClick={async () => {
