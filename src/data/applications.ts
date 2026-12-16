@@ -56,8 +56,8 @@ export function seedApplications(roster: User[]): Application[] {
   const laila = {
     userId: 'u_student',
     name: 'Laila Ibrahim',
-    email: 'laila.ibrahim@miuegypt.edu.eg',
-    studentId: '2023/04517',
+    email: 'laila2404517@miuegypt.edu.eg',
+    studentId: '2404517',
     faculty: 'Computer Science',
     year: 'Junior (Year 3)',
   };

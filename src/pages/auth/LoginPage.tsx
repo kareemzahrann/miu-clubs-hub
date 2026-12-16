@@ -39,7 +39,7 @@ export function LoginPage() {
     e.preventDefault();
     const errs: typeof errors = {};
     if (!email.trim()) errs.email = 'Enter your university email.';
-    else if (!isMiuEmail(email)) errs.email = 'Use your MIU email, for example name.surname@miuegypt.edu.eg';
+    else if (!isMiuEmail(email)) errs.email = 'Use your MIU email, for example kareem2401469@miuegypt.edu.eg';
     if (!password) errs.password = 'Enter your password.';
     setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -82,7 +82,7 @@ export function LoginPage() {
           </div>
         )}
         <Field label="University email" htmlFor="login-email" error={errors.email}>
-          <Input id="login-email" type="email" autoComplete="email" value={email} invalid={!!errors.email} onChange={(e) => setEmail(e.target.value)} placeholder="name.surname@miuegypt.edu.eg" />
+          <Input id="login-email" type="email" autoComplete="email" value={email} invalid={!!errors.email} onChange={(e) => setEmail(e.target.value)} placeholder="kareem2401469@miuegypt.edu.eg" />
         </Field>
         <Field label="Password" htmlFor="login-password" error={errors.password}>
           <div className="relative">
@@ -136,7 +136,7 @@ export function LoginPage() {
         <details className="mt-3 text-[12px] text-ink-faint">
           <summary className="cursor-pointer text-center">All demo accounts (password <span className="font-mono">{DEMO_PASSWORD}</span>)</summary>
           <ul className="mt-2 space-y-1 rounded-lg bg-surface p-3 font-mono text-[11.5px] text-ink-muted">
-            <li>laila.ibrahim@miuegypt.edu.eg · Student</li>
+            <li>laila2404517@miuegypt.edu.eg · Student</li>
             <li>student.activities@miuegypt.edu.eg · Administrator</li>
             {MANAGER_ACCOUNTS.map((m) => (
               <li key={m.id}>
@@ -158,7 +158,7 @@ export function LoginPage() {
           </p>
         ) : (
           <Field label="MIU email" htmlFor="reset-email">
-            <Input id="reset-email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder="name.surname@miuegypt.edu.eg" />
+            <Input id="reset-email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder="kareem2401469@miuegypt.edu.eg" />
           </Field>
         )}
       </Modal>

@@ -29,8 +29,9 @@ export const seedUsers = (): User[] =>
     {
       id: 'u_student',
       name: 'Laila Ibrahim',
-      email: 'laila.ibrahim@miuegypt.edu.eg',
-      studentId: '2023/04517',
+      // Student e-mail = name + 7-digit student ID (2-digit entry year + 5 digits).
+      email: 'laila2404517@miuegypt.edu.eg',
+      studentId: '2404517',
       faculty: 'Computer Science',
       year: 'Junior (Year 3)',
       role: 'student' as const,
@@ -76,16 +77,19 @@ const FIRST = ['Omar', 'Mariam', 'Hassan', 'Nadine', 'Kareem', 'Farah', 'Mostafa
 const LAST = ['Fouad', 'Ashour', 'Hegazy', 'Mansour', 'El-Masry', 'Abdelaziz', 'Shawky', 'Rizk', 'Nassar', 'Badawi', 'Saber', 'Gaber'];
 const FAC = ['Computer Science', 'Engineering', 'Business Administration', 'Mass Communication', 'Pharmacy', 'Dentistry'];
 const YRS = ['Freshman (Year 1)', 'Sophomore (Year 2)', 'Junior (Year 3)', 'Senior (Year 4)'];
+/** Entry year (2 digits) for each academic year in 2026/27: Year 1 joined in 2026, Year 4 in 2023. */
+const ENTRY = [26, 25, 24, 23];
 
 /** Background students used to make applications, registrations, and admin tables realistic. */
 export const seedRoster = (): User[] =>
   FIRST.map((f, i) => {
     const l = LAST[(i * 5) % LAST.length];
+    const studentId = `${ENTRY[i % ENTRY.length]}${String(3000 + i * 37).padStart(5, '0')}`;
     return withAuth({
       id: `s_${100 + i}`,
       name: `${f} ${l}`,
-      email: `${f.toLowerCase()}.${l.toLowerCase().replace(/[^a-z]/g, '')}@miuegypt.edu.eg`,
-      studentId: `202${2 + (i % 3)}/0${3000 + i * 37}`,
+      email: `${f.toLowerCase()}${studentId}@miuegypt.edu.eg`,
+      studentId,
       faculty: FAC[i % FAC.length],
       year: YRS[i % YRS.length],
       role: 'student',

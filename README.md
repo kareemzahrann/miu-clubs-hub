@@ -41,7 +41,7 @@ Use the buttons on the login page, or log in manually. Password for all: `Demo@1
 
 | Role | Email | Lands on |
 |---|---|---|
-| Student | laila.ibrahim@miuegypt.edu.eg | Home feed |
+| Student | laila2404517@miuegypt.edu.eg | Home feed |
 | Club Manager (ACPC Club MIU) | acpc@miuegypt.edu.eg | Club Dashboard |
 | Other club managers | utopia@, theatre@, warsha@, tuners@miuegypt.edu.eg | Club Dashboard |
 | Platform Admin (Student Activities Office) | student.activities@miuegypt.edu.eg | Admin Dashboard |
@@ -56,7 +56,9 @@ Switch accounts any time from the account menu (your avatar, top right). **Reset
 4. **Events**: register; the Tuners concert is full, so join the waiting list instead. See it under **My Events**.
 5. Switch to **Club Manager** (ACPC) → Applications → review an applicant → invite to interview, record a score and decision. Publish a post, create an event, take attendance.
 6. Switch to **Administrator** → approve or deactivate clubs, suspend or reactivate students, see the activity log and reports.
-7. Register a new student with any `@miuegypt.edu.eg` address, then open the **demo inbox** to activate the account.
+7. Register a new student with a student e-mail such as `kareem2401469@miuegypt.edu.eg`, then open the **demo inbox** to activate the account.
+
+**Student e-mails** must be your name followed by your 7-digit student ID: `nameYYNNNNN@miuegypt.edu.eg`, where `YY` is the year you joined (from 15 up to the current year). The student ID is taken from the e-mail (`kareem2401469` → `2401469`), so it isn't typed separately. Club manager and administrator accounts keep their own addresses.
 
 ## Project structure
 

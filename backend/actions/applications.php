@@ -148,7 +148,8 @@ function action_submitApplication(array $in)
     $answers = clean_answers(is_array($input['answers'] ?? null) ? $input['answers'] : [], $rec['form'] ?? [], true);
 
     $name = str_in($input, 'name', 120, true, 'Name');
-    $studentId = str_in($input, 'studentId', 40, true, 'Student ID');
+    // The student ID comes from the account (it is part of the student's e-mail), not from the form.
+    $studentId = $u['student_id'] !== '' ? $u['student_id'] : str_in($input, 'studentId', 40, true, 'Student ID');
     $faculty = str_in($input, 'faculty', 120, true, 'Faculty');
     $year = str_in($input, 'year', 60, true, 'Academic year');
     $id = uid('a');

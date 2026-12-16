@@ -6,7 +6,7 @@ import { Button } from '../../components/ui/Button';
 import { Field, Input, Select } from '../../components/ui/Form';
 import { useToast } from '../../components/ui/Toast';
 import { ACADEMIC_YEARS, FACULTIES } from '../../types';
-import { cn, isMiuEmail } from '../../lib/utils';
+import { cn, parseStudentEmail, studentEmailError } from '../../lib/utils';
 
 type Form = RegisterInput & { confirm: string };
 type Errors = Partial<Record<keyof Form | 'form', string>>;
@@ -29,13 +29,17 @@ export function RegisterPage() {
   const [loading, setLoading] = useState(false);
   if (user) return <Navigate to="/" replace />;
 
-  const set = (k: keyof Form) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const set = (k: keyof Form) => (e: { target: { value: string } }) => {
+    setF((x) => ({ ...x, [k]: e.target.value }));
+    // Editing a field clears its old error, so a corrected value isn't still shown as wrong.
+    setErrors((x) => (x[k] || x.form ? { ...x, [k]: undefined, form: undefined } : x));
+  };
 
   const validate = (): Errors => {
     const e: Errors = {};
     if (f.name.trim().split(/\s+/).length < 2) e.name = 'Enter your first and last name.';
-    if (!isMiuEmail(f.email)) e.email = 'Use your MIU email ending in @miuegypt.edu.eg';
-    if (!/^\d{4}\/\d{4,6}$/.test(f.studentId.trim())) e.studentId = 'Student ID format is YYYY/NNNNN, for example 2024/01234.';
+    const emailErr = studentEmailError(f.email);
+    if (emailErr) e.email = emailErr;
     if (!f.faculty) e.faculty = 'Choose your faculty.';
     if (!f.year) e.year = 'Choose your academic year.';
     if (f.password.length < 8) e.password = 'Use at least 8 characters.';
@@ -51,7 +55,8 @@ export function RegisterPage() {
     if (Object.keys(e).length) return;
     setLoading(true);
     setTimeout(async () => {
-      const r = await register(f);
+      // The student ID is the 7 digits in the e-mail; the server derives it the same way.
+      const r = await register({ ...f, email: f.email.trim(), studentId: parseStudentEmail(f.email)?.studentId ?? '' });
       setLoading(false);
       if (!r.ok) return setErrors({ form: r.error });
       toast.success('Account created', 'Check your e-mail to activate it.');
@@ -69,10 +74,16 @@ export function RegisterPage() {
           <Input id="reg-name" autoComplete="name" value={f.name} onChange={set('name')} invalid={!!errors.name} placeholder="Laila Ibrahim" />
         </Field>
         <Field label="MIU email" htmlFor="reg-email" error={errors.email} required>
-          <Input id="reg-email" type="email" autoComplete="email" value={f.email} onChange={set('email')} invalid={!!errors.email} placeholder="name.surname@miuegypt.edu.eg" />
-        </Field>
-        <Field label="Student ID" htmlFor="reg-id" error={errors.studentId} required>
-          <Input id="reg-id" value={f.studentId} onChange={set('studentId')} invalid={!!errors.studentId} placeholder="2024/01234" />
+          <Input id="reg-email" type="email" autoComplete="email" value={f.email} onChange={set('email')} invalid={!!errors.email} placeholder="kareem2401469@miuegypt.edu.eg" aria-describedby="reg-email-id" />
+          <p id="reg-email-id" className="text-[12px] text-ink-faint">
+            {parseStudentEmail(f.email) && !studentEmailError(f.email) ? (
+              <>
+                Student ID: <strong className="font-semibold text-ink">{parseStudentEmail(f.email)!.studentId}</strong> (taken from your e-mail)
+              </>
+            ) : (
+              'Your name followed by your 7-digit student ID.'
+            )}
+          </p>
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Faculty" htmlFor="reg-faculty" error={errors.faculty} required>

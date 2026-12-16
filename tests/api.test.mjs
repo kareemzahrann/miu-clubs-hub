@@ -76,7 +76,7 @@ await test('POST without the CSRF header is refused', async () => {
   assert.equal(r.status, 403);
 });
 await test('wrong password is rejected with a generic message', async () => {
-  err(await client().post('login', { email: 'laila.ibrahim@miuegypt.edu.eg', password: 'nope' }), /doesn’t match/);
+  err(await client().post('login', { email: 'laila2404517@miuegypt.edu.eg', password: 'nope' }), /doesn’t match/);
 });
 await test('password hashes are never sent to the browser', async () => {
   const r = await admin.get('state');
@@ -84,7 +84,7 @@ await test('password hashes are never sent to the browser', async () => {
   assert.ok(!JSON.stringify(r.data).includes('$2y$'));
 });
 await test('a student cannot use club-manager or admin actions', async () => {
-  await student.login('laila.ibrahim@miuegypt.edu.eg');
+  await student.login('laila2404517@miuegypt.edu.eg');
   err(await student.post('createPost', { input: { clubId: 'acpc', type: 'general', text: 'Not allowed to post this', images: [] } }), /club you manage/);
   err(await student.post('setUserStatus', { id: 's_100', status: 'suspended' }), /Student Activities Office/);
 });
@@ -104,9 +104,23 @@ await test('too many failed logins lock the address for 15 minutes', async () =>
 });
 
 console.log('\nAccounts (SR-01, SR-02, UR-01)');
-const email = `test.${Date.now()}@miuegypt.edu.eg`;
+// Student e-mails: name + 2-digit entry year + 5 digits. The 7 digits are the student ID.
+const yy = String(new Date().getFullYear() % 100).padStart(2, '0');
+const newId = `${yy}${String(Date.now()).slice(-5)}`;
+const email = `tester${newId}@miuegypt.edu.eg`;
 await test('sign-up only accepts university e-mails', async () => {
-  err(await client().post('register', { name: 'Test User', email: 'someone@gmail.com', studentId: '', faculty: 'Engineering', year: 'Year 5', password: 'Strong#123' }), /MIU email/);
+  err(await client().post('register', { name: 'Test User', email: 'someone@gmail.com', studentId: '', faculty: 'Engineering', year: 'Year 5', password: 'Strong#123' }), /MIU student e-mail/);
+});
+await test('sign-up needs the student e-mail format nameYYNNNNN', async () => {
+  const reg = (e) => client().post('register', { name: 'Test User', email: e, studentId: '', faculty: 'Engineering', year: 'Year 1', password: 'Strong#123' });
+  for (const bad of ['test.user@miuegypt.edu.eg', 'kareem240146@miuegypt.edu.eg', 'kareem24014690@miuegypt.edu.eg', '2401469@miuegypt.edu.eg', 'kareem.2401469@miuegypt.edu.eg']) {
+    err(await reg(bad), /7-digit student ID/);
+  }
+});
+await test('sign-up checks the entry year in the e-mail', async () => {
+  const reg = (e) => client().post('register', { name: 'Test User', email: e, studentId: '', faculty: 'Engineering', year: 'Year 1', password: 'Strong#123' });
+  err(await reg('kareem1401469@miuegypt.edu.eg'), /year in your e-mail/);
+  err(await reg(`kareem${String((Number(yy) + 1) % 100).padStart(2, '0')}01469@miuegypt.edu.eg`), /year in your e-mail/);
 });
 await test('sign-up rejects weak passwords', async () => {
   err(await client().post('register', { name: 'Test User', email, studentId: '', faculty: 'Engineering', year: 'Year 5', password: 'short' }), /8 characters/);
@@ -114,6 +128,9 @@ await test('sign-up rejects weak passwords', async () => {
 await test('sign-up creates an inactive account and sends an activation e-mail', async () => {
   ok(await other.post('register', { name: 'Test Student', email, studentId: `T${Date.now()}`, faculty: 'Engineering', year: 'Year 5', password: 'Strong#123' }));
   err(await other.post('login', { email, password: 'Strong#123' }), /NOT_ACTIVATED/);
+});
+await test('a second e-mail with the same student ID is refused', async () => {
+  err(await client().post('register', { name: 'Copy Cat', email: `someone${newId}@miuegypt.edu.eg`, studentId: '', faculty: 'Engineering', year: 'Year 1', password: 'Strong#123' }), /student ID .* already exists/);
 });
 await test('duplicate e-mail is refused', async () => {
   err(await client().post('register', { name: 'Test Student', email, studentId: '', faculty: 'Engineering', year: 'Year 5', password: 'Strong#123' }), /already exists/);
@@ -124,6 +141,7 @@ await test('activation link from the inbox activates and logs in', async () => {
   const r = await other.post('activateAccount', { token: link.split('/').pop() });
   ok(r);
   assert.ok(r.userId);
+  assert.equal(r.data.users.find((u) => u.id === r.userId).studentId, newId, 'student ID is taken from the e-mail');
   err(await client().post('activateAccount', { token: link.split('/').pop() }), /invalid/);
 });
 await test('password reset link changes the password', async () => {

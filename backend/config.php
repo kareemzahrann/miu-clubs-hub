@@ -24,6 +24,8 @@ $config = [
     'demo_accounts' => ['u_student', 'u_clubadmin', 'u_admin', 'u_mgr_utopia', 'u_mgr_theatre', 'u_mgr_warsha', 'u_mgr_tuners'],
     // Only students with a university address can sign up.
     'allowed_email_domain' => 'miuegypt.edu.eg',
+    // Student e-mails carry the 2-digit entry year (kareem2401469 -> 24). Years before this are refused.
+    'min_student_year' => 15,
     'session_days' => 30,
     'reset_link_hours' => 2,
     // Failed logins allowed per e-mail address in 15 minutes before it is temporarily locked.

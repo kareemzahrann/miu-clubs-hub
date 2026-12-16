@@ -81,7 +81,30 @@ export function initials(name: string) {
     .join('');
 }
 
+/** Any university address: students and the ready-made staff accounts (acpc@, student.activities@ ...). */
 export const isMiuEmail = (email: string) => /^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/i.test(email.trim());
+
+/** Oldest entry year accepted in a student e-mail (must match backend/config.php: min_student_year). */
+export const MIN_STUDENT_YEAR = 15;
+
+/**
+ * Student e-mails: name + 2-digit entry year + 5-digit number, e.g. kareem2401469@miuegypt.edu.eg.
+ * The 7 digits are the student ID (2401469).
+ */
+export function parseStudentEmail(email: string): { name: string; year: number; studentId: string } | null {
+  const m = /^([a-z]+)(\d{2})(\d{5})@miuegypt\.edu\.eg$/i.exec(email.trim());
+  return m ? { name: m[1].toLowerCase(), year: Number(m[2]), studentId: m[2] + m[3] } : null;
+}
+
+/** Why a student e-mail isn't acceptable, or null when it is. Same rules as the server. */
+export function studentEmailError(email: string): string | null {
+  const p = parseStudentEmail(email);
+  if (!p) return 'Use your MIU student e-mail: your name followed by your 7-digit student ID, for example kareem2401469@miuegypt.edu.eg.';
+  const current = new Date().getFullYear() % 100;
+  if (p.year < MIN_STUDENT_YEAR || p.year > current)
+    return `The year in your e-mail (${String(p.year).padStart(2, '0')}) doesn’t look right. The first two digits of your student ID are the year you joined MIU.`;
+  return null;
+}
 
 export function hash(str: string) {
   let h = 2166136261;

@@ -73,7 +73,6 @@ function action_register(array $in)
 {
     $name = str_in($in, 'name', 120, true, 'Name');
     $email = mb_strtolower(str_in($in, 'email', 190, true, 'E-mail'));
-    $studentId = str_in($in, 'studentId', 40, false, 'Student ID');
     $faculty = str_in($in, 'faculty', 120, true, 'Faculty');
     $year = str_in($in, 'year', 60, true, 'Academic year');
     $password = (string) ($in['password'] ?? '');
@@ -81,15 +80,17 @@ function action_register(array $in)
     if (mb_strlen($name) < 3) {
         throw new ApiError('Enter your full name.');
     }
-    if (!is_miu_email($email)) {
-        throw new ApiError('Use your MIU email ending in @' . config('allowed_email_domain') . '.');
+    if ($reason = student_email_error($email)) {
+        throw new ApiError($reason);
     }
+    // The student ID is the 7 digits in the e-mail (kareem2401469 -> 2401469), so it can't be mistyped.
+    $studentId = parse_student_email($email)['studentId'];
     check_password_strength($password);
     if (find_user_by_email($email)) {
         throw new ApiError('An account with this email already exists. Try logging in instead.');
     }
-    if ($studentId !== '' && q_val('SELECT 1 FROM users WHERE student_id = ?', [$studentId])) {
-        throw new ApiError('This student ID is already registered.');
+    if (q_val('SELECT 1 FROM users WHERE student_id = ?', [$studentId])) {
+        throw new ApiError("An account with student ID $studentId already exists. Try logging in instead.");
     }
 
     $token = bin2hex(random_bytes(24));
