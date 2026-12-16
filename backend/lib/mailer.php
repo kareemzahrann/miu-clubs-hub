@@ -18,12 +18,12 @@ final class MailError extends RuntimeException
  * Returns null when all were sent, or the first error message. Every result is written to
  * backend/storage/mail.log, so a broken mail setting never breaks the site.
  */
-function smtp_send_all(array $messages): ?string
+function smtp_send_all(array $messages, ?array $settings = null): ?string
 {
     if (!$messages) {
         return null;
     }
-    $m = config('mail');
+    $m = $settings ?? config('mail');
     $from = (string) ($m['from'] ?: $m['username']);
     $name = (string) ($m['from_name'] ?? 'MIU Clubs Hub');
     try {

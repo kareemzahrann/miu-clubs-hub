@@ -68,6 +68,10 @@ Switch accounts any time from the account menu (your avatar, top right). **Reset
 
 By default e-mails only go to the demo inbox. To send them to the real address (activation and password-reset links, and notification copies for students who keep “Send me e-mails too” on):
 
+**Easiest (Windows):** run `scripts/Start MIU Clubs Hub.bat` (place it next to the project folder). The first time, it asks for the site's Gmail address and App Password, sends a test e-mail, and saves them. Or run `php backend/tools/setup-mail.php` yourself (`--change` to switch accounts, `--status` to check).
+
+**By hand:**
+
 1. Copy `backend/config.local.example.php` to `backend/config.local.php` (this file is in `.gitignore`, so the password never goes to GitHub).
 2. Fill in your mail account. **Gmail:** turn on 2-Step Verification, create an App Password at <https://myaccount.google.com/apppasswords>, and paste its 16 characters as `password` (your normal password won't work). **Outlook / Office 365:** host `smtp.office365.com`, port `587`, secure `tls`.
 3. Restart Apache in XAMPP. Make sure `extension=openssl` is on in `php.ini` (it is by default).

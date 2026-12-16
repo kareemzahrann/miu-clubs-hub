@@ -50,7 +50,9 @@ function &mail_queue(): array
 /** True when real e-mail sending is switched on in config. */
 function mail_enabled(): bool
 {
-    return !empty(config('mail')['enabled']);
+    $m = config('mail');
+    // On only when an account is filled in, so a half-finished setup never blocks sign-up.
+    return !empty($m['enabled']) && ($m['username'] ?? '') !== '' && ($m['password'] ?? '') !== '';
 }
 
 /**
