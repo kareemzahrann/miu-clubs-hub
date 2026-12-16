@@ -306,7 +306,7 @@ await test('a post can carry an uploaded image', async () => {
   assert.deepEqual(r.data.posts.find((p) => p.id === r.value).images, [uploaded]);
 });
 await test('admin adds a club with a logo and description; others cannot', async () => {
-  const input = { name: 'MIU Chess Club', shortName: 'Chess', category: 'Academic & Professional', tagline: 'Think ahead.', description: 'Weekly chess sessions, puzzles and tournaments for every level.', mission: '', joinMode: 'application', founded: new Date().getFullYear(), logo: uploaded, quizTags: ['coding'], quizReason: 'You enjoy strategy and a friendly challenge.' };
+  const input = { name: 'Test Club', shortName: 'Test', category: 'Academic & Professional', tagline: 'Created by the API tests.', description: 'A temporary club created by the automated tests and removed when they finish.', mission: '', joinMode: 'application', founded: new Date().getFullYear(), logo: uploaded, quizTags: ['coding'], quizReason: 'Test reason.' };
   err(await manager.post('createClub', { input }), /Student Activities Office|administrator/i);
   err(await admin.post('createClub', { input: { ...input, logo: '' } }), /logo/);
   err(await admin.post('createClub', { input: { ...input, logo: 'https://example.com/logo.png' } }), /logo/);
@@ -343,6 +343,14 @@ await test('mark all notifications read', async () => {
 await test('logout ends the session', async () => {
   ok(await student.post('logout'));
   assert.equal((await student.get('state')).userId, null);
+});
+
+// Leave the original demo data behind (removes the test club, uploads' posts, etc.).
+await test('reset the demo data after the tests', async () => {
+  const c = client();
+  await c.post('demoLogin', { userId: 'u_admin' });
+  ok(await c.post('resetDemo'));
+  assert.ok(!(await c.get('state')).data.clubs.some((x) => x.name === 'Test Club'));
 });
 
 console.log(`\n${passed} passed, ${failures.length} failed`);

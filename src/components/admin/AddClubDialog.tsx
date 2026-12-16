@@ -59,7 +59,7 @@ export function AddClubDialog({ open, onClose }: { open: boolean; onClose: () =>
     const e: Errors = {};
     if (name.trim().length < 3) e.name = 'Enter the club name (at least 3 characters).';
     else if (data.clubs.some((c) => c.name.toLowerCase() === name.trim().toLowerCase())) e.name = 'A club with this name already exists.';
-    if (shortName.trim().length < 2) e.shortName = 'Enter a short name (at least 2 characters), e.g. “Chess”.';
+    if (shortName.trim().length < 2) e.shortName = 'Enter a short name (at least 2 characters), e.g. “Robotics”.';
     if (description.trim().length < 30) e.description = 'Describe the club in at least 30 characters.';
     if (!logo) e.logo = 'Upload the club logo.';
     setErrors(e);
@@ -104,10 +104,10 @@ export function AddClubDialog({ open, onClose }: { open: boolean; onClose: () =>
         </Field>
         <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
           <Field label="Club name" htmlFor="ac-name" required error={errors.name}>
-            <Input id="ac-name" value={name} maxLength={80} invalid={!!errors.name} onChange={(e) => { setName(e.target.value); clear('name'); }} placeholder="e.g. MIU Chess Club" />
+            <Input id="ac-name" value={name} maxLength={80} invalid={!!errors.name} onChange={(e) => { setName(e.target.value); clear('name'); }} placeholder="e.g. MIU Robotics Club" />
           </Field>
           <Field label="Short name" htmlFor="ac-short" required error={errors.shortName}>
-            <Input id="ac-short" value={shortName} maxLength={20} invalid={!!errors.shortName} onChange={(e) => { setShortName(e.target.value); clear('shortName'); }} placeholder="e.g. Chess" />
+            <Input id="ac-short" value={shortName} maxLength={20} invalid={!!errors.shortName} onChange={(e) => { setShortName(e.target.value); clear('shortName'); }} placeholder="e.g. Robotics" />
           </Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -156,7 +156,7 @@ export function AddClubDialog({ open, onClose }: { open: boolean; onClose: () =>
             })}
           </div>
           <Field label="Why should students join your club?" htmlFor="ac-reason" className="mt-4" hint="Shown as “Why this club” on a quiz result. Leave empty for a general line.">
-            <Textarea id="ac-reason" rows={2} value={quizReason} maxLength={500} onChange={(e) => setQuizReason(e.target.value)} placeholder="e.g. You enjoy strategy, patience and a friendly challenge." />
+            <Textarea id="ac-reason" rows={2} value={quizReason} maxLength={500} onChange={(e) => setQuizReason(e.target.value)} placeholder="e.g. You like building things and seeing your ideas work." />
           </Field>
         </fieldset>
         {errors.form && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errors.form}</p>}

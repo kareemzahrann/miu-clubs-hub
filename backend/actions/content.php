@@ -356,7 +356,7 @@ function action_createClub(array $in)
         throw new ApiError('A club with this name already exists.');
     }
 
-    // Readable id from the short name: "Chess Club" -> "chess-club" (adds -2, -3 if taken).
+    // Readable id from the short name: "Robotics Club" -> "robotics-club" (adds -2, -3 if taken).
     $base = trim(preg_replace('/[^a-z0-9]+/', '-', mb_strtolower($short)), '-') ?: 'club';
     $base = substr($base, 0, 30);
     $id = $base;
