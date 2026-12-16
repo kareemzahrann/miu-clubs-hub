@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T19:52:36.675Z",
+ "generatedAt": "2026-12-16T20:03:44.854Z",
  "timezoneOffsetMin": -120,
  "demoPassword": "Demo@1234",
  "version": 6,
@@ -521,6 +521,10 @@
    "name": "Utopia",
    "shortName": "Utopia",
    "category": "Community Service",
+   "quizTags": [
+    "organizing"
+   ],
+   "quizReason": "You like organizing, bringing people together and making big days happen.",
    "tagline": "We make MIU’s big days happen.",
    "description": "Utopia builds students’ social skills by organizing university events: welcome parties, festivals, graduation ceremonies, orientation days and the employment fair. Members plan, host and run events from the first idea to the last guest leaving.",
    "mission": "Give every student the confidence to lead, host and work in a team by running real university events.",
@@ -621,6 +625,10 @@
    "name": "MIU Theatre",
    "shortName": "Theatre",
    "category": "Art & Design",
+   "quizTags": [
+    "performing"
+   ],
+   "quizReason": "You enjoy performing, telling stories and working as a cast.",
    "tagline": "On stage, behind the curtain, and everywhere in between.",
    "description": "MIU Theatre stages plays every semester and trains members in acting, directing, set design, costumes, lighting and sound. Everyone has a place, whether you want the spotlight or prefer to make the show work backstage.",
    "mission": "Bring live theatre to campus and give students a stage to grow in confidence and creativity.",
@@ -715,6 +723,10 @@
    "name": "El-Warsha",
    "shortName": "Warsha",
    "category": "Art & Design",
+   "quizTags": [
+    "art"
+   ],
+   "quizReason": "You’re creative and like making things with your hands.",
    "tagline": "An art workshop that leaves campus colourful.",
    "description": "El-Warsha is MIU’s artistic club. It improves members’ artistic skills through hands-on workshops in drawing, painting and crafts, and spreads art beyond campus through exhibitions and community projects.",
    "mission": "Make art a part of every student’s week and share it with the community.",
@@ -799,6 +811,10 @@
    "name": "ACPC Club MIU",
    "shortName": "ACPC",
    "category": "Technology",
+   "quizTags": [
+    "coding"
+   ],
+   "quizReason": "You enjoy logic, puzzles and solving hard problems.",
    "tagline": "Train hard, solve fast, compete together.",
    "description": "The ACPC club prepares MIU students for competitive programming contests such as the ECPC and the ACPC. Members train weekly on algorithms and data structures, solve problems in teams and represent MIU in national and regional contests.",
    "mission": "Build strong problem solvers and send MIU teams to every major programming contest.",
@@ -903,6 +919,10 @@
    "name": "Tuners",
    "shortName": "Tuners",
    "category": "Art & Design",
+   "quizTags": [
+    "music"
+   ],
+   "quizReason": "Music is a big part of your life and you’d enjoy performing it.",
    "tagline": "Sing, play and perform with MIU’s music family.",
    "description": "Tuners develops students’ musical and artistic skills through singing and instrument training, and puts on concerts on and off campus. Vocalists, instrumentalists and sound crew all welcome.",
    "mission": "Give MIU musicians a home, a band and a stage.",
@@ -1002,14 +1022,14 @@
      "authorId": "s_104",
      "authorName": "Kareem Ashour",
      "text": "Can Business students apply as trainees?",
-     "createdAt": "2026-12-16T17:52:36.673Z"
+     "createdAt": "2026-12-16T18:03:44.852Z"
     },
     {
      "id": "c2",
      "authorId": "u_clubadmin",
      "authorName": "Youssef Hamdy",
      "text": "Yes! Any faculty is welcome. If you can write a loop in C++, Java or Python, you can start.",
-     "createdAt": "2026-12-16T18:22:36.673Z"
+     "createdAt": "2026-12-16T18:33:44.852Z"
     }
    ],
    "pinned": false,
@@ -1020,7 +1040,7 @@
    "images": [
     "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=70"
    ],
-   "createdAt": "2026-12-16T16:52:36.673Z",
+   "createdAt": "2026-12-16T17:03:44.852Z",
    "likes": 142,
    "likedBy": [
     "s_100",
@@ -1041,7 +1061,7 @@
    "images": [
     "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1200&q=70"
    ],
-   "createdAt": "2026-12-16T14:52:36.673Z",
+   "createdAt": "2026-12-16T15:03:44.852Z",
    "likes": 211,
    "likedBy": [
     "s_105",
@@ -1062,7 +1082,7 @@
    "images": [
     "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=70"
    ],
-   "createdAt": "2026-12-16T10:52:36.673Z",
+   "createdAt": "2026-12-16T11:03:44.852Z",
    "likes": 167,
    "likedBy": [
     "s_102",
@@ -1085,7 +1105,7 @@
    "images": [
     "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=70"
    ],
-   "createdAt": "2026-12-16T05:52:36.673Z",
+   "createdAt": "2026-12-16T06:03:44.852Z",
    "likes": 88,
    "likedBy": [
     "s_108",
@@ -1103,7 +1123,7 @@
      "authorId": "s_110",
      "authorName": "Ziad Rizk",
      "text": "Can’t wait! Last year’s play was amazing.",
-     "createdAt": "2026-12-16T01:52:36.673Z"
+     "createdAt": "2026-12-16T02:03:44.852Z"
     }
    ],
    "pinned": false,
@@ -1114,7 +1134,7 @@
    "images": [
     "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=70"
    ],
-   "createdAt": "2026-12-15T23:52:36.673Z",
+   "createdAt": "2026-12-16T00:03:44.852Z",
    "likes": 124,
    "likedBy": [
     "s_111",
@@ -1136,7 +1156,7 @@
    "images": [
     "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=70"
    ],
-   "createdAt": "2026-12-15T03:52:36.673Z",
+   "createdAt": "2026-12-15T04:03:44.852Z",
    "likes": 196,
    "likedBy": [
     "s_103",
@@ -1157,7 +1177,7 @@
    "type": "recruitment",
    "text": "Want to be behind MIU’s biggest events? Utopia is recruiting for Organizing, PR, Logistics and Media. Applications are open now.",
    "images": [],
-   "createdAt": "2026-12-14T15:52:36.673Z",
+   "createdAt": "2026-12-14T16:03:44.852Z",
    "likes": 73,
    "likedBy": [
     "s_107",
@@ -1177,7 +1197,7 @@
     "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=70",
     "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=70"
    ],
-   "createdAt": "2026-12-13T21:52:36.673Z",
+   "createdAt": "2026-12-13T22:03:44.852Z",
    "likes": 151,
    "likedBy": [
     "s_114",
@@ -1196,7 +1216,7 @@
    "type": "recruitment",
    "text": "El-Warsha is recruiting! Painting & Drawing, Crafts and Exhibitions. No experience needed, just love for art.",
    "images": [],
-   "createdAt": "2026-12-12T19:52:36.673Z",
+   "createdAt": "2026-12-12T20:03:44.852Z",
    "likes": 64,
    "likedBy": [
     "s_104",
@@ -1213,7 +1233,7 @@
    "type": "recruitment",
    "text": "On stage or backstage, there’s a place for you in MIU Theatre. Acting, Directing, Set & Costume, Lighting & Sound. Apply now.",
    "images": [],
-   "createdAt": "2026-12-11T19:52:36.673Z",
+   "createdAt": "2026-12-11T20:03:44.852Z",
    "likes": 81,
    "likedBy": [
     "s_109",
@@ -2409,7 +2429,7 @@
    "title": "El-Warsha invited you to an interview",
    "body": "Choose a free interview time for your Painting & Drawing application.",
    "link": "/applications",
-   "createdAt": "2026-12-16T13:52:36.675Z",
+   "createdAt": "2026-12-16T14:03:44.854Z",
    "read": false,
    "emailed": true
   },
@@ -2420,7 +2440,7 @@
    "title": "Interview booked with ACPC Club MIU",
    "body": "Your Trainee interview time is confirmed.",
    "link": "/applications",
-   "createdAt": "2026-12-15T18:52:36.675Z",
+   "createdAt": "2026-12-15T19:03:44.854Z",
    "read": false,
    "emailed": true
   },
@@ -2431,7 +2451,7 @@
    "title": "Application received by Tuners",
    "body": "Your Vocals application was submitted. Its status is Submitted.",
    "link": "/applications",
-   "createdAt": "2026-12-15T23:52:36.675Z",
+   "createdAt": "2026-12-16T00:03:44.854Z",
    "read": true,
    "emailed": true
   },
@@ -2442,7 +2462,7 @@
    "title": "New announcement from MIU Theatre",
    "body": "Rehearsals for the autumn play are in full swing.",
    "link": "/clubs/theatre",
-   "createdAt": "2026-12-16T14:52:36.675Z",
+   "createdAt": "2026-12-16T15:03:44.854Z",
    "read": true
   },
   {
@@ -2452,7 +2472,7 @@
    "title": "New applications to review",
    "body": "Students applied to ACPC Club MIU.",
    "link": "/club-admin?tab=applications",
-   "createdAt": "2026-12-16T13:52:36.675Z",
+   "createdAt": "2026-12-16T14:03:44.854Z",
    "read": false,
    "emailed": true
   },
@@ -2463,7 +2483,7 @@
    "title": "Weekly participation report ready",
    "body": "Registrations and applications for the five clubs are up to date.",
    "link": "/admin?tab=reports",
-   "createdAt": "2026-12-16T09:52:36.675Z",
+   "createdAt": "2026-12-16T10:03:44.854Z",
    "read": false
   }
  ],
@@ -2601,32 +2621,32 @@
   {
    "id": "act1",
    "text": "Utopia published “Welcome Week Party”",
-   "at": "2026-12-16T14:52:36.675Z"
+   "at": "2026-12-16T15:03:44.854Z"
   },
   {
    "id": "act2",
    "text": "Tuners published “Tuners Autumn Concert”",
-   "at": "2026-12-15T21:52:36.675Z"
+   "at": "2026-12-15T22:03:44.854Z"
   },
   {
    "id": "act3",
    "text": "Laila Ibrahim applied to Tuners",
-   "at": "2026-12-15T23:52:36.675Z"
+   "at": "2026-12-16T00:03:44.854Z"
   },
   {
    "id": "act4",
    "text": "Laila Ibrahim booked an ACPC interview time",
-   "at": "2026-12-15T17:52:36.675Z"
+   "at": "2026-12-15T18:03:44.854Z"
   },
   {
    "id": "act5",
    "text": "El-Warsha published “Watercolour Basics Workshop”",
-   "at": "2026-12-16T05:52:36.675Z"
+   "at": "2026-12-16T06:03:44.854Z"
   },
   {
    "id": "act6",
    "text": "ACPC Club MIU posted competition results",
-   "at": "2026-12-15T03:52:36.675Z"
+   "at": "2026-12-15T04:03:44.854Z"
   }
  ]
 }

@@ -7,7 +7,8 @@ import { Field, Input, Select, Textarea } from '../ui/Form';
 import { useToast } from '../ui/Toast';
 import { useStore } from '../../store/AppStore';
 import { readImageFile } from '../../lib/readImage';
-import { CLUB_CATEGORIES, type ClubCategory } from '../../types';
+import { CLUB_CATEGORIES, QUIZ_TAGS, QUIZ_TAG_LABELS, type ClubCategory, type QuizTag } from '../../types';
+import { cn } from '../../lib/utils';
 
 type Errors = Partial<Record<'name' | 'shortName' | 'description' | 'logo' | 'form', string>>;
 
@@ -25,13 +26,15 @@ export function AddClubDialog({ open, onClose }: { open: boolean; onClose: () =>
   const [mission, setMission] = useState('');
   const [joinMode, setJoinMode] = useState<'application' | 'open'>('application');
   const [logo, setLogo] = useState('');
+  const [quizTags, setQuizTags] = useState<QuizTag[]>([]);
+  const [quizReason, setQuizReason] = useState('');
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
 
   const reset = () => {
     setName(''); setShortName(''); setCategory(CLUB_CATEGORIES[0]); setTagline(''); setDescription(''); setMission('');
-    setJoinMode('application'); setLogo(''); setErrors({});
+    setJoinMode('application'); setLogo(''); setQuizTags([]); setQuizReason(''); setErrors({});
   };
   const close = () => {
     reset();
@@ -64,7 +67,7 @@ export function AddClubDialog({ open, onClose }: { open: boolean; onClose: () =>
     setSaving(true);
     const r = await createClub({
       name: name.trim(), shortName: shortName.trim(), category, tagline: tagline.trim(), description: description.trim(),
-      mission: mission.trim(), joinMode, founded: new Date().getFullYear(), logo,
+      mission: mission.trim(), joinMode, founded: new Date().getFullYear(), logo, quizTags, quizReason: quizReason.trim() || undefined,
     });
     setSaving(false);
     if (!r.ok) return setErrors({ form: r.error });
@@ -129,6 +132,33 @@ export function AddClubDialog({ open, onClose }: { open: boolean; onClose: () =>
         <Field label="Mission" htmlFor="ac-mission">
           <Textarea id="ac-mission" rows={2} value={mission} maxLength={1000} onChange={(e) => setMission(e.target.value)} />
         </Field>
+        <fieldset className="rounded-xl border border-line p-4">
+          <legend className="px-1 font-display text-[15px] font-semibold text-ink">Club Quiz matching</legend>
+          <p className="mb-3 text-[13px] text-ink-muted">Students whose quiz answers lean towards these interests are matched with this club. With none chosen, the club won’t appear in quiz results.</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Quiz interests">
+            {QUIZ_TAGS.map((t) => {
+              const on = quizTags.includes(t);
+              return (
+                <button
+                  type="button"
+                  key={t}
+                  id={`ac-tag-${t}`}
+                  aria-pressed={on}
+                  onClick={() => setQuizTags(on ? quizTags.filter((x) => x !== t) : [...quizTags, t])}
+                  className={cn(
+                    'rounded-lg border px-3 py-1.5 text-[13px] font-medium transition-colors',
+                    on ? 'border-royal-600 bg-royal-600 text-white' : 'border-line bg-white text-ink-muted hover:border-royal-200 hover:text-ink',
+                  )}
+                >
+                  {QUIZ_TAG_LABELS[t]}
+                </button>
+              );
+            })}
+          </div>
+          <Field label="Why should students join your club?" htmlFor="ac-reason" className="mt-4" hint="Shown as “Why this club” on a quiz result. Leave empty for a general line.">
+            <Textarea id="ac-reason" rows={2} value={quizReason} maxLength={500} onChange={(e) => setQuizReason(e.target.value)} placeholder="e.g. You enjoy strategy, patience and a friendly challenge." />
+          </Field>
+        </fieldset>
         {errors.form && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errors.form}</p>}
       </div>
     </Modal>

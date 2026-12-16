@@ -341,6 +341,13 @@ function action_createClub(array $in)
         throw new ApiError('Upload the club logo.');
     }
     $joinMode = one_of($input['joinMode'] ?? 'application', ['application', 'open'], 'how students join');
+    // Club-quiz matching: which interests lead students to this club, and the "why this club" text.
+    $quizTags = [];
+    foreach (is_array($input['quizTags'] ?? null) ? $input['quizTags'] : [] as $t) {
+        $quizTags[] = one_of($t, QUIZ_TAGS, 'quiz interest');
+    }
+    $quizTags = array_values(array_unique($quizTags));
+    $quizReason = str_in($input, 'quizReason', 500, false, 'Why should students join');
     $founded = (int) ($input['founded'] ?? date('Y'));
     if ($founded < 1996 || $founded > (int) date('Y')) {
         throw new ApiError('The founding year must be between 1996 and this year.');
@@ -372,10 +379,10 @@ function action_createClub(array $in)
             ['id' => 'availability', 'label' => 'When are you usually free?', 'type' => 'choice', 'required' => true, 'options' => ['Weekday afternoons', 'Weekday evenings', 'Weekends', 'Flexible']],
         ],
     ];
-    tx(function () use ($id, $name, $short, $category, $tagline, $description, $mission, $logo, $joinMode, $founded, $recruitment) {
-        q('INSERT INTO clubs (id, name, short_name, category, tagline, description, mission, cover, logo, logo_color, member_count, founded, verified, featured, join_mode, socials, board, recruitment, approval, created_at)
-           VALUES (?,?,?,?,?,?,?,\'\',?,\'#10284B\',0,?,1,0,?,\'{}\',\'[]\',?,\'approved\',?)', [
-            $id, $name, $short, $category, $tagline, $description, $mission, $logo, $founded, $joinMode, jenc($recruitment), now_db(),
+    tx(function () use ($id, $name, $short, $category, $tagline, $description, $mission, $logo, $quizTags, $quizReason, $joinMode, $founded, $recruitment) {
+        q('INSERT INTO clubs (id, name, short_name, category, tagline, description, mission, cover, logo, quiz_tags, quiz_reason, logo_color, member_count, founded, verified, featured, join_mode, socials, board, recruitment, approval, created_at)
+           VALUES (?,?,?,?,?,?,?,\'\',?,?,?,\'#10284B\',0,?,1,0,?,\'{}\',\'[]\',?,\'approved\',?)', [
+            $id, $name, $short, $category, $tagline, $description, $mission, $logo, jenc($quizTags), $quizReason !== '' ? $quizReason : null, $founded, $joinMode, jenc($recruitment), now_db(),
         ]);
         log_activity("The Student Activities Office added the club $name");
     });

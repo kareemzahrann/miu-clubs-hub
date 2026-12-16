@@ -29,7 +29,7 @@ export type ApplicationInput = Pick<Application, 'clubId' | 'name' | 'email' | '
 
 export type SlotInput = Omit<InterviewSlot, 'id' | 'bookedBy' | 'startTime'> & { startTime: string; count: number; gapMin: number };
 
-export type NewClubInput = Pick<Club, 'name' | 'shortName' | 'category' | 'tagline' | 'description' | 'mission' | 'joinMode' | 'founded'> & { logo: string };
+export type NewClubInput = Pick<Club, 'name' | 'shortName' | 'category' | 'tagline' | 'description' | 'mission' | 'joinMode' | 'founded' | 'quizTags' | 'quizReason'> & { logo: string };
 
 export type PostInput = Pick<Post, 'clubId' | 'type' | 'text' | 'images' | 'pinned'> & { eventId?: string };
 export type EventInput = Omit<ClubEvent, 'id' | 'registrations' | 'attended' | 'approval' | 'createdAt' | 'status' | 'waitlist' | 'confirmed'>;

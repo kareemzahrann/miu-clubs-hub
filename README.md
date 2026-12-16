@@ -60,6 +60,8 @@ Switch accounts any time from the account menu (your avatar, top right). **Reset
 
 **Who can do what.** Only students take the club quiz, apply, join clubs and register for events. Club managers publish posts for their own club and manage its events and applications. The administrator adds and approves clubs and manages accounts, but does not publish posts. These limits are checked on the server, not only hidden in the interface.
 
+**Club quiz.** Answers give points to interests (organizing, performing, art, coding, music, community, sports), and each club scores the interests it lists. Only approved clubs take part, so a club the administrator adds joins the quiz automatically through the **Club Quiz matching** section of the Add club form. A tie shows every tied club.
+
 **Student e-mails** must be your name followed by your 7-digit student ID: `nameYYNNNNN@miuegypt.edu.eg`, where `YY` is the year you joined (from 15 up to the current year). The student ID is taken from the e-mail (`kareem2401469` → `2401469`), so it isn't typed separately. Club manager and administrator accounts keep their own addresses.
 
 ## Project structure

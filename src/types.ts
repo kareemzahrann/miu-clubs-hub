@@ -19,6 +19,19 @@ export const CLUB_CATEGORIES: ClubCategory[] = [
   'Academic & Professional',
 ];
 
+/** Interests the club quiz scores. Each club lists the tags it matches, so new clubs join the quiz automatically. */
+export const QUIZ_TAGS = ['organizing', 'performing', 'art', 'coding', 'music', 'community', 'sports'] as const;
+export type QuizTag = (typeof QUIZ_TAGS)[number];
+export const QUIZ_TAG_LABELS: Record<QuizTag, string> = {
+  organizing: 'Organizing & events',
+  performing: 'Acting & performing',
+  art: 'Art & making things',
+  coding: 'Coding & problem solving',
+  music: 'Music & singing',
+  community: 'Volunteering & community',
+  sports: 'Sports & fitness',
+};
+
 export const FACULTIES = [
   'Computer Science',
   'Engineering',
@@ -116,6 +129,10 @@ export interface Club {
   /** Uploaded logo (api/media?f=...) for clubs the administrator adds. Built-in clubs use bundled logos. */
   logo?: string | null;
   logoColor: string;
+  /** Interests this club matches in the club quiz (empty = never matched). */
+  quizTags: QuizTag[];
+  /** "Why this club" text shown on a quiz result. */
+  quizReason?: string;
   memberCount: number;
   founded: number;
   verified: boolean;

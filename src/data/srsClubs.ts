@@ -13,6 +13,8 @@ export const srsClubs = (): Club[] => [
     name: 'Utopia',
     shortName: 'Utopia',
     category: 'Community Service',
+    quizTags: ['organizing'],
+    quizReason: 'You like organizing, bringing people together and making big days happen.',
     tagline: 'We make MIU’s big days happen.',
     description:
       'Utopia builds students’ social skills by organizing university events: welcome parties, festivals, graduation ceremonies, orientation days and the employment fair. Members plan, host and run events from the first idea to the last guest leaving.',
@@ -56,6 +58,8 @@ export const srsClubs = (): Club[] => [
     name: 'MIU Theatre',
     shortName: 'Theatre',
     category: 'Art & Design',
+    quizTags: ['performing'],
+    quizReason: 'You enjoy performing, telling stories and working as a cast.',
     tagline: 'On stage, behind the curtain, and everywhere in between.',
     description:
       'MIU Theatre stages plays every semester and trains members in acting, directing, set design, costumes, lighting and sound. Everyone has a place, whether you want the spotlight or prefer to make the show work backstage.',
@@ -98,6 +102,8 @@ export const srsClubs = (): Club[] => [
     name: 'El-Warsha',
     shortName: 'Warsha',
     category: 'Art & Design',
+    quizTags: ['art'],
+    quizReason: 'You’re creative and like making things with your hands.',
     tagline: 'An art workshop that leaves campus colourful.',
     description:
       'El-Warsha is MIU’s artistic club. It improves members’ artistic skills through hands-on workshops in drawing, painting and crafts, and spreads art beyond campus through exhibitions and community projects.',
@@ -139,6 +145,8 @@ export const srsClubs = (): Club[] => [
     name: 'ACPC Club MIU',
     shortName: 'ACPC',
     category: 'Technology',
+    quizTags: ['coding'],
+    quizReason: 'You enjoy logic, puzzles and solving hard problems.',
     tagline: 'Train hard, solve fast, compete together.',
     description:
       'The ACPC club prepares MIU students for competitive programming contests such as the ECPC and the ACPC. Members train weekly on algorithms and data structures, solve problems in teams and represent MIU in national and regional contests.',
@@ -183,6 +191,8 @@ export const srsClubs = (): Club[] => [
     name: 'Tuners',
     shortName: 'Tuners',
     category: 'Art & Design',
+    quizTags: ['music'],
+    quizReason: 'Music is a big part of your life and you’d enjoy performing it.',
     tagline: 'Sing, play and perform with MIU’s music family.',
     description:
       'Tuners develops students’ musical and artistic skills through singing and instrument training, and puts on concerts on and off campus. Vocalists, instrumentalists and sound crew all welcome.',

@@ -243,6 +243,9 @@ function is_url(string $v): bool
  * Small, safe schema upgrades for databases created by an older schema.sql, so you don't have to
  * re-import the schema after pulling an update. Each step checks first and runs once.
  */
+/** Interests the club quiz scores (same list as QUIZ_TAGS in src/types.ts). */
+const QUIZ_TAGS = ['organizing', 'performing', 'art', 'coding', 'music', 'community', 'sports'];
+
 function ensure_schema(): void
 {
     static $done = false;
@@ -253,5 +256,20 @@ function ensure_schema(): void
     $hasLogo = (int) q_val("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'clubs' AND COLUMN_NAME = 'logo'");
     if ($hasLogo === 0) {
         db()->exec('ALTER TABLE clubs ADD COLUMN logo VARCHAR(300) NULL AFTER cover');
+    }
+    $hasQuiz = (int) q_val("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'clubs' AND COLUMN_NAME = 'quiz_tags'");
+    if ($hasQuiz === 0) {
+        db()->exec('ALTER TABLE clubs ADD COLUMN quiz_tags TEXT NULL AFTER logo, ADD COLUMN quiz_reason VARCHAR(500) NULL AFTER quiz_tags');
+        // The five original clubs keep the quiz matches they had before tags existed.
+        $defaults = [
+            'utopia' => ['organizing', 'You like organizing, bringing people together and making big days happen.'],
+            'theatre' => ['performing', 'You enjoy performing, telling stories and working as a cast.'],
+            'warsha' => ['art', 'You’re creative and like making things with your hands.'],
+            'acpc' => ['coding', 'You enjoy logic, puzzles and solving hard problems.'],
+            'tuners' => ['music', 'Music is a big part of your life and you’d enjoy performing it.'],
+        ];
+        foreach ($defaults as $id => [$tag, $reason]) {
+            q('UPDATE clubs SET quiz_tags = ?, quiz_reason = ? WHERE id = ?', [jenc([$tag]), $reason, $id]);
+        }
     }
 }

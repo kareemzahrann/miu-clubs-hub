@@ -57,6 +57,8 @@ CREATE TABLE clubs (
   mission       TEXT         NOT NULL,
   cover         VARCHAR(500) NOT NULL DEFAULT '',
   logo          VARCHAR(300) NULL,                      -- uploaded logo (api/media?f=...); built-in clubs use bundled logos
+  quiz_tags     TEXT NULL,                              -- JSON list of club-quiz interests, e.g. ["coding"]
+  quiz_reason   VARCHAR(500) NULL,                      -- "why this club" text on a quiz result
   logo_color    VARCHAR(20)  NOT NULL DEFAULT '#B51224',
   member_count  INT          NOT NULL DEFAULT 0,
   founded       SMALLINT     NOT NULL DEFAULT 2000,

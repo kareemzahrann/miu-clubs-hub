@@ -52,6 +52,13 @@ function user_out(array $u, bool $self): array
     return $out;
 }
 
+/** Club-quiz tags from the database; anything unknown or broken becomes an empty list. */
+function quiz_tags_out(?string $json): array
+{
+    $tags = $json ? json_decode($json, true) : [];
+    return is_array($tags) ? array_values(array_intersect(QUIZ_TAGS, $tags)) : [];
+}
+
 function club_out(array $c): array
 {
     return [
@@ -64,6 +71,8 @@ function club_out(array $c): array
         'mission' => $c['mission'],
         'cover' => $c['cover'],
         'logo' => $c['logo'] ?? null,
+        'quizTags' => quiz_tags_out($c['quiz_tags'] ?? null),
+        'quizReason' => ($c['quiz_reason'] ?? null) ?: null,
         'logoColor' => $c['logo_color'],
         'memberCount' => (int) $c['member_count'],
         'founded' => (int) $c['founded'],

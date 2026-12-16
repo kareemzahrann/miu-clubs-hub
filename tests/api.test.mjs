@@ -275,6 +275,12 @@ console.log('\nAdministration & notifications');
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 let uploaded;
 
+await test('every club has quiz tags (the five original clubs keep their quiz match)', async () => {
+  const clubs = (await student.get('state')).data.clubs;
+  const tags = Object.fromEntries(clubs.map((c) => [c.id, c.quizTags]));
+  assert.deepEqual(tags, { utopia: ['organizing'], theatre: ['performing'], warsha: ['art'], acpc: ['coding'], tuners: ['music'] });
+  assert.ok(clubs.every((c) => c.quizReason));
+});
 await test('role limits: admin cannot post; managers cannot register, join a waitlist or take the quiz', async () => {
   err(await admin.post('createPost', { input: { clubId: 'acpc', type: 'announcement', text: 'Admin announcement here', images: [] } }), /own manager/);
   const upcoming = (await manager.get('state')).data.events.find((e) => e.status === 'active' && new Date(e.start) > new Date());
@@ -300,17 +306,20 @@ await test('a post can carry an uploaded image', async () => {
   assert.deepEqual(r.data.posts.find((p) => p.id === r.value).images, [uploaded]);
 });
 await test('admin adds a club with a logo and description; others cannot', async () => {
-  const input = { name: 'MIU Chess Club', shortName: 'Chess', category: 'Academic & Professional', tagline: 'Think ahead.', description: 'Weekly chess sessions, puzzles and tournaments for every level.', mission: '', joinMode: 'application', founded: new Date().getFullYear(), logo: uploaded };
+  const input = { name: 'MIU Chess Club', shortName: 'Chess', category: 'Academic & Professional', tagline: 'Think ahead.', description: 'Weekly chess sessions, puzzles and tournaments for every level.', mission: '', joinMode: 'application', founded: new Date().getFullYear(), logo: uploaded, quizTags: ['coding'], quizReason: 'You enjoy strategy and a friendly challenge.' };
   err(await manager.post('createClub', { input }), /Student Activities Office|administrator/i);
   err(await admin.post('createClub', { input: { ...input, logo: '' } }), /logo/);
   err(await admin.post('createClub', { input: { ...input, logo: 'https://example.com/logo.png' } }), /logo/);
   err(await admin.post('createClub', { input: { ...input, description: 'Too short' } }), /30 characters/);
+  err(await admin.post('createClub', { input: { ...input, quizTags: ['hacking'] } }), /quiz interest/);
   const r = await admin.post('createClub', { input });
   ok(r);
   const club = r.data.clubs.find((c) => c.id === r.value);
   assert.equal(club.logo, uploaded);
   assert.equal(club.description, input.description);
   assert.equal(club.approval, 'approved');
+  assert.deepEqual(club.quizTags, ['coding']);
+  assert.equal(club.quizReason, input.quizReason);
   err(await admin.post('createClub', { input }), /already exists/);
   // Students see it too.
   assert.ok((await student.get('state')).data.clubs.some((c) => c.id === r.value));

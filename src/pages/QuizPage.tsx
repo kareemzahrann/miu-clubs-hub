@@ -7,115 +7,9 @@ import { Card, ClubLogo, RecruitmentBadge } from '../components/ui/Display';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { cn, formatDateTime } from '../lib/utils';
 import type { Club, QuizResult } from '../types';
+import { DEFAULT_REASON, QUIZ, maxPoints, score } from '../lib/quiz';
 
-/**
- * SR-17 … SR-20: everyday multiple-choice questions. Each answer gives points to clubs.
- * The club with the most points is the match; a tie shows every tied club.
- */
-type ClubKey = 'utopia' | 'theatre' | 'warsha' | 'acpc' | 'tuners';
-type Option = { text: string; points: Partial<Record<ClubKey, number>> };
-
-export const QUIZ: { q: string; options: Option[] }[] = [
-  {
-    q: 'It’s a free Friday afternoon. What sounds best?',
-    options: [
-      { text: 'Helping friends plan a big get-together', points: { utopia: 2 } },
-      { text: 'Watching a play or acting out funny scenes', points: { theatre: 2 } },
-      { text: 'Drawing, painting or making something by hand', points: { warsha: 2 } },
-      { text: 'Solving puzzles or a tricky coding problem', points: { acpc: 2 } },
-      { text: 'Playing music or singing along to a playlist', points: { tuners: 2 } },
-    ],
-  },
-  {
-    q: 'In a group project, you’re usually the one who…',
-    options: [
-      { text: 'Organizes the team and keeps everyone on time', points: { utopia: 2 } },
-      { text: 'Presents in front of the class', points: { theatre: 2, utopia: 1 } },
-      { text: 'Makes the slides look beautiful', points: { warsha: 2 } },
-      { text: 'Figures out the hardest technical part', points: { acpc: 2 } },
-      { text: 'Keeps the mood up and the energy high', points: { tuners: 1, utopia: 1 } },
-    ],
-  },
-  {
-    q: 'Which school subject did you enjoy most?',
-    options: [
-      { text: 'Maths', points: { acpc: 2 } },
-      { text: 'Art', points: { warsha: 2 } },
-      { text: 'Music', points: { tuners: 2 } },
-      { text: 'Literature and drama', points: { theatre: 2 } },
-      { text: 'Activities and school trips', points: { utopia: 2 } },
-    ],
-  },
-  {
-    q: 'How do you feel about being on a stage?',
-    options: [
-      { text: 'I love it, give me the spotlight', points: { theatre: 2, tuners: 1 } },
-      { text: 'Fine if I’m performing music', points: { tuners: 2 } },
-      { text: 'I prefer making things happen behind the scenes', points: { utopia: 2, theatre: 1 } },
-      { text: 'I’d rather my work be seen than me', points: { warsha: 2 } },
-      { text: 'Not my thing, I like quiet focus', points: { acpc: 2 } },
-    ],
-  },
-  {
-    q: 'Pick a weekend plan:',
-    options: [
-      { text: 'A coding contest with friends', points: { acpc: 2 } },
-      { text: 'A concert', points: { tuners: 2 } },
-      { text: 'An art gallery or craft market', points: { warsha: 2 } },
-      { text: 'A theatre show', points: { theatre: 2 } },
-      { text: 'Volunteering at a festival', points: { utopia: 2 } },
-    ],
-  },
-  {
-    q: 'What would you like to get better at this year?',
-    options: [
-      { text: 'Problem solving and algorithms', points: { acpc: 2 } },
-      { text: 'Confidence and public speaking', points: { theatre: 2, utopia: 1 } },
-      { text: 'Leading a team and running events', points: { utopia: 2 } },
-      { text: 'A creative skill like drawing or painting', points: { warsha: 2 } },
-      { text: 'An instrument or my voice', points: { tuners: 2 } },
-    ],
-  },
-  {
-    q: 'Your phone’s most used app is probably…',
-    options: [
-      { text: 'Spotify or SoundCloud', points: { tuners: 2 } },
-      { text: 'Pinterest or Instagram for art', points: { warsha: 2 } },
-      { text: 'Codeforces, LeetCode or GitHub', points: { acpc: 2 } },
-      { text: 'Group chats, always planning something', points: { utopia: 2 } },
-      { text: 'YouTube for movies, sketches and shows', points: { theatre: 2 } },
-    ],
-  },
-  {
-    q: 'How much time do you want to give a club each week?',
-    options: [
-      { text: 'Regular weekly training, I like routine', points: { acpc: 1, tuners: 1 } },
-      { text: 'Rehearsals before a big show', points: { theatre: 1, tuners: 1 } },
-      { text: 'Busy around events, calm the rest of the time', points: { utopia: 1 } },
-      { text: 'A relaxed workshop now and then', points: { warsha: 1 } },
-    ],
-  },
-];
-
-const REASON: Record<ClubKey, string> = {
-  utopia: 'You like organizing, bringing people together and making big days happen.',
-  theatre: 'You enjoy performing, telling stories and working as a cast.',
-  warsha: 'You’re creative and like making things with your hands.',
-  acpc: 'You enjoy logic, puzzles and solving hard problems.',
-  tuners: 'Music is a big part of your life and you’d enjoy performing it.',
-};
-
-function score(answers: number[]) {
-  const s: Record<string, number> = { utopia: 0, theatre: 0, warsha: 0, acpc: 0, tuners: 0 };
-  answers.forEach((a, i) => {
-    const pts = QUIZ[i].options[a]?.points ?? {};
-    for (const [k, v] of Object.entries(pts)) s[k] += v ?? 0;
-  });
-  const max = Math.max(...Object.values(s));
-  return { scores: s, top: Object.keys(s).filter((k) => s[k] === max) };
-}
-
-function ResultCard({ club, reason, score, max }: { club: Club; reason: string; score: number; max: number }) {
+function ResultCard({ club, reason, score: points, max }: { club: Club; reason: string; score: number; max: number }) {
   const { myAppByClub, myClubIds } = useSelectors();
   const r = club.recruitment;
   const open = club.joinMode === 'application' && r.status === 'open' && (!r.startDate || new Date(r.startDate) <= new Date()) && (!r.deadline || new Date(r.deadline) > new Date());
@@ -137,7 +31,7 @@ function ResultCard({ club, reason, score, max }: { club: Club; reason: string; 
       </p>
       <p className="mt-3 text-sm leading-relaxed text-ink-muted">{club.description}</p>
       <p className="mt-2 text-[12px] text-ink-faint">
-        {score} of {max} possible points
+        {points} of {max} possible points
       </p>
       <div className="mt-5 flex flex-wrap gap-2">
         <ButtonLink to={`/clubs/${club.id}`} variant="secondary">
@@ -160,19 +54,19 @@ function ResultCard({ club, reason, score, max }: { club: Club; reason: string; 
 }
 
 export function QuizPage() {
-  const { user, saveQuizResult } = useStore();
-  const { clubById } = useSelectors();
+  const { user, data, saveQuizResult } = useStore();
+  // Only approved clubs take part; new clubs join automatically through their quiz tags.
+  const quizClubs = useMemo(() => data.clubs.filter((c) => c.approval === 'approved'), [data.clubs]);
   const saved = user?.quizResult;
   const [i, setI] = useState(saved ? QUIZ.length : 0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [result, setResult] = useState<QuizResult | undefined>(saved);
-  const maxPts = useMemo(() => QUIZ.reduce((s, q) => s + Math.max(...q.options.map((o) => Math.max(0, ...Object.values(o.points).map((v) => v ?? 0)))), 0), []);
 
   const choose = (a: number) => {
     const next = [...answers.slice(0, i), a];
     setAnswers(next);
     if (i + 1 < QUIZ.length) return setI(i + 1);
-    const { scores, top } = score(next);
+    const { scores, top } = score(next, quizClubs);
     const r: QuizResult = { clubIds: top, scores, takenAt: new Date().toISOString() };
     setResult(r);
     saveQuizResult(r);
@@ -187,19 +81,22 @@ export function QuizPage() {
   };
 
   if (i >= QUIZ.length && result) {
-    const clubs = result.clubIds.map((id) => clubById.get(id)).filter(Boolean) as Club[];
+    // Old or changed results: skip clubs that no longer exist or are no longer approved.
+    const clubs = (Array.isArray(result.clubIds) ? result.clubIds : []).map((id) => quizClubs.find((c) => c.id === id)).filter((c): c is Club => !!c);
     return (
       <div className="mx-auto max-w-3xl">
         <div className="mb-6 text-center">
           <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-gold-100 text-navy-900">
             <Trophy className="h-7 w-7" />
           </span>
-          <h1 className="mt-3 font-display text-[28px] font-bold text-ink">{clubs.length > 1 ? 'It’s a tie! You match more than one club' : `Your club match: ${clubs[0]?.shortName}`}</h1>
+          <h1 className="mt-3 font-display text-[28px] font-bold text-ink">
+            {clubs.length > 1 ? 'It’s a tie! You match more than one club' : clubs.length === 1 ? `Your club match: ${clubs[0].shortName}` : 'No club matches these answers yet'}
+          </h1>
           <p className="mt-1 text-sm text-ink-muted">Taken {formatDateTime(result.takenAt)}. Your latest result is saved on your profile.</p>
         </div>
         <div className="space-y-4">
           {clubs.map((c) => (
-            <ResultCard key={c.id} club={c} reason={REASON[c.id as ClubKey] ?? ''} score={result.scores[c.id] ?? 0} max={maxPts} />
+            <ResultCard key={c.id} club={c} reason={c.quizReason || DEFAULT_REASON} score={result.scores?.[c.id] ?? 0} max={maxPoints(c)} />
           ))}
         </div>
         <div className="mt-6 flex flex-wrap justify-center gap-2">

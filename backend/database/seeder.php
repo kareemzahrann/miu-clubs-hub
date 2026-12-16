@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 function seed_database(): array
 {
+    ensure_schema(); // add any newer columns to a database made from an older schema.sql
     $file = __DIR__ . '/seed.json';
     $seed = json_decode((string) file_get_contents($file), true);
     if (!is_array($seed) || empty($seed['users'])) {
@@ -57,9 +58,10 @@ function seed_database(): array
                     $r[$k] = $schedIso($r[$k]);
                 }
             }
-            q('INSERT INTO clubs (id, name, short_name, category, tagline, description, mission, cover, logo_color, member_count, founded, verified, featured, join_mode, socials, board, recruitment, approval, created_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
-                $c['id'], $c['name'], $c['shortName'], $c['category'], $c['tagline'], $c['description'], $c['mission'], $c['cover'], $c['logoColor'],
+            q('INSERT INTO clubs (id, name, short_name, category, tagline, description, mission, cover, quiz_tags, quiz_reason, logo_color, member_count, founded, verified, featured, join_mode, socials, board, recruitment, approval, created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
+                $c['id'], $c['name'], $c['shortName'], $c['category'], $c['tagline'], $c['description'], $c['mission'], $c['cover'],
+                jenc($c['quizTags'] ?? []), $c['quizReason'] ?? null, $c['logoColor'],
                 $c['memberCount'], $c['founded'], (int) $c['verified'], (int) $c['featured'], $c['joinMode'], jenc_obj($c['socials'] ?? []),
                 jenc($c['board'] ?? []), jenc($r), $c['approval'], $past($c['createdAt']),
             ]);
