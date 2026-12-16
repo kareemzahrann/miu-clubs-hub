@@ -15,7 +15,6 @@ export const seedPosts = (): Post[] => [
     text: 'ACPC recruitment for the 2026/27 season is open! We’re looking for Trainees, Problem Setters and Media & Events members.\n\nNo contest experience needed, just basic programming and the will to practise. Apply from our Recruitment tab before the deadline, then book your interview time.',
     images: [unsplash(PHOTOS.code)],
     createdAt: hoursAgo(3),
-    pinned: true,
     likes: 142,
     likedBy: likedBy(4),
     comments: [
@@ -32,7 +31,6 @@ export const seedPosts = (): Post[] => [
     text: 'The Welcome Party is tomorrow! Music, games and food trucks on the main lawn from 15:00. Freshmen, this one is for you. Register so we can plan the food.',
     images: [unsplash(PHOTOS.crowd)],
     createdAt: hoursAgo(5),
-    pinned: true,
     likes: 211,
     likedBy: likedBy(3, 5),
     eventId: 'ev_utopia_welcome',

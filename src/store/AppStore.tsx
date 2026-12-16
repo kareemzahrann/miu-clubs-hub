@@ -29,6 +29,8 @@ export type ApplicationInput = Pick<Application, 'clubId' | 'name' | 'email' | '
 
 export type SlotInput = Omit<InterviewSlot, 'id' | 'bookedBy' | 'startTime'> & { startTime: string; count: number; gapMin: number };
 
+export type NewClubInput = Pick<Club, 'name' | 'shortName' | 'category' | 'tagline' | 'description' | 'mission' | 'joinMode' | 'founded'> & { logo: string };
+
 export type PostInput = Pick<Post, 'clubId' | 'type' | 'text' | 'images' | 'pinned'> & { eventId?: string };
 export type EventInput = Omit<ClubEvent, 'id' | 'registrations' | 'attended' | 'approval' | 'createdAt' | 'status' | 'waitlist' | 'confirmed'>;
 
@@ -127,6 +129,9 @@ function useStoreValue(initial: { data: DataState; userId: string | null; demoMo
     updateClub: (clubId: string, patch: Partial<Pick<Club, 'tagline' | 'description' | 'mission'>> & { recruitment?: Partial<Recruitment> }) =>
       call('updateClub', { clubId, patch }),
     setClubApproval: (clubId: string, approval: Club['approval']) => fire('setClubApproval', { clubId, approval }),
+    createClub: (input: NewClubInput) => call<string>('createClub', { input }),
+    /** Uploads a picture (as a data: URL) and returns the URL to use in posts or as a club logo. */
+    uploadImage: (data: string) => call<string>('uploadImage', { data }),
 
     // ---------- Applications (SR-11 … SR-16) ----------
     saveDraft: (clubId: string, department: string, answers: Record<string, AnswerValue>) => call('saveDraft', { clubId, department, answers }),

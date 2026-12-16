@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
-import { ImagePlus, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ImagePlus, Upload, X } from 'lucide-react';
+import { readImageFile } from '../../lib/readImage';
 import type { Post, PostType } from '../../types';
 import { POST_TYPE_LABEL } from '../../types';
 import { useStore } from '../../store/AppStore';
 import { postableClubs } from '../../lib/permissions';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
-import { Checkbox, Field, Input, Select, Textarea } from '../ui/Form';
+import { Field, Input, Select, Textarea } from '../ui/Form';
 import { useToast } from '../ui/Toast';
 import { PHOTOS, unsplash } from '../../lib/images';
 import { SafeImage } from '../ui/Display';
@@ -22,7 +23,9 @@ const IMAGE_PRESETS: { label: string; url: string }[] = [
 
 /** Create or edit a club post. Only renders club options the current user may post for. */
 export function PostEditor({ open, onClose, post, defaultClubId }: { open: boolean; onClose: () => void; post?: Post; defaultClubId?: string }) {
-  const { user, data, createPost, updatePost } = useStore();
+  const { user, data, createPost, updatePost, uploadImage } = useStore();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
   const toast = useToast();
   const clubs = postableClubs(user, data.clubs);
   const [clubId, setClubId] = useState('');
@@ -31,7 +34,6 @@ export function PostEditor({ open, onClose, post, defaultClubId }: { open: boole
   const [images, setImages] = useState<string[]>([]);
   const [imageUrl, setImageUrl] = useState('');
   const [eventId, setEventId] = useState('');
-  const [pinned, setPinned] = useState(false);
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
 
@@ -42,13 +44,41 @@ export function PostEditor({ open, onClose, post, defaultClubId }: { open: boole
     setText(post?.text ?? '');
     setImages(post?.images ?? []);
     setEventId(post?.eventId ?? '');
-    setPinned(post?.pinned ?? false);
     setImageUrl('');
     setError(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, post?.id]);
 
   const clubEvents = data.events.filter((e) => e.clubId === clubId && new Date(e.end) > new Date());
+
+  /** Uploads pictures chosen from the computer to the server and attaches them. */
+  const uploadFiles = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setError(undefined);
+    setUploading(true);
+    let count = images.length;
+    for (const file of Array.from(files)) {
+      if (count >= 4) {
+        setError('You can attach up to 4 images.');
+        break;
+      }
+      const read = await readImageFile(file);
+      if (!read.ok) {
+        setError(`${file.name}: ${read.error}`);
+        continue;
+      }
+      const r = await uploadImage(read.data);
+      if (!r.ok || !r.value) {
+        setError(`${file.name}: ${r.ok ? 'Upload failed.' : r.error}`);
+        continue;
+      }
+      const url = r.value;
+      setImages((i) => [...i, url]);
+      count++;
+    }
+    setUploading(false);
+    if (fileRef.current) fileRef.current.value = '';
+  };
 
   const addImage = (url: string) => {
     if (!/^https?:\/\/\S+$/i.test(url)) return setError('Image links must start with http:// or https://');
@@ -62,7 +92,7 @@ export function PostEditor({ open, onClose, post, defaultClubId }: { open: boole
     if (text.trim().length < 10) return setError('Write at least 10 characters so students know what this post is about.');
     setSaving(true);
     setTimeout(async () => {
-      const payload = { clubId, type, text, images, pinned, eventId: eventId || undefined };
+      const payload = { clubId, type, text, images, pinned: false, eventId: eventId || undefined };
       const r = await (post ? updatePost(post.id, payload) : createPost(payload));
       setSaving(false);
       if (!r.ok) return setError(r.error);
@@ -83,7 +113,7 @@ export function PostEditor({ open, onClose, post, defaultClubId }: { open: boole
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={save} loading={saving} disabled={!clubId}>
+          <Button onClick={save} loading={saving} disabled={!clubId || uploading}>
             {post ? 'Save changes' : 'Publish post'}
           </Button>
         </>
@@ -142,8 +172,13 @@ export function PostEditor({ open, onClose, post, defaultClubId }: { open: boole
                 ))}
               </div>
             )}
+            <input ref={fileRef} id="pe-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple className="sr-only" onChange={(e) => void uploadFiles(e.target.files)} />
+            <Button variant="secondary" className="mb-2 w-full sm:w-auto" loading={uploading} disabled={images.length >= 4} onClick={() => fileRef.current?.click()}>
+              <Upload className="h-4 w-4" /> Upload from your computer
+            </Button>
+            <p className="mb-3 text-[12px] text-ink-faint">JPG, PNG, WebP or GIF, up to 4 MB each.</p>
             <div className="flex gap-2">
-              <Input id="pe-image" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="Paste an image URL" />
+              <Input id="pe-image" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="Or paste an image link (https://…)" />
               <Button variant="secondary" onClick={() => addImage(imageUrl.trim())} disabled={!imageUrl.trim()}>
                 <ImagePlus className="h-4 w-4" /> Add
               </Button>
@@ -157,7 +192,6 @@ export function PostEditor({ open, onClose, post, defaultClubId }: { open: boole
               ))}
             </div>
           </div>
-          <Checkbox id="pe-pin" label="Pin this post to the top of the feed" checked={pinned} onChange={setPinned} />
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         </div>
       )}

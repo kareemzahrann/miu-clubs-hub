@@ -37,7 +37,11 @@ export function RoleGate({ roles, children }: { roles: Role[]; children: JSX.Ele
       <EmptyState
         icon={ShieldAlert}
         title="You don’t have access to this page"
-        body="This area is for club or platform administrators. Switch to a demo admin account from your account menu at the top right."
+        body={
+          roles.length === 1 && roles[0] === 'student'
+            ? 'This page is for students. Club managers and the administrator use their dashboard instead.'
+            : 'This area is for club or platform administrators. Switch to a demo admin account from your account menu at the top right.'
+        }
         action={<ButtonLink to="/">Back to Home</ButtonLink>}
       />
     );

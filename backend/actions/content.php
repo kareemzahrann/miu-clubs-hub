@@ -19,7 +19,8 @@ function image_list(array $src): array
 {
     $out = [];
     foreach (arr_in($src, 'images') as $img) {
-        if (is_string($img) && is_url(trim($img)) && strlen($img) <= 500) {
+        // A web link (https://...) or a picture uploaded to this server (api/media?f=...).
+        if (is_string($img) && strlen($img) <= 500 && (is_url(trim($img)) || is_media_ref(trim($img)))) {
             $out[] = trim($img);
         }
     }
@@ -85,6 +86,9 @@ function action_createPost(array $in)
     $input = is_array($in['input'] ?? null) ? $in['input'] : [];
     $clubId = str_in($input, 'clubId', 40, true, 'Club');
     $u = require_club_manager($clubId, 'You can only post for the club you manage.');
+    if ($u['role'] !== 'club_admin') {
+        throw new ApiError('Posts are published by each club’s own manager.', 403);
+    }
     $club = club_or_fail($clubId);
     $type = one_of($input['type'] ?? 'general', POST_TYPES, 'post type');
     $text = str_in($input, 'text', 5000, true, 'Post text');
@@ -96,7 +100,7 @@ function action_createPost(array $in)
     $id = uid('p');
     tx(function () use ($id, $club, $type, $text, $images, $input, $eventId, $u) {
         q('INSERT INTO posts (id, club_id, type, text, images, pinned, event_id, author_name, base_likes, created_at) VALUES (?,?,?,?,?,?,?,?,0,?)', [
-            $id, $club['id'], $type, $text, jenc($images), empty($input['pinned']) ? 0 : 1, $eventId, preg_replace('/^MIU\s+/', '', $club['name']), now_db(),
+            $id, $club['id'], $type, $text, jenc($images), 0, $eventId, preg_replace('/^MIU\s+/', '', $club['name']), now_db(),
         ]);
         $members = array_column(q_all('SELECT user_id FROM memberships WHERE club_id = ? AND user_id <> ?', [$club['id'], $u['id']]), 'user_id');
         notify($members, 'post', 'New ' . ($type === 'announcement' ? 'announcement' : 'post') . " from {$club['name']}", mb_substr($text, 0, 90), "/clubs/{$club['id']}?tab=posts");
@@ -128,10 +132,7 @@ function action_updatePost(array $in)
         $sets[] = 'images = ?';
         $params[] = jenc(image_list($patch));
     }
-    if (array_key_exists('pinned', $patch)) {
-        $sets[] = 'pinned = ?';
-        $params[] = empty($patch['pinned']) ? 0 : 1;
-    }
+    // Pinning posts was removed: every post is shown by date and relevance.
     if (array_key_exists('eventId', $patch)) {
         $sets[] = 'event_id = ?';
         $params[] = checked_event_id($patch, $p['club_id']);
@@ -155,7 +156,7 @@ function action_deletePost(array $in)
 
 function action_joinClub(array $in)
 {
-    $u = require_user('Log in to join clubs.');
+    $u = require_student('Only student accounts can join clubs.');
     $club = club_or_fail(str_in($in, 'clubId', 40));
     if ($club['approval'] !== 'approved') {
         throw new ApiError('This club is not open yet.');
@@ -309,4 +310,74 @@ function action_setClubApproval(array $in)
         log_activity("{$club['name']} was " . ($approval === 'approved' ? 'approved' : ($approval === 'rejected' ? 'rejected' : 'moved back to pending')) . ' by the Student Activities Office');
     });
     return null;
+}
+
+/**
+ * Administrator only: add a new club. The logo (an uploaded image) and the description are required;
+ * both appear on the club's profile page. The club starts with recruitment closed and a default
+ * application form, which its manager can change later.
+ */
+function action_createClub(array $in)
+{
+    require_platform_admin();
+    $input = is_array($in['input'] ?? null) ? $in['input'] : [];
+    $name = str_in($input, 'name', 120, true, 'Club name');
+    if (mb_strlen($name) < 3) {
+        throw new ApiError('The club name needs at least 3 characters.');
+    }
+    $short = str_in($input, 'shortName', 30, true, 'Short name');
+    if (mb_strlen($short) < 2) {
+        throw new ApiError('The short name needs at least 2 characters.');
+    }
+    $category = one_of($input['category'] ?? '', CLUB_CATEGORIES, 'category');
+    $tagline = str_in($input, 'tagline', 160, false, 'Tagline');
+    $description = str_in($input, 'description', 3000, true, 'Description');
+    if (mb_strlen($description) < 30) {
+        throw new ApiError('Describe the club in at least 30 characters. Students read this on the club profile.');
+    }
+    $mission = str_in($input, 'mission', 1000, false, 'Mission');
+    $logo = trim((string) ($input['logo'] ?? ''));
+    if (!is_media_ref($logo)) {
+        throw new ApiError('Upload the club logo.');
+    }
+    $joinMode = one_of($input['joinMode'] ?? 'application', ['application', 'open'], 'how students join');
+    $founded = (int) ($input['founded'] ?? date('Y'));
+    if ($founded < 1996 || $founded > (int) date('Y')) {
+        throw new ApiError('The founding year must be between 1996 and this year.');
+    }
+    if (q_val('SELECT 1 FROM clubs WHERE LOWER(name) = LOWER(?)', [$name])) {
+        throw new ApiError('A club with this name already exists.');
+    }
+
+    // Readable id from the short name: "Chess Club" -> "chess-club" (adds -2, -3 if taken).
+    $base = trim(preg_replace('/[^a-z0-9]+/', '-', mb_strtolower($short)), '-') ?: 'club';
+    $base = substr($base, 0, 30);
+    $id = $base;
+    for ($i = 2; q_val('SELECT 1 FROM clubs WHERE id = ?', [$id]); $i++) {
+        $id = "$base-$i";
+    }
+
+    $recruitment = [
+        'status' => 'closed',
+        'departments' => [],
+        'requiredSkills' => [],
+        'preferredExperience' => [],
+        'eligibility' => ['Any MIU student'],
+        'documents' => [],
+        'process' => ['Fill in the online application form', 'Interview', 'Final decision'],
+        'portfolioRequired' => false,
+        'form' => [
+            ['id' => 'why', 'label' => 'Why do you want to join this club?', 'type' => 'text', 'required' => true],
+            ['id' => 'experience', 'label' => 'Relevant skills and previous experience', 'type' => 'text', 'required' => true],
+            ['id' => 'availability', 'label' => 'When are you usually free?', 'type' => 'choice', 'required' => true, 'options' => ['Weekday afternoons', 'Weekday evenings', 'Weekends', 'Flexible']],
+        ],
+    ];
+    tx(function () use ($id, $name, $short, $category, $tagline, $description, $mission, $logo, $joinMode, $founded, $recruitment) {
+        q('INSERT INTO clubs (id, name, short_name, category, tagline, description, mission, cover, logo, logo_color, member_count, founded, verified, featured, join_mode, socials, board, recruitment, approval, created_at)
+           VALUES (?,?,?,?,?,?,?,\'\',?,\'#10284B\',0,?,1,0,?,\'{}\',\'[]\',?,\'approved\',?)', [
+            $id, $name, $short, $category, $tagline, $description, $mission, $logo, $founded, $joinMode, jenc($recruitment), now_db(),
+        ]);
+        log_activity("The Student Activities Office added the club $name");
+    });
+    return $id;
 }

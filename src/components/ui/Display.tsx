@@ -41,8 +41,8 @@ export function Avatar({ name, src, size = 36, className }: { name: string; src?
 }
 
 /** Club logo: the club's real logo when we have it, otherwise a monogram on the club's colour. */
-export function ClubLogo({ club, size = 44, className }: { club: Pick<Club, 'shortName' | 'logoColor' | 'name'> & { id?: string }; size?: number; className?: string }) {
-  const logo = club.id ? CLUB_LOGOS[club.id] : undefined;
+export function ClubLogo({ club, size = 44, className }: { club: Pick<Club, 'shortName' | 'logoColor' | 'name'> & { id?: string; logo?: string | null }; size?: number; className?: string }) {
+  const logo = club.logo || (club.id ? CLUB_LOGOS[club.id] : undefined);
   if (logo)
     return (
       <img

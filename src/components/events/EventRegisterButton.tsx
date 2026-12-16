@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Check, Hourglass, ThumbsUp, X } from 'lucide-react';
 import type { ClubEvent } from '../../types';
 import { useStore } from '../../store/AppStore';
-import { Button } from '../ui/Button';
+import { Button, ButtonLink } from '../ui/Button';
+import { canManageClub } from '../../lib/permissions';
 import { ConfirmDialog } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
 import { eventState } from '../../lib/eventState';
@@ -17,6 +18,17 @@ export function EventRegisterButton({ event, size = 'md', fullWidth, showConfirm
   const w = fullWidth ? 'w-full' : '';
 
   if (user.role === 'platform_admin') return <Button size={size} variant="secondary" disabled className={w}>Staff view</Button>;
+  // Club managers don't register for events; they manage their own club's events from the dashboard.
+  if (user.role === 'club_admin')
+    return canManageClub(user, event.clubId) ? (
+      <ButtonLink to="/club-admin?tab=events" size={size} variant="dark" className={w}>
+        Manage
+      </ButtonLink>
+    ) : (
+      <Button size={size} variant="secondary" disabled className={w}>
+        Staff view
+      </Button>
+    );
   if (s.cancelled) return <Button size={size} variant="secondary" disabled className={w}>Event cancelled</Button>;
   if (s.ended) return <Button size={size} variant="secondary" disabled className={w}>Event ended</Button>;
 

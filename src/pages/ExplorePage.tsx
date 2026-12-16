@@ -128,7 +128,7 @@ export function ExplorePage() {
                     </div>
                   </div>
                   <div className="hidden sm:block">
-                    <ClubActionButton club={c} size="sm" />
+                    <ClubActionButton club={c} size="sm" showView />
                   </div>
                 </div>
               ))}
@@ -157,7 +157,7 @@ export function ExplorePage() {
                 </div>
                 <p className="mt-3 line-clamp-2 text-[13px] text-ink-muted">{c.tagline}</p>
                 <div className="mt-3">
-                  <ClubActionButton club={c} size="sm" fullWidth />
+                  <ClubActionButton club={c} size="sm" fullWidth showView />
                 </div>
               </div>
             ))}

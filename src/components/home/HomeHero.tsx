@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Drama, Laptop, Music2, Palette, Search, Users, type LucideIcon } from 'lucide-react';
 import { useSelectors } from '../../hooks/useSelectors';
+import { useStore } from '../../store/AppStore';
 import { ClubLogo, RecruitmentBadge } from '../ui/Display';
 import { CampusScene } from './CampusScene';
 import { cn } from '../../lib/utils';
@@ -88,6 +89,9 @@ function ClubLoop({ clubs }: { clubs: Club[] }) {
 
 export function HomeHero() {
   const { approvedClubs } = useSelectors();
+  const { user } = useStore();
+  // The quiz is for students choosing a club.
+  const isStudentUser = user?.role === 'student';
   const nav = useNavigate();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
@@ -207,12 +211,16 @@ export function HomeHero() {
               <span className="h-[2px] w-8 bg-gold-500" aria-hidden />
               Don’t know which club?
             </h2>
-            <p className="mt-2 font-hero text-[15px] text-ink-muted sm:text-[16px]">Take a short quiz and we’ll match you with a club, or browse them all below.</p>
+            <p className="mt-2 font-hero text-[15px] text-ink-muted sm:text-[16px]">
+              {isStudentUser ? 'Take a short quiz and we’ll match you with a club, or browse them all below.' : 'Browse the clubs on campus.'}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
+            {isStudentUser && (
             <Link to="/quiz" className="inline-flex h-10 items-center gap-2 rounded-full bg-gold-500 px-5 font-hero text-[14px] font-semibold text-white transition-colors hover:bg-gold-700">
               Take the club quiz
             </Link>
+            )}
             <Link to="/explore" className="group inline-flex items-center gap-3 font-hero text-[14px] font-semibold text-gold-500 hover:text-gold-700">
               View all clubs <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
             </Link>

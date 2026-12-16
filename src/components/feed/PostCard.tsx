@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bookmark, CalendarDays, Heart, MapPin, MessageCircle, MoreHorizontal, Pencil, Pin, PinOff, Send, Share2, Trash2, Users } from 'lucide-react';
+import { Bookmark, CalendarDays, Heart, MapPin, MessageCircle, MoreHorizontal, Pencil, Pin, Send, Share2, Trash2, Users } from 'lucide-react';
 import type { Post } from '../../types';
 import { POST_TYPE_LABEL } from '../../types';
 import { useStore } from '../../store/AppStore';
@@ -32,7 +32,7 @@ function Gallery({ images, seed }: { images: string[]; seed: string }) {
 }
 
 export function PostCard({ post, defaultOpenComments = false }: { post: Post; defaultOpenComments?: boolean }) {
-  const { user, data, toggleLike, toggleSave, addComment, updatePost, deletePost, registerEvent } = useStore();
+  const { user, data, toggleLike, toggleSave, addComment, deletePost, registerEvent } = useStore();
   const { clubById } = useSelectors();
   const toast = useToast();
   const nav = useNavigate();
@@ -114,17 +114,6 @@ export function PostCard({ post, defaultOpenComments = false }: { post: Post; de
                   <button className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-surface" onClick={() => (setMenu(false), setEditing(true))}>
                     <Pencil className="h-4 w-4 text-ink-faint" /> Edit post
                   </button>
-                  <button
-                    className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-surface"
-                    onClick={() => {
-                      setMenu(false);
-                      void updatePost(post.id, { pinned: !post.pinned }).then((r) =>
-                        r.ok ? toast.success(post.pinned ? 'Post unpinned' : 'Post pinned') : toast.error('Couldn’t update the post', r.error),
-                      );
-                    }}
-                  >
-                    {post.pinned ? <PinOff className="h-4 w-4 text-ink-faint" /> : <Pin className="h-4 w-4 text-ink-faint" />} {post.pinned ? 'Unpin' : 'Pin to top'}
-                  </button>
                   <button className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50" onClick={() => (setMenu(false), setConfirmDelete(true))}>
                     <Trash2 className="h-4 w-4" /> Delete
                   </button>
@@ -173,7 +162,7 @@ export function PostCard({ post, defaultOpenComments = false }: { post: Post; de
               <Button size="sm" variant="secondary" onClick={() => nav(`/events/${event.id}`)}>
                 View Event
               </Button>
-              {user.role !== 'platform_admin' && new Date(event.start) > new Date() && (
+              {user.role === 'student' && new Date(event.start) > new Date() && (
                 <Button
                   size="sm"
                   disabled={registered || isFull}
@@ -189,7 +178,7 @@ export function PostCard({ post, defaultOpenComments = false }: { post: Post; de
           </div>
         )}
 
-        {isRecruitment && club.joinMode === 'application' && (
+        {isRecruitment && club.joinMode === 'application' && user.role === 'student' && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button size="sm" variant="gold" onClick={() => nav(`/clubs/${club.id}/apply`)}>
               Apply to join

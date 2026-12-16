@@ -14,7 +14,20 @@ import { canManageClub } from '../../lib/permissions';
  * The single source of truth for what a student can do with a club right now.
  * Used on cards, the club profile, and the right rail so the state always matches.
  */
-export function ClubActionButton({ club, size = 'md', fullWidth, allowLeave }: { club: Club; size?: 'sm' | 'md' | 'lg'; fullWidth?: boolean; allowLeave?: boolean }) {
+export function ClubActionButton({
+  club,
+  size = 'md',
+  fullWidth,
+  allowLeave,
+  showView,
+}: {
+  club: Club;
+  size?: 'sm' | 'md' | 'lg';
+  fullWidth?: boolean;
+  allowLeave?: boolean;
+  /** For staff (who can't join or apply): show a View club link here. Off where the card already has one. */
+  showView?: boolean;
+}) {
   const { user, joinClub, leaveClub } = useStore();
   const { myClubIds, myAppByClub } = useSelectors();
   const nav = useNavigate();
@@ -32,12 +45,13 @@ export function ClubActionButton({ club, size = 'md', fullWidth, allowLeave }: {
       </ButtonLink>
     );
   }
-  if (user.role === 'platform_admin') {
-    return (
+  // Administrators and managers of other clubs can't join or apply.
+  if (user.role !== 'student') {
+    return showView ? (
       <ButtonLink to={`/clubs/${club.id}`} size={size} variant="secondary" className={w}>
         View club
       </ButtonLink>
-    );
+    ) : null;
   }
 
   if (myClubIds.has(club.id)) {

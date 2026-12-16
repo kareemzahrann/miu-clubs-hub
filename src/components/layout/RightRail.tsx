@@ -69,7 +69,7 @@ export function RightRail() {
                 </Link>
                 <p className="text-[12px] text-ink-faint">{compactNumber(c.memberCount)} members</p>
               </div>
-              <ClubActionButton club={c} size="sm" />
+              <ClubActionButton club={c} size="sm" showView />
             </li>
           ))}
         </ul>

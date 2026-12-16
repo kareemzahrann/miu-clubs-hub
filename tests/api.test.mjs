@@ -271,6 +271,50 @@ await test('confirm attendance, check-in, then cancel the event notifies attende
 });
 
 console.log('\nAdministration & notifications');
+// A real 1x1 PNG, sent the way the browser sends a chosen file.
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+let uploaded;
+
+await test('role limits: admin cannot post; managers cannot register, join a waitlist or take the quiz', async () => {
+  err(await admin.post('createPost', { input: { clubId: 'acpc', type: 'announcement', text: 'Admin announcement here', images: [] } }), /own manager/);
+  const upcoming = (await manager.get('state')).data.events.find((e) => e.status === 'active' && new Date(e.start) > new Date());
+  err(await manager.post('registerEvent', { eventId: upcoming.id }), /students/);
+  err(await manager.post('joinWaitlist', { eventId: upcoming.id }), /students/);
+  err(await manager.post('saveQuizResult', { result: { answers: {}, scores: {}, takenAt: new Date().toISOString() } }), /students/);
+});
+await test('image upload: managers upload real images; students and fake images are refused', async () => {
+  err(await student.post('uploadImage', { data: PNG }), /club managers/);
+  err(await manager.post('uploadImage', { data: 'data:image/png;base64,' + Buffer.from('<svg onload=alert(1)>').toString('base64') }), /JPG, PNG/);
+  err(await manager.post('uploadImage', { data: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' }), /JPG, PNG/);
+  const r = await manager.post('uploadImage', { data: PNG });
+  ok(r);
+  uploaded = r.value;
+  assert.match(uploaded, /^api\/media\?f=[a-f0-9]{24}\.png$/);
+  const img = await fetch(`${API}/media?f=${uploaded.split('f=')[1]}`);
+  assert.equal(img.headers.get('content-type'), 'image/png');
+  assert.equal((await fetch(`${API}/media?f=../config.php`)).status, 404);
+});
+await test('a post can carry an uploaded image', async () => {
+  const r = await manager.post('createPost', { input: { clubId: 'acpc', type: 'gallery', text: 'Photos from training day', images: [uploaded] } });
+  ok(r);
+  assert.deepEqual(r.data.posts.find((p) => p.id === r.value).images, [uploaded]);
+});
+await test('admin adds a club with a logo and description; others cannot', async () => {
+  const input = { name: 'MIU Chess Club', shortName: 'Chess', category: 'Academic & Professional', tagline: 'Think ahead.', description: 'Weekly chess sessions, puzzles and tournaments for every level.', mission: '', joinMode: 'application', founded: new Date().getFullYear(), logo: uploaded };
+  err(await manager.post('createClub', { input }), /Student Activities Office|administrator/i);
+  err(await admin.post('createClub', { input: { ...input, logo: '' } }), /logo/);
+  err(await admin.post('createClub', { input: { ...input, logo: 'https://example.com/logo.png' } }), /logo/);
+  err(await admin.post('createClub', { input: { ...input, description: 'Too short' } }), /30 characters/);
+  const r = await admin.post('createClub', { input });
+  ok(r);
+  const club = r.data.clubs.find((c) => c.id === r.value);
+  assert.equal(club.logo, uploaded);
+  assert.equal(club.description, input.description);
+  assert.equal(club.approval, 'approved');
+  err(await admin.post('createClub', { input }), /already exists/);
+  // Students see it too.
+  assert.ok((await student.get('state')).data.clubs.some((c) => c.id === r.value));
+});
 await test('admin suspends a student, who can no longer log in', async () => {
   const otherId = (await other.get('state')).userId;
   ok(await admin.post('setUserStatus', { id: otherId, status: 'suspended' }));

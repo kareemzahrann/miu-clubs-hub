@@ -238,3 +238,20 @@ function is_url(string $v): bool
 {
     return (bool) preg_match('#^https?://\S+$#i', $v) && filter_var($v, FILTER_VALIDATE_URL) !== false;
 }
+
+/**
+ * Small, safe schema upgrades for databases created by an older schema.sql, so you don't have to
+ * re-import the schema after pulling an update. Each step checks first and runs once.
+ */
+function ensure_schema(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+    $hasLogo = (int) q_val("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'clubs' AND COLUMN_NAME = 'logo'");
+    if ($hasLogo === 0) {
+        db()->exec('ALTER TABLE clubs ADD COLUMN logo VARCHAR(300) NULL AFTER cover');
+    }
+}

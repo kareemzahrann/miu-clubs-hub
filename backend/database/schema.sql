@@ -56,6 +56,7 @@ CREATE TABLE clubs (
   description   TEXT         NOT NULL,
   mission       TEXT         NOT NULL,
   cover         VARCHAR(500) NOT NULL DEFAULT '',
+  logo          VARCHAR(300) NULL,                      -- uploaded logo (api/media?f=...); built-in clubs use bundled logos
   logo_color    VARCHAR(20)  NOT NULL DEFAULT '#B51224',
   member_count  INT          NOT NULL DEFAULT 0,
   founded       SMALLINT     NOT NULL DEFAULT 2000,

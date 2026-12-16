@@ -195,7 +195,7 @@ function action_setEmailNotifications(array $in)
 /** SR-20: keep the last quiz result on the profile. */
 function action_saveQuizResult(array $in)
 {
-    $u = require_user();
+    $u = require_student('The club quiz is for students.');
     $r = $in['result'] ?? null;
     if (!is_array($r) || !isset($r['clubIds']) || !is_array($r['clubIds'])) {
         throw new ApiError('Invalid quiz result.', 400);

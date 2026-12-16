@@ -54,9 +54,11 @@ Switch accounts any time from the account menu (your avatar, top right). **Reset
 2. **Explore** → filter by category or “Recruitment open” → open a club → **Apply**. Try submitting empty to see validation, or save a draft.
 3. **My Applications**: ACPC shows a booked interview with a countdown; El-Warsha invited you, so pick a free interview time.
 4. **Events**: register; the Tuners concert is full, so join the waiting list instead. See it under **My Events**.
-5. Switch to **Club Manager** (ACPC) → Applications → review an applicant → invite to interview, record a score and decision. Publish a post, create an event, take attendance.
-6. Switch to **Administrator** → approve or deactivate clubs, suspend or reactivate students, see the activity log and reports.
+5. Switch to **Club Manager** (ACPC) → Applications → review an applicant → invite to interview, record a score and decision. Publish a post (upload photos from your computer), create an event, take attendance. **Club Events** lists only your own club's events.
+6. Switch to **Administrator** → approve or deactivate clubs, **Add club** (upload its logo and write its description; both show on the club profile), suspend or reactivate students, see the activity log and reports.
 7. Register a new student with a student e-mail such as `kareem2401469@miuegypt.edu.eg`, then open the **demo inbox** to activate the account.
+
+**Who can do what.** Only students take the club quiz, apply, join clubs and register for events. Club managers publish posts for their own club and manage its events and applications. The administrator adds and approves clubs and manages accounts, but does not publish posts. These limits are checked on the server, not only hidden in the interface.
 
 **Student e-mails** must be your name followed by your 7-digit student ID: `nameYYNNNNN@miuegypt.edu.eg`, where `YY` is the year you joined (from 15 up to the current year). The student ID is taken from the e-mail (`kareem2401469` → `2401469`), so it isn't typed separately. Club manager and administrator accounts keep their own addresses.
 
@@ -67,10 +69,11 @@ backend/                PHP + MySQL
   api/index.php         Front controller: GET /api/state, POST /api/<action>; JSON in/out
   actions/              Business rules per area: auth, content (posts/clubs), applications, events, admin
   lib/                  core (PDO, JSON, time), auth (sessions, roles), notify, state (data sent to the app)
-  database/schema.sql   20 tables with foreign keys (users, clubs, events, applications, ...)
+  database/schema.sql   21 tables with foreign keys (users, clubs, events, applications, ...)
   database/seed.php     Loads seed.json (exported from src/data by `npm run seed:export`)
   server.php            Router for `php -S` (serves dist/ and the API)
   config.php            Settings (database, timezone, demo mode)
+  storage/uploads/      Uploaded post photos and club logos (not in git), served by GET /api/media?f=...
 public/api/             Apache entry point, copied to dist/api/ on build
 src/                    React app
   store/AppStore.tsx    Calls the API; every action returns { ok, error } from the server
@@ -87,6 +90,7 @@ tests/api.test.mjs      End-to-end API tests
 - All SQL uses prepared statements (PDO). All input is validated and length-limited on the server.
 - CSRF protection: every POST needs the `X-Requested-With: MIUClubsHub` header, which other sites cannot send.
 - Failed logins are limited (5 per address per 15 minutes); account activation and expiring password-reset links.
+- Uploaded pictures are checked by their contents (JPG, PNG, WebP or GIF only, up to 4 MB; no SVG), saved under random names and served with `nosniff`.
 - Row locks stop over-booking an event or double-booking an interview time.
 - Users only receive data they may see (own notifications, drafts and applications; managers see their club's applications).
 - For a real deployment set `MIU_DEMO_MODE=false` (disables demo logins, reset and the demo inbox), use HTTPS, a database user with a password, and send e-mails through the university mail server in `send_email()` (`backend/lib/notify.php`).

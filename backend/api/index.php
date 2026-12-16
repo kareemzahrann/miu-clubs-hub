@@ -5,6 +5,7 @@
  *   GET  /api/state            -> { ok, user, data }      the data the logged-in user may see
  *   GET  /api/mailbox?to=...   -> { ok, value }           demo inbox (demo mode only)
  *   GET  /api/health           -> { ok, db }
+ *   GET  /api/media?f=...      -> an uploaded image (post photo or club logo)
  *   POST /api/<action>         -> { ok, value?, data }    or { ok: false, error }
  *
  * Every POST runs the action's validation and permission checks, then returns the
@@ -16,6 +17,7 @@ require __DIR__ . '/../lib/core.php';
 require __DIR__ . '/../lib/auth.php';
 require __DIR__ . '/../lib/notify.php';
 require __DIR__ . '/../lib/state.php';
+require __DIR__ . '/../lib/uploads.php';
 require __DIR__ . '/../actions/auth.php';
 require __DIR__ . '/../actions/content.php';
 require __DIR__ . '/../actions/applications.php';
@@ -41,7 +43,7 @@ const ACTIONS = [
     'resetPassword', 'changePassword', 'setEmailNotifications', 'saveQuizResult', 'updateProfile',
     // posts & clubs
     'toggleLike', 'toggleSave', 'addComment', 'createPost', 'updatePost', 'deletePost',
-    'joinClub', 'leaveClub', 'updateClub', 'setClubApproval',
+    'joinClub', 'leaveClub', 'updateClub', 'setClubApproval', 'createClub', 'uploadImage',
     // recruitment
     'saveDraft', 'deleteDraft', 'submitApplication', 'withdrawApplication', 'updateApplicationStatus',
     'createSlots', 'deleteSlot', 'inviteToInterview', 'bookSlot', 'recordInterviewResult',
@@ -61,11 +63,16 @@ try {
     $action = $_GET['action'] ?? (preg_match('#/api/([A-Za-z]+)/?$#', $path, $m) ? $m[1] : '');
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
+    if ($action === 'media' && $method === 'GET') {
+        serve_media();
+    }
+
     if ($action === 'health') {
         $ok = (int) q_val('SELECT 1') === 1;
         respond(['ok' => $ok, 'db' => $ok ? 'connected' : 'error', 'demoMode' => (bool) config('demo_mode')]);
     }
 
+    ensure_schema();
     start_session();
 
     if ($method === 'GET') {

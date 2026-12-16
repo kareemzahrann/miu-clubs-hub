@@ -115,13 +115,15 @@ export function ClubProfilePage() {
               <Card className="p-6">
                 <h2 className="font-display text-lg font-semibold">About</h2>
                 <p className="mt-2 max-w-[68ch] text-[15px] leading-relaxed text-ink-muted">{club.description}</p>
-                <div className="mt-5 flex gap-3 rounded-xl border border-royal-100 bg-royal-50 p-4">
-                  <Target className="mt-0.5 h-5 w-5 shrink-0 text-royal-600" />
-                  <div>
-                    <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-royal-700">Mission</p>
-                    <p className="mt-1 text-[15px] text-ink">{club.mission}</p>
+                {club.mission && (
+                  <div className="mt-5 flex gap-3 rounded-xl border border-royal-100 bg-royal-50 p-4">
+                    <Target className="mt-0.5 h-5 w-5 shrink-0 text-royal-600" />
+                    <div>
+                      <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-royal-700">Mission</p>
+                      <p className="mt-1 text-[15px] text-ink">{club.mission}</p>
+                    </div>
                   </div>
-                </div>
+                )}
               </Card>
               <Card className="p-6">
                 <div className="mb-4 flex items-center justify-between">
@@ -149,6 +151,7 @@ export function ClubProfilePage() {
               )}
             </div>
             <div className="space-y-6">
+              {club.board.length > 0 && (
               <Card className="p-5">
                 <h2 className="mb-3 font-display text-[15px] font-semibold">Board</h2>
                 <ul className="space-y-3">
@@ -165,6 +168,7 @@ export function ClubProfilePage() {
                   ))}
                 </ul>
               </Card>
+              )}
               <Card className="p-5">
                 <h2 className="mb-3 font-display text-[15px] font-semibold">Upcoming events</h2>
                 {upcoming.length === 0 ? (
@@ -243,6 +247,7 @@ export function ClubProfilePage() {
               <RequirementsPanel club={club} />
             </Card>
             <div className="space-y-4">
+              {user?.role === 'student' && (
               <Card className="p-5">
                 <h3 className="font-display text-[15px] font-semibold">Your status</h3>
                 <div className="mt-3">
@@ -255,6 +260,7 @@ export function ClubProfilePage() {
                   <ClubActionButton club={club} fullWidth />
                 </div>
               </Card>
+              )}
               {app?.interview && app.status === 'interview_scheduled' && <InterviewCard app={app} club={club} variant="compact" />}
             </div>
           </div>

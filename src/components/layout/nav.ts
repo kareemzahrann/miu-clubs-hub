@@ -36,13 +36,18 @@ export function navFor(role: Role): { main: NavItem[]; extra: NavItem[]; admin: 
     { to: '/explore', label: 'Explore Clubs', short: 'Explore', icon: Compass },
     { to: '/events', label: 'Events', icon: CalendarDays },
   ];
-  if (role === 'student') main.push({ to: '/quiz', label: 'Club Quiz', short: 'Quiz', icon: Sparkles });
-  if (role !== 'platform_admin') {
+  if (role === 'student') {
     main.push(
+      { to: '/quiz', label: 'Club Quiz', short: 'Quiz', icon: Sparkles },
       { to: '/my-clubs', label: 'My Clubs', icon: Users },
       { to: '/applications', label: 'My Applications', short: 'Applications', icon: FileText, badge: 'applications' },
       { to: '/my-events', label: 'My Events', icon: Ticket },
     );
+  }
+  // Club managers don't join clubs or register for events: their Events page lists their own club's events.
+  if (role === 'club_admin') {
+    main[2] = { to: '/events', label: 'Club Events', short: 'Club Events', icon: CalendarDays };
+    main.push({ to: '/applications', label: 'My Applications', short: 'Applications', icon: FileText, badge: 'applications' });
   }
   const extra: NavItem[] = [
     { to: '/notifications', label: 'Notifications', icon: Bell, badge: 'notifications' },

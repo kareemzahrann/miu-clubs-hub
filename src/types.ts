@@ -113,6 +113,8 @@ export interface Club {
   description: string;
   mission: string;
   cover: string;
+  /** Uploaded logo (api/media?f=...) for clubs the administrator adds. Built-in clubs use bundled logos. */
+  logo?: string | null;
   logoColor: string;
   memberCount: number;
   founded: number;

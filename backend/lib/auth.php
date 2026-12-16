@@ -108,6 +108,16 @@ function require_club_manager(string $clubId, string $message): array
     return $u;
 }
 
+/** Joining clubs, applying, the quiz and event registration are for students only. */
+function require_student(string $message): array
+{
+    $u = require_user();
+    if ($u['role'] !== 'student') {
+        throw new ApiError($message, 403);
+    }
+    return $u;
+}
+
 function require_platform_admin(): array
 {
     $u = require_user();

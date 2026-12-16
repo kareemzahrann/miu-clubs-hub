@@ -121,7 +121,7 @@ function check_event_times(array $e): void
 
 function action_registerEvent(array $in)
 {
-    $u = require_user('Log in to register.');
+    $u = require_student('Only students register for events. Club managers manage their club’s events from the dashboard.');
     return tx(function () use ($u, $in) {
         $e = event_or_fail(str_in($in, 'eventId', 40), true); // row lock: no over-booking
         if ($e['approval'] !== 'approved') {
@@ -150,7 +150,7 @@ function action_registerEvent(array $in)
 /** SR-09: join the waiting list of a full event. Returns the position. */
 function action_joinWaitlist(array $in)
 {
-    $u = require_user();
+    $u = require_student('Only students can join a waiting list.');
     return tx(function () use ($u, $in) {
         $e = event_or_fail(str_in($in, 'eventId', 40), true);
         if ($e['status'] === 'cancelled' || $e['approval'] !== 'approved') {
@@ -202,7 +202,7 @@ function action_cancelRegistration(array $in)
 /** UR-05: a registered student confirms (or un-confirms) they will attend. */
 function action_confirmAttendance(array $in)
 {
-    $u = require_user();
+    $u = require_student('Only students confirm attendance.');
     $e = event_or_fail(str_in($in, 'eventId', 40));
     if (!q_val('SELECT 1 FROM event_registrations WHERE event_id = ? AND user_id = ?', [$e['id'], $u['id']])) {
         throw new ApiError('Register for the event first.');

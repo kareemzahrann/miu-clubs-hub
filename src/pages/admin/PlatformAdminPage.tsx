@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Activity, Building2, CalendarClock, Check, ClipboardCheck, GraduationCap, Ticket, X, Ban, RotateCcw } from 'lucide-react';
+import { Activity, Building2, CalendarClock, Check, ClipboardCheck, GraduationCap, Ticket, X, Ban, RotateCcw, Plus } from 'lucide-react';
 import { ReportsPanel } from '../../components/admin/ReportsPanel';
+import { AddClubDialog } from '../../components/admin/AddClubDialog';
 import { useStore } from '../../store/AppStore';
 import { AnalyticsDashboard } from '../AnalyticsPage';
 import { ChartCard, HBar } from '../../components/charts/Charts';
@@ -33,6 +34,7 @@ export function PlatformAdminPage() {
   const [evQ, setEvQ] = useState('');
   const [evStatus, setEvStatus] = useState<'' | 'active' | 'cancelled'>('');
   const [suspending, setSuspending] = useState<User | null>(null);
+  const [addingClub, setAddingClub] = useState(false);
 
   const students = data.users.filter((u) => u.role !== 'platform_admin');
   const clubById = useMemo(() => new Map(data.clubs.map((c) => [c.id, c])), [data.clubs]);
@@ -130,7 +132,7 @@ export function PlatformAdminPage() {
 
       {tab === 'clubs' && (
         <Card className="overflow-hidden">
-          <div className="grid gap-2 border-b border-line p-4 md:grid-cols-[1fr_180px_220px]">
+          <div className="grid gap-2 border-b border-line p-4 md:grid-cols-[1fr_180px_220px_auto]">
             <SearchInput id="pa-club-q" value={clubQ} onChange={setClubQ} placeholder="Search clubs" />
             <Select id="pa-club-status" value={clubStatus} onChange={(e) => setClubStatus(e.target.value as ApprovalStatus | '')} aria-label="Status">
               <option value="">All statuses</option>
@@ -144,7 +146,11 @@ export function PlatformAdminPage() {
                 <option key={c}>{c}</option>
               ))}
             </Select>
+            <Button onClick={() => setAddingClub(true)}>
+              <Plus className="h-4 w-4" /> Add club
+            </Button>
           </div>
+          <AddClubDialog open={addingClub} onClose={() => setAddingClub(false)} />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-sm">
               <thead className="bg-surface text-left text-[12px] uppercase tracking-wider text-ink-faint">

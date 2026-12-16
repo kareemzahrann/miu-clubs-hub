@@ -5,10 +5,15 @@ import { useSelectors } from '../../hooks/useSelectors';
 import { CategoryBadge, Card, ClubLogo, RecruitmentBadge, SafeImage, VerifiedBadge } from '../ui/Display';
 import { ButtonLink } from '../ui/Button';
 import { ClubActionButton } from './ClubActionButton';
-import { compactNumber, formatDate } from '../../lib/utils';
+import { cn, compactNumber, formatDate } from '../../lib/utils';
+import { useStore } from '../../store/AppStore';
+import { canManageClub } from '../../lib/permissions';
 
 export function ClubCard({ club }: { club: Club }) {
   const { nextEventFor } = useSelectors();
+  const { user } = useStore();
+  // Students get Join/Apply; a club's own manager gets Manage club. Everyone else just has View Club.
+  const hasAction = user?.role === 'student' || (user?.role === 'club_admin' && canManageClub(user, club.id));
   const next = nextEventFor(club.id);
   return (
     <Card as="article" className="group flex flex-col overflow-hidden transition-shadow duration-200 hover:shadow-lift">
@@ -45,7 +50,7 @@ export function ClubCard({ club }: { club: Club }) {
             <span className="text-ink-faint">No upcoming events</span>
           )}
         </div>
-        <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
+        <div className={cn('mt-auto grid gap-2 pt-4', hasAction ? 'grid-cols-2' : 'grid-cols-1')}>
           <ButtonLink to={`/clubs/${club.id}`} variant="secondary" size="sm">
             View Club
           </ButtonLink>

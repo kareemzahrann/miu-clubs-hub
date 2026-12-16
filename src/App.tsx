@@ -39,15 +39,43 @@ export default function App() {
             <Route element={<AppLayout />}>
               <Route index element={<HomePage />} />
               <Route path="explore" element={<ExplorePage />} />
-              <Route path="quiz" element={<QuizPage />} />
+              <Route
+                path="quiz"
+                element={
+                  <RoleGate roles={['student']}>
+                    <QuizPage />
+                  </RoleGate>
+                }
+              />
               <Route path="clubs/:id" element={<ClubProfilePage />} />
-              <Route path="clubs/:id/apply" element={<ApplyPage />} />
+              <Route
+                path="clubs/:id/apply"
+                element={
+                  <RoleGate roles={['student']}>
+                    <ApplyPage />
+                  </RoleGate>
+                }
+              />
               <Route path="events" element={<EventsPage />} />
               <Route path="events/:id" element={<EventDetailsPage />} />
               <Route path="posts/:id" element={<PostDetailPage />} />
-              <Route path="my-clubs" element={<MyClubsPage />} />
+              <Route
+                path="my-clubs"
+                element={
+                  <RoleGate roles={['student']}>
+                    <MyClubsPage />
+                  </RoleGate>
+                }
+              />
               <Route path="applications" element={<MyApplicationsPage />} />
-              <Route path="my-events" element={<MyEventsPage />} />
+              <Route
+                path="my-events"
+                element={
+                  <RoleGate roles={['student']}>
+                    <MyEventsPage />
+                  </RoleGate>
+                }
+              />
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="saved" element={<SavedPage />} />
               <Route path="profile" element={<ProfilePage />} />

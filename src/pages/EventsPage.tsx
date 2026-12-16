@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { CalendarSearch } from 'lucide-react';
 import { useSelectors } from '../hooks/useSelectors';
+import { useStore } from '../store/AppStore';
+import { ButtonLink } from '../components/ui/Button';
 import { useDebounced, useFakeLoading } from '../hooks/useFakeLoading';
 import { EventCard } from '../components/events/EventCard';
 import { EmptyState, PageHeader, Skeleton, Tabs } from '../components/ui/Display';
@@ -11,7 +13,11 @@ import { dateKey, isSameWeek } from '../lib/utils';
 type Tab = 'upcoming' | 'week' | EventType;
 
 export function EventsPage() {
-  const { upcomingEvents, approvedClubs } = useSelectors();
+  const { upcomingEvents: allUpcoming, approvedClubs, clubById } = useSelectors();
+  const { user } = useStore();
+  // A club manager's Events page lists only their own club's events.
+  const ownClub = user?.role === 'club_admin' && user.managedClubId ? clubById.get(user.managedClubId) : undefined;
+  const upcomingEvents = useMemo(() => (ownClub ? allUpcoming.filter((e) => e.clubId === ownClub.id) : allUpcoming), [allUpcoming, ownClub]);
   const [tab, setTab] = useState<Tab>('upcoming');
   const [q, setQ] = useState('');
   const [club, setClub] = useState('');
@@ -38,7 +44,16 @@ export function EventsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Events" title="What’s happening on campus" subtitle="Workshops, competitions, seminars, and socials from MIU clubs. Search by club, keyword or date." />
+      {ownClub ? (
+        <PageHeader
+          eyebrow="Club Events"
+          title={`${ownClub.name} events`}
+          subtitle="Your club’s upcoming events. Create, edit or cancel them, and take attendance, from your dashboard."
+          action={<ButtonLink to="/club-admin?tab=events">Manage events</ButtonLink>}
+        />
+      ) : (
+        <PageHeader eyebrow="Events" title="What’s happening on campus" subtitle="Workshops, competitions, seminars, and socials from MIU clubs. Search by club, keyword or date." />
+      )}
       <Tabs<Tab>
         className="mb-4"
         value={tab}
@@ -51,14 +66,16 @@ export function EventsPage() {
       />
       <div className="mb-6 grid gap-2 sm:grid-cols-2 xl:grid-cols-[1fr_220px_150px_150px_auto]">
         <SearchInput id="event-search" value={q} onChange={setQ} placeholder="Search events by title or venue" />
-        <Select id="event-club" value={club} onChange={(e) => setClub(e.target.value)} aria-label="Filter by club">
-          <option value="">All clubs</option>
-          {approvedClubs.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </Select>
+        {!ownClub && (
+          <Select id="event-club" value={club} onChange={(e) => setClub(e.target.value)} aria-label="Filter by club">
+            <option value="">All clubs</option>
+            {approvedClubs.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </Select>
+        )}
         <Input id="ev-from" type="date" aria-label="From date" title="From date" value={from} onChange={(e) => setFrom(e.target.value)} />
         <Input id="ev-to" type="date" aria-label="To date" title="To date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
         <label htmlFor="ev-available" className="flex h-10 items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm text-ink-muted">

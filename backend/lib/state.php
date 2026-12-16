@@ -63,6 +63,7 @@ function club_out(array $c): array
         'description' => $c['description'],
         'mission' => $c['mission'],
         'cover' => $c['cover'],
+        'logo' => $c['logo'] ?? null,
         'logoColor' => $c['logo_color'],
         'memberCount' => (int) $c['member_count'],
         'founded' => (int) $c['founded'],
