@@ -91,7 +91,7 @@ export function EventEditor({ open, onClose, clubId, event }: { open: boolean; o
     setErrors(e);
     if (Object.keys(e).length) return;
     setSaving(true);
-    setTimeout(() => {
+    setTimeout(async () => {
       const payload = {
         clubId,
         title: f.title.trim(),
@@ -107,7 +107,7 @@ export function EventEditor({ open, onClose, clubId, event }: { open: boolean; o
         allowCancel: f.allowCancel,
         schedule: f.schedule.filter((s) => s.time && s.title),
       };
-      const r = event ? updateEvent(event.id, payload) : createEvent(payload);
+      const r = await (event ? updateEvent(event.id, payload) : createEvent(payload));
       setSaving(false);
       if (!r.ok) return toast.error('Couldn’t save the event', r.error);
       toast.success(event ? 'Event updated' : 'Event published', event ? 'Registered students were told about any change to the date, time or place.' : 'Students can see it and register now.');

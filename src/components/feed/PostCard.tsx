@@ -62,9 +62,9 @@ export function PostCard({ post, defaultOpenComments = false }: { post: Post; de
     okCopy ? toast.success('Link copied', 'Paste it anywhere to share this post.') : toast.error('Couldn’t copy the link', url);
   };
 
-  const submitComment = (e: FormEvent) => {
+  const submitComment = async (e: FormEvent) => {
     e.preventDefault();
-    const r = addComment(post.id, comment);
+    const r = await addComment(post.id, comment);
     if (!r.ok) return toast.error(r.error);
     setComment('');
   };
@@ -118,8 +118,9 @@ export function PostCard({ post, defaultOpenComments = false }: { post: Post; de
                     className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-surface"
                     onClick={() => {
                       setMenu(false);
-                      updatePost(post.id, { pinned: !post.pinned });
-                      toast.success(post.pinned ? 'Post unpinned' : 'Post pinned');
+                      void updatePost(post.id, { pinned: !post.pinned }).then((r) =>
+                        r.ok ? toast.success(post.pinned ? 'Post unpinned' : 'Post pinned') : toast.error('Couldn’t update the post', r.error),
+                      );
                     }}
                   >
                     {post.pinned ? <PinOff className="h-4 w-4 text-ink-faint" /> : <Pin className="h-4 w-4 text-ink-faint" />} {post.pinned ? 'Unpin' : 'Pin to top'}
@@ -176,8 +177,8 @@ export function PostCard({ post, defaultOpenComments = false }: { post: Post; de
                 <Button
                   size="sm"
                   disabled={registered || isFull}
-                  onClick={() => {
-                    const r = registerEvent(event.id);
+                  onClick={async () => {
+                    const r = await registerEvent(event.id);
                     r.ok ? toast.success('You’re registered', event.title) : toast.error('Registration failed', r.error);
                   }}
                 >
@@ -280,8 +281,8 @@ export function PostCard({ post, defaultOpenComments = false }: { post: Post; de
       <ConfirmDialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
-        onConfirm={() => {
-          const r = deletePost(post.id);
+        onConfirm={async () => {
+          const r = await deletePost(post.id);
           r.ok ? toast.success('Post deleted') : toast.error(r.error);
         }}
         title="Delete this post?"

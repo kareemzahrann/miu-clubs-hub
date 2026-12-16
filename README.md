@@ -1,20 +1,39 @@
 # MIU Clubs Hub
 
-A frontend prototype of a centralized clubs platform for Misr International University students: discover clubs, follow their posts, apply when recruitment opens, track interview dates, and register for events. Includes Club Admin and Platform Admin dashboards.
+A centralized clubs platform for Misr International University students: discover clubs, follow their posts, apply when recruitment opens, book interview times, and register for events. Includes Club Manager and Platform Admin dashboards.
 
-Built with **React 18 + Vite + TypeScript**, **Tailwind CSS**, **React Router**, **Lucide** icons and **Recharts**. There is no backend: all data is realistic mock data persisted in `localStorage`.
+**Stack:** PHP 8 REST API + MySQL/MariaDB database (backend), React 18 + TypeScript + Vite + Tailwind CSS (frontend, HTML5/CSS3/JavaScript).
 
-> The clubs, people and events are fictional sample data for a software engineering prototype. They are not claims about official MIU organizations.
+> The clubs, people and events are fictional sample data for a software engineering project. They are not claims about official MIU organizations.
 
-## Run it
+## Run it (XAMPP)
 
-```bash
-npm install
-npm run dev          # http://localhost:5173
-npm run build        # production build in dist/
-npm run build:single # one self-contained dist-single/index.html (easy to share)
-npm run typecheck
-```
+Requirements: [XAMPP](https://www.apachefriends.org/) (PHP 8.1+ with `pdo_mysql`, MySQL/MariaDB) and Node.js 18+.
+
+1. Start **MySQL** from the XAMPP Control Panel.
+2. Create the database and load the demo data (from this folder):
+   ```bash
+   C:\xampp\mysql\bin\mysql.exe -u root < backend/database/schema.sql
+   C:\xampp\php\php.exe backend/database/seed.php
+   ```
+   (or import `schema.sql` in phpMyAdmin, then run the seed command).
+3. Build the frontend and start the PHP server:
+   ```bash
+   npm install
+   npm run build
+   C:\xampp\php\php.exe -S localhost:8000 backend/server.php
+   ```
+4. Open http://localhost:8000
+
+**Development with hot reload:** keep the PHP server running (step 3) and run `npm run dev`, then open http://localhost:5173. Vite forwards `/api` to PHP.
+
+**Apache instead of the PHP server:** copy the project folder into `C:\xampp\htdocs\`, run `npm run build`, and open `http://localhost/<folder>/dist/`. `dist/api/` (copied from `public/api/`) forwards to the backend; `backend/.htaccess` blocks direct access to the backend folder.
+
+**Database settings** default to XAMPP's (`root`, no password, database `miu_clubs_hub`). Change them with environment variables (`MIU_DB_HOST`, `MIU_DB_USER`, `MIU_DB_PASS`, `MIU_DB_NAME`, ...) or a `backend/config.local.php` that returns an array of overrides (see `backend/config.php`).
+
+### Tests
+
+`npm run test:api` runs 34 end-to-end API tests (security, accounts, posts, recruitment, events, administration) against the running server. **It resets the demo data first.**
 
 ## Demo accounts
 
@@ -23,51 +42,52 @@ Use the buttons on the login page, or log in manually. Password for all: `Demo@1
 | Role | Email | Lands on |
 |---|---|---|
 | Student | laila.ibrahim@miuegypt.edu.eg | Home feed |
-| Club Admin (IEEE Student Branch) | youssef.hamdy@miuegypt.edu.eg | Club Dashboard |
+| Club Manager (ACPC Club MIU) | acpc@miuegypt.edu.eg | Club Dashboard |
+| Other club managers | utopia@, theatre@, warsha@, tuners@miuegypt.edu.eg | Club Dashboard |
 | Platform Admin (Student Activities Office) | student.activities@miuegypt.edu.eg | Admin Dashboard |
 
-Switch accounts any time from the account menu (your avatar, top right). **Reset demo data** in the same menu restores the original seed.
+Switch accounts any time from the account menu (your avatar, top right). **Reset demo data** in the same menu reloads the original data into the database (demo mode only). Account e-mails (activation, password reset) are not really sent: open them in the **demo inbox** (`#/inbox`).
 
 ## A 3-minute walkthrough
 
-1. **Student**: like and comment on posts, switch between For You / Following / Latest, save a post.
-2. Open **Explore Clubs**, filter by category or “Recruitment open”, open **MIU Robotics Club → Apply Now**. Read the requirements, submit the form (try submitting empty to see validation).
-3. Check **My Applications**: GDSC shows a scheduled interview with a countdown; IEEE says *Interview date not announced yet*.
-4. Register for an event, then see it under **My Events**. Arduino Bootcamp is full, so registration is blocked.
-5. Switch to **Club Admin** → Applications → review **Laila Ibrahim** → *Schedule interview*. Publish a post, create an event (it goes to the approval queue).
-6. Switch to **Platform Admin** → approve the pending event and clubs, manage students, open **Reports & analytics**.
-7. Switch back to **Student**: the new interview appears on the Home dashboard and in Notifications.
+1. **Student** (Laila): like, comment on and save posts on the Home feed.
+2. **Explore** → filter by category or “Recruitment open” → open a club → **Apply**. Try submitting empty to see validation, or save a draft.
+3. **My Applications**: ACPC shows a booked interview with a countdown; El-Warsha invited you, so pick a free interview time.
+4. **Events**: register; the Tuners concert is full, so join the waiting list instead. See it under **My Events**.
+5. Switch to **Club Manager** (ACPC) → Applications → review an applicant → invite to interview, record a score and decision. Publish a post, create an event, take attendance.
+6. Switch to **Administrator** → approve or deactivate clubs, suspend or reactivate students, see the activity log and reports.
+7. Register a new student with any `@miuegypt.edu.eg` address, then open the **demo inbox** to activate the account.
 
 ## Project structure
 
 ```
-src/
-  components/
-    layout/         TopBar (navbar, search, notifications, account menu), mobile drawer + tab bar, right rail
-    feed/           PostCard (likes, comments, share, save), PostEditor
-    clubs/          ClubCard, ClubActionButton (join / apply / status logic)
-    events/         EventCard, EventRegisterButton, EventEditor
-    applications/   RequirementsPanel, InterviewCard, StatusTimeline, ApplicationReview
-    notifications/  NotificationRow
-    charts/         Recharts wrappers with a colour-blind-checked palette
-    ui/             Button, Form controls, Modal/ConfirmDialog, Toasts, Badges, Skeletons
-  data/             Seed data (clubs, posts, events, users, applications) + analytics builder
-  hooks/            useSelectors (derived data), useFakeLoading, useDebounced
-  lib/              utils, permissions, storage, images (with offline fallback art)
-  pages/            Route screens, incl. auth/ and admin/
-  store/            AppStore: state + all business actions, persisted to localStorage
+backend/                PHP + MySQL
+  api/index.php         Front controller: GET /api/state, POST /api/<action>; JSON in/out
+  actions/              Business rules per area: auth, content (posts/clubs), applications, events, admin
+  lib/                  core (PDO, JSON, time), auth (sessions, roles), notify, state (data sent to the app)
+  database/schema.sql   20 tables with foreign keys (users, clubs, events, applications, ...)
+  database/seed.php     Loads seed.json (exported from src/data by `npm run seed:export`)
+  server.php            Router for `php -S` (serves dist/ and the API)
+  config.php            Settings (database, timezone, demo mode)
+public/api/             Apache entry point, copied to dist/api/ on build
+src/                    React app
+  store/AppStore.tsx    Calls the API; every action returns { ok, error } from the server
+  lib/api.ts            fetch wrapper (session cookie, CSRF header)
+  components/ pages/    UI
+tests/api.test.mjs      End-to-end API tests
 ```
 
-Business rules (duplicate applications, full events, deadlines, who can manage what, notifications on status changes) live in `src/store/AppStore.tsx`, not in the components.
+## Security
 
-## Demo-only vs. production
-
-This is deliberately a frontend prototype. Before production you would need:
-
-- **Authentication**: replace the localStorage accounts (plain-text demo passwords) with MIU SSO or a real auth server, hashed passwords, and server sessions.
-- **Authorization**: role checks in `lib/permissions.ts` only hide UI. Every rule must be enforced by the API, since anyone can edit localStorage.
-- **Persistence**: swap `AppStore` actions for API calls; the action signatures already return `{ ok, error }` results to make that easy.
-- **Images**: remote photos come from Unsplash with generated fallback artwork when offline. Production would use uploaded club media.
+- Passwords hashed with `password_hash()` (bcrypt); hashes and tokens are never sent to the browser.
+- PHP sessions in an HttpOnly, SameSite=Lax cookie; session id regenerated on login; "Remember me" keeps it 30 days.
+- Every permission is checked on the server (`backend/lib/auth.php`): students, club managers (only their own club) and the administrator.
+- All SQL uses prepared statements (PDO). All input is validated and length-limited on the server.
+- CSRF protection: every POST needs the `X-Requested-With: MIUClubsHub` header, which other sites cannot send.
+- Failed logins are limited (5 per address per 15 minutes); account activation and expiring password-reset links.
+- Row locks stop over-booking an event or double-booking an interview time.
+- Users only receive data they may see (own notifications, drafts and applications; managers see their club's applications).
+- For a real deployment set `MIU_DEMO_MODE=false` (disables demo logins, reset and the demo inbox), use HTTPS, a database user with a password, and send e-mails through the university mail server in `send_email()` (`backend/lib/notify.php`).
 
 ## Routing
 

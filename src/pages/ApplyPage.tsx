@@ -95,8 +95,8 @@ export function ApplyPage() {
       return n;
     });
 
-  const onSaveDraft = () => {
-    const r = saveDraft(club.id, f.department, answers);
+  const onSaveDraft = async () => {
+    const r = await saveDraft(club.id, f.department, answers);
     r.ok ? toast.success('Draft saved', 'Come back any time before the deadline to finish it.') : toast.error(r.error);
   };
 
@@ -113,8 +113,8 @@ export function ApplyPage() {
       return;
     }
     setSubmitting(true);
-    setTimeout(() => {
-      const r = submitApplication({ clubId: club.id, name: f.name, email: f.email, studentId: f.studentId, faculty: f.faculty, year: f.year, department: f.department, answers });
+    setTimeout(async () => {
+      const r = await submitApplication({ clubId: club.id, name: f.name, email: f.email, studentId: f.studentId, faculty: f.faculty, year: f.year, department: f.department, answers });
       setSubmitting(false);
       if (!r.ok) return toast.error('Application not sent', r.error);
       setStep(3);

@@ -96,10 +96,10 @@ export function PlatformAdminPage() {
                           New club · {c.category} · submitted {timeAgo(c.createdAt)}
                         </p>
                       </div>
-                      <Button size="sm" variant="secondary" onClick={() => (setClubApproval(c.id, 'rejected'), toast.info(`${c.name} rejected`))}>
+                      <Button size="sm" variant="secondary" onClick={async () => (await setClubApproval(c.id, 'rejected')) && toast.info(`${c.name} rejected`)}>
                         Reject
                       </Button>
-                      <Button size="sm" onClick={() => (setClubApproval(c.id, 'approved'), toast.success(`${c.name} approved`, 'It’s now visible on Explore.'))}>
+                      <Button size="sm" onClick={async () => (await setClubApproval(c.id, 'approved')) && toast.success(`${c.name} approved`, 'It’s now visible on Explore.')}>
                         Approve
                       </Button>
                     </li>
@@ -172,12 +172,12 @@ export function PlatformAdminPage() {
                     <td className="px-5 py-3">
                       <div className="flex justify-end gap-1.5">
                         {c.approval !== 'approved' && (
-                          <Button size="sm" onClick={() => (setClubApproval(c.id, 'approved'), toast.success(`${c.name} approved`))}>
+                          <Button size="sm" onClick={async () => (await setClubApproval(c.id, 'approved')) && toast.success(`${c.name} approved`)}>
                             <Check className="h-4 w-4" /> Approve
                           </Button>
                         )}
                         {c.approval !== 'rejected' && (
-                          <Button size="sm" variant="secondary" onClick={() => (setClubApproval(c.id, 'rejected'), toast.info(`${c.name} ${c.approval === 'approved' ? 'deactivated' : 'rejected'}`))}>
+                          <Button size="sm" variant="secondary" onClick={async () => (await setClubApproval(c.id, 'rejected')) && toast.info(`${c.name} ${c.approval === 'approved' ? 'deactivated' : 'rejected'}`)}>
                             <X className="h-4 w-4" /> {c.approval === 'approved' ? 'Deactivate' : 'Reject'}
                           </Button>
                         )}
@@ -244,7 +244,7 @@ export function PlatformAdminPage() {
                           <Ban className="h-4 w-4" /> Suspend
                         </Button>
                       ) : (
-                        <Button size="sm" variant="ghost" onClick={() => (setUserStatus(u.id, 'active'), toast.success(`${u.name} reactivated`))}>
+                        <Button size="sm" variant="ghost" onClick={async () => (await setUserStatus(u.id, 'active')) && toast.success(`${u.name} reactivated`)}>
                           <RotateCcw className="h-4 w-4" /> Reactivate
                         </Button>
                       )}
@@ -324,9 +324,9 @@ export function PlatformAdminPage() {
       <ConfirmDialog
         open={!!suspending}
         onClose={() => setSuspending(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (suspending) {
-            setUserStatus(suspending.id, 'suspended');
+            if (!(await setUserStatus(suspending.id, 'suspended'))) return;
             toast.info(`${suspending.name} suspended`, 'They can no longer log in.');
           }
         }}

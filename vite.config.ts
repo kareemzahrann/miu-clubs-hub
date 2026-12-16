@@ -7,6 +7,10 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 export default defineConfig(({ mode }) => ({
   plugins: [react(), ...(mode === 'single' ? [viteSingleFile()] : [])],
   base: './',
+  // `npm run dev`: the PHP API runs on :8000 (php -S localhost:8000 backend/server.php)
+  server: {
+    proxy: { '/api': { target: 'http://localhost:8000', changeOrigin: false } },
+  },
   build: {
     outDir: mode === 'single' ? 'dist-single' : 'dist',
     chunkSizeWarningLimit: 1500,

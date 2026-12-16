@@ -1,0 +1,4 @@
+# Send /api/<action> to index.php (Apache with mod_rewrite, as in XAMPP)
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([A-Za-z]+)/?$ index.php?action=$1 [QSA,L]

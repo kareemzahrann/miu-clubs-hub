@@ -1,9 +1,8 @@
 import type { Club, Role, User } from '../types';
 
 /**
- * UI-level permission checks for the demo.
- * These only decide what the interface shows. They are NOT security: anyone can
- * edit localStorage. A production build must enforce every rule on the server.
+ * UI-level permission checks: they only decide which buttons the interface shows.
+ * The real checks run on the PHP server (backend/lib/auth.php) for every request.
  */
 export const isPlatformAdmin = (u?: User | null) => u?.role === 'platform_admin';
 export const isClubAdmin = (u?: User | null) => u?.role === 'club_admin';

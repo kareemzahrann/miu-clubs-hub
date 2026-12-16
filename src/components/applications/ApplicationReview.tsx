@@ -19,10 +19,10 @@ function ResultForm({ app, onDone }: { app: Application; onDone: () => void }) {
   const [note, setNote] = useState(app.decisionNote ?? '');
   const [err, setErr] = useState('');
 
-  const save = (decision: 'accepted' | 'rejected') => {
+  const save = async (decision: 'accepted' | 'rejected') => {
     const n = Number(score);
     if (score === '' || isNaN(n) || n < 0 || n > 10) return setErr('Give a score from 0 to 10.');
-    const r = recordInterviewResult(app.id, n, decision, note);
+    const r = await recordInterviewResult(app.id, n, decision, note);
     if (!r.ok) return toast.error(r.error);
     toast.success(decision === 'accepted' ? 'Applicant accepted' : 'Application rejected', `${app.name} can now see the score and decision.`);
     onDone();
@@ -63,12 +63,12 @@ export function ApplicationReview({ app, onClose }: { app: Application | null; o
   const final = app.status === 'accepted' || app.status === 'rejected';
   const ivPassed = app.interview && interviewDate(app.interview.date, app.interview.startTime) < new Date();
 
-  const move = (s: ApplicationStatus, msg: string) => {
-    const r = updateApplicationStatus(app.id, s);
+  const move = async (s: ApplicationStatus, msg: string) => {
+    const r = await updateApplicationStatus(app.id, s);
     r.ok ? toast.success(msg, `${app.name} has been notified.`) : toast.error(r.error);
   };
-  const invite = () => {
-    const r = inviteToInterview(app.id);
+  const invite = async () => {
+    const r = await inviteToInterview(app.id);
     r.ok ? toast.success('Interview invitation sent', `${app.name} will pick one of your free times.`) : toast.error('Can’t invite yet', r.error);
   };
 

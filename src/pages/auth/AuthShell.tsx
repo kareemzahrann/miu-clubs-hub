@@ -46,7 +46,7 @@ export function AuthShell({ children, title, subtitle }: { children: ReactNode; 
         <div className="mx-auto flex w-full max-w-[420px] items-start gap-2 rounded-xl border border-gold-100 bg-gold-50 p-3 text-[12px] leading-relaxed text-gold-700">
           <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
-            <strong>Demo authentication.</strong> Accounts and passwords are stored only in this browser’s localStorage. A production release would replace this with MIU single sign-on and server-side sessions.
+            <strong>Demo server.</strong> Accounts are stored in the MySQL database with hashed passwords and server-side sessions. E-mails are shown in the demo inbox instead of being sent.
           </p>
         </div>
       </div>

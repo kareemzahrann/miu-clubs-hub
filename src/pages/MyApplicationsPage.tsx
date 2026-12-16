@@ -200,9 +200,9 @@ export function MyApplicationsPage() {
       <ConfirmDialog
         open={!!withdrawing}
         onClose={() => setWithdrawing(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (!withdrawing) return;
-          withdrawApplication(withdrawing.id);
+          if (!(await withdrawApplication(withdrawing.id))) return;
           toast.info('Application withdrawn', 'You can apply again while recruitment is open.');
         }}
         title="Withdraw this application?"

@@ -41,7 +41,7 @@ function RecruitmentSettings({ clubId }: { clubId: string }) {
   const [err, setErr] = useState<string>();
   const split = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean);
 
-  const save = () => {
+  const save = async () => {
     if (split(f.departments).length === 0) return setErr('List at least one open position.');
     if (f.status === 'open' && !f.startDate) return setErr('Set the date recruitment starts.');
     if (f.startDate && f.deadline && f.deadline < f.startDate) return setErr('The end date must be after the start date.');
@@ -50,7 +50,7 @@ function RecruitmentSettings({ clubId }: { clubId: string }) {
     if (f.status === 'open' && club.joinMode === 'application' && !f.deadline) return setErr('Set an application deadline when recruitment is open.');
     if (f.deadline && new Date(f.deadline) < new Date(dateKey(new Date()))) return setErr('The deadline can’t be in the past.');
     setErr(undefined);
-    const res = updateClub(clubId, {
+    const res = await updateClub(clubId, {
       recruitment: {
         ...r,
         status: f.status,
@@ -524,9 +524,9 @@ export function ClubAdminPage() {
       <ConfirmDialog
         open={!!cancelling}
         onClose={() => setCancelling(undefined)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (!cancelling) return;
-          const r = cancelEvent(cancelling.id);
+          const r = await cancelEvent(cancelling.id);
           r.ok ? toast.success('Event cancelled', `${cancelling.registrations.length + cancelling.waitlist.length} students were notified.`) : toast.error(r.error);
         }}
         title="Cancel this event?"
@@ -537,9 +537,9 @@ export function ClubAdminPage() {
       <ConfirmDialog
         open={!!deleting}
         onClose={() => setDeleting(undefined)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (deleting) {
-            const r = deletePost(deleting.id);
+            const r = await deletePost(deleting.id);
             r.ok ? toast.success('Post deleted') : toast.error(r.error);
           }
         }}

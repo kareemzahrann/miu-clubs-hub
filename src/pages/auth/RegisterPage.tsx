@@ -50,8 +50,8 @@ export function RegisterPage() {
     setErrors(e);
     if (Object.keys(e).length) return;
     setLoading(true);
-    setTimeout(() => {
-      const r = register(f);
+    setTimeout(async () => {
+      const r = await register(f);
       setLoading(false);
       if (!r.ok) return setErrors({ form: r.error });
       toast.success('Account created', 'Check your e-mail to activate it.');

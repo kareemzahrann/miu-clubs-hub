@@ -47,8 +47,8 @@ export function EventRegisterButton({ event, size = 'md', fullWidth, showConfirm
             size={size}
             variant={s.confirmed ? 'secondary' : 'primary'}
             className={w}
-            onClick={() => {
-              const r = confirmAttendance(event.id);
+            onClick={async () => {
+              const r = await confirmAttendance(event.id);
               r.ok ? toast.success(s.confirmed ? 'Confirmation removed' : 'Attendance confirmed', s.confirmed ? undefined : 'Thanks! The organizers know to expect you.') : toast.error(r.error);
             }}
           >
@@ -64,8 +64,8 @@ export function EventRegisterButton({ event, size = 'md', fullWidth, showConfirm
         <ConfirmDialog
           open={confirm}
           onClose={() => setConfirm(false)}
-          onConfirm={() => {
-            const r = cancelRegistration(event.id);
+          onConfirm={async () => {
+            const r = await cancelRegistration(event.id);
             r.ok ? toast.info('Registration cancelled', 'Your seat went to the next student on the waiting list, if there was one.') : toast.error('Couldn’t cancel', r.error);
           }}
           title="Cancel your registration?"
@@ -83,8 +83,8 @@ export function EventRegisterButton({ event, size = 'md', fullWidth, showConfirm
         size={size}
         variant="dark"
         className={w}
-        onClick={() => {
-          const r = joinWaitlist(event.id);
+        onClick={async () => {
+          const r = await joinWaitlist(event.id);
           r.ok ? toast.success(`You’re #${r.value} on the waiting list`, 'If a spot opens, you’ll be registered automatically and notified.') : toast.error(r.error);
         }}
       >
@@ -102,8 +102,8 @@ export function EventRegisterButton({ event, size = 'md', fullWidth, showConfirm
       loading={busy}
       onClick={() => {
         setBusy(true);
-        setTimeout(() => {
-          const r = registerEvent(event.id);
+        setTimeout(async () => {
+          const r = await registerEvent(event.id);
           setBusy(false);
           r.ok ? toast.success('You’re registered', `${event.title}. We’ll remind you the day before.`) : toast.error('Registration failed', r.error);
         }, 350);

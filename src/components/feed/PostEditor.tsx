@@ -61,9 +61,9 @@ export function PostEditor({ open, onClose, post, defaultClubId }: { open: boole
   const save = () => {
     if (text.trim().length < 10) return setError('Write at least 10 characters so students know what this post is about.');
     setSaving(true);
-    setTimeout(() => {
+    setTimeout(async () => {
       const payload = { clubId, type, text, images, pinned, eventId: eventId || undefined };
-      const r = post ? updatePost(post.id, payload) : createPost(payload);
+      const r = await (post ? updatePost(post.id, payload) : createPost(payload));
       setSaving(false);
       if (!r.ok) return setError(r.error);
       toast.success(post ? 'Post updated' : 'Post published', post ? undefined : 'Members of the club have been notified.');

@@ -79,8 +79,8 @@ export function ClubActionButton({ club, size = 'md', fullWidth, allowLeave }: {
         loading={busy}
         onClick={() => {
           setBusy(true);
-          setTimeout(() => {
-            const r = joinClub(club.id);
+          setTimeout(async () => {
+            const r = await joinClub(club.id);
             setBusy(false);
             r.ok ? toast.success(`Welcome to ${club.name}`, 'Their posts will now show in your Following feed.') : toast.error('Couldn’t join', r.error);
           }, 350);

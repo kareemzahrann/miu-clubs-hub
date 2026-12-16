@@ -28,11 +28,11 @@ export function InterviewSlots({ clubId, onOpenApp }: { clubId: string; onOpenAp
   const appById = new Map(data.applications.map((a) => [a.id, a]));
   const waiting = data.applications.filter((a) => a.clubId === clubId && a.status === 'interview_scheduled' && !a.slotId);
 
-  const create = () => {
+  const create = async () => {
     if (f.mode === 'in_person' && !f.location.trim()) return setErr('Add a room or meeting point.');
     if (f.mode === 'online' && !/^https?:\/\/\S+/.test(f.meetingLink)) return setErr('Add a meeting link starting with https://');
     setErr('');
-    const r = createSlots({
+    const r = await createSlots({
       clubId,
       date: f.date,
       startTime: f.startTime,
@@ -138,8 +138,8 @@ export function InterviewSlots({ clubId, onOpenApp }: { clubId: string; onOpenAp
                         {!a && !past && (
                           <button
                             aria-label={`Remove ${s.startTime}`}
-                            onClick={() => {
-                              const r = deleteSlot(s.id);
+                            onClick={async () => {
+                              const r = await deleteSlot(s.id);
                               if (!r.ok) toast.error(r.error);
                             }}
                             className="rounded-lg p-1.5 text-ink-faint hover:bg-red-50 hover:text-red-600"

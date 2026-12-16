@@ -26,8 +26,8 @@ import { AnalyticsPage } from './pages/AnalyticsPage';
 // Swap for BrowserRouter if you deploy behind a server that rewrites unknown paths to index.html.
 export default function App() {
   return (
-    <AppStoreProvider>
-      <ToastProvider>
+    <ToastProvider>
+      <AppStoreProvider>
         <HashRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
@@ -80,7 +80,7 @@ export default function App() {
             </Route>
           </Routes>
         </HashRouter>
-      </ToastProvider>
-    </AppStoreProvider>
+      </AppStoreProvider>
+    </ToastProvider>
   );
 }

@@ -7,22 +7,38 @@ import { Button, ButtonLink } from '../../components/ui/Button';
 import { Field, Input } from '../../components/ui/Form';
 import { useToast } from '../../components/ui/Toast';
 import { cn, formatDateTime, isMiuEmail } from '../../lib/utils';
+import { apiGet } from '../../lib/api';
 
 /**
  * This prototype has no mail server, so e-mails are kept in a simulated outbox.
  * The Demo inbox shows exactly what the student would receive.
  */
+interface InboxMail {
+  id: string;
+  subject: string;
+  body: string;
+  link?: string | null;
+  at: string;
+}
+
 export function DemoInboxPage() {
-  const { data } = useStore();
   const [params, setParams] = useSearchParams();
   const to = (params.get('to') ?? '').toLowerCase();
   const [addr, setAddr] = useState(to);
-  const user = data.users.find((u) => u.email === to);
-  const mails = [
-    ...data.emails.filter((m) => m.to === to).map((m) => ({ id: m.id, subject: m.subject, body: m.body, link: m.link, at: m.sentAt })),
-    ...(user ? data.notifications.filter((n) => n.userId === user.id && n.emailed).map((n) => ({ id: n.id, subject: n.title, body: n.body, link: n.link, at: n.createdAt })) : []),
-  ].sort((a, b) => +new Date(b.at) - +new Date(a.at));
-  const [open, setOpen] = useState<string | undefined>(mails[0]?.id);
+  const [mails, setMails] = useState<InboxMail[]>([]);
+  const [error, setError] = useState('');
+  const [open, setOpen] = useState<string | undefined>();
+  useEffect(() => {
+    setAddr(to);
+    setError('');
+    if (!to) return setMails([]);
+    // The server keeps the outgoing e-mails (there is no mail server in the demo).
+    void apiGet<InboxMail[]>(`mailbox?to=${encodeURIComponent(to)}`).then((r) => {
+      if (!r.ok) return setError(r.error ?? 'Could not load the inbox.');
+      setMails(r.value ?? []);
+      setOpen(r.value?.[0]?.id);
+    });
+  }, [to]);
   const cur = mails.find((m) => m.id === open);
 
   return (
@@ -50,7 +66,9 @@ export function DemoInboxPage() {
             </Button>
           </form>
         </div>
-        {mails.length === 0 ? (
+        {error ? (
+          <div className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-red-600">{error}</div>
+        ) : mails.length === 0 ? (
           <div className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-ink-muted">
             <Inbox className="mx-auto mb-2 h-8 w-8 text-ink-faint" /> No e-mails for this address yet.
           </div>
@@ -104,8 +122,8 @@ export function CheckEmailPage() {
         </ButtonLink>
         <Button
           variant="secondary"
-          onClick={() => {
-            const r = resendActivation(to);
+          onClick={async () => {
+            const r = await resendActivation(to);
             r.ok ? toast.success('Activation e-mail sent again') : toast.error(r.error);
           }}
         >
@@ -132,11 +150,12 @@ export function ActivatePage() {
   useEffect(() => {
     if (ran.current) return;
     ran.current = true;
-    const r = activateAccount(token ?? '');
-    if (r.ok) {
-      toast.success('Account activated', 'Welcome to MIU Clubs Hub!');
-      nav('/', { replace: true });
-    } else setErr(r.error);
+    void activateAccount(token ?? '').then((r) => {
+      if (r.ok) {
+        toast.success('Account activated', 'Welcome to MIU Clubs Hub!');
+        nav('/', { replace: true });
+      } else setErr(r.error);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
@@ -154,11 +173,11 @@ export function ResetPasswordPage() {
   const [pw, setPw] = useState('');
   const [confirm, setConfirm] = useState('');
   const [err, setErr] = useState('');
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (pw.length < 8 || !/\d/.test(pw) || !/[A-Za-z]/.test(pw)) return setErr('Use at least 8 characters with letters and numbers.');
     if (pw !== confirm) return setErr('Passwords don’t match.');
-    const r = resetPassword(token ?? '', pw);
+    const r = await resetPassword(token ?? '', pw);
     if (!r.ok) return setErr(r.error);
     toast.success('Password changed', 'Log in with your new password.');
     nav('/login', { replace: true });

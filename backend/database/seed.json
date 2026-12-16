@@ -1,0 +1,2632 @@
+{
+ "generatedAt": "2026-12-16T17:53:24.560Z",
+ "timezoneOffsetMin": -120,
+ "demoPassword": "Demo@1234",
+ "version": 6,
+ "users": [
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "u_student",
+   "name": "Laila Ibrahim",
+   "email": "laila.ibrahim@miuegypt.edu.eg",
+   "studentId": "2023/04517",
+   "faculty": "Computer Science",
+   "year": "Junior (Year 3)",
+   "role": "student",
+   "bio": "CS junior who likes building small web apps and photographing campus events. Looking for a technical team to grow with.",
+   "skills": [
+    "React",
+    "TypeScript",
+    "Photography",
+    "Public speaking"
+   ],
+   "interests": [
+    "Technology",
+    "Art & Design",
+    "Community Service"
+   ],
+   "joinedAt": "2025-11-11T10:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "u_clubadmin",
+   "name": "Youssef Hamdy",
+   "email": "acpc@miuegypt.edu.eg",
+   "studentId": "CLUB-ACPC",
+   "faculty": "Club account",
+   "year": "Club Manager",
+   "role": "club_admin",
+   "managedClubId": "acpc",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2024-06-29T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "u_mgr_utopia",
+   "name": "Nour Abdelrahman",
+   "email": "utopia@miuegypt.edu.eg",
+   "studentId": "CLUB-UTOPIA",
+   "faculty": "Club account",
+   "year": "Club Manager",
+   "role": "club_admin",
+   "managedClubId": "utopia",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2024-06-29T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "u_mgr_theatre",
+   "name": "Yassin Fahmy",
+   "email": "theatre@miuegypt.edu.eg",
+   "studentId": "CLUB-THEATRE",
+   "faculty": "Club account",
+   "year": "Club Manager",
+   "role": "club_admin",
+   "managedClubId": "theatre",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2024-06-29T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "u_mgr_warsha",
+   "name": "Farida Mostafa",
+   "email": "warsha@miuegypt.edu.eg",
+   "studentId": "CLUB-WARSHA",
+   "faculty": "Club account",
+   "year": "Club Manager",
+   "role": "club_admin",
+   "managedClubId": "warsha",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2024-06-29T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "u_mgr_tuners",
+   "name": "Jana Hesham",
+   "email": "tuners@miuegypt.edu.eg",
+   "studentId": "CLUB-TUNERS",
+   "faculty": "Club account",
+   "year": "Club Manager",
+   "role": "club_admin",
+   "managedClubId": "tuners",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2024-06-29T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "u_admin",
+   "name": "Dr. Rania Saleh",
+   "email": "student.activities@miuegypt.edu.eg",
+   "studentId": "STAFF-0042",
+   "faculty": "Student Activities Office",
+   "year": "Staff",
+   "role": "platform_admin",
+   "bio": "Student Activities Office coordinator.",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2022-11-07T10:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_100",
+   "name": "Omar Fouad",
+   "email": "omar.fouad@miuegypt.edu.eg",
+   "studentId": "2022/03000",
+   "faculty": "Computer Science",
+   "year": "Freshman (Year 1)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-11-16T10:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_101",
+   "name": "Mariam Abdelaziz",
+   "email": "mariam.abdelaziz@miuegypt.edu.eg",
+   "studentId": "2023/03037",
+   "faculty": "Engineering",
+   "year": "Sophomore (Year 2)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-11-05T10:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_102",
+   "name": "Hassan Saber",
+   "email": "hassan.saber@miuegypt.edu.eg",
+   "studentId": "2024/03074",
+   "faculty": "Business Administration",
+   "year": "Junior (Year 3)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-10-25T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_103",
+   "name": "Nadine Mansour",
+   "email": "nadine.mansour@miuegypt.edu.eg",
+   "studentId": "2022/03111",
+   "faculty": "Mass Communication",
+   "year": "Senior (Year 4)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-10-14T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_104",
+   "name": "Kareem Nassar",
+   "email": "kareem.nassar@miuegypt.edu.eg",
+   "studentId": "2023/03148",
+   "faculty": "Pharmacy",
+   "year": "Freshman (Year 1)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-10-03T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_105",
+   "name": "Farah Ashour",
+   "email": "farah.ashour@miuegypt.edu.eg",
+   "studentId": "2024/03185",
+   "faculty": "Dentistry",
+   "year": "Sophomore (Year 2)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-09-22T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_106",
+   "name": "Mostafa Shawky",
+   "email": "mostafa.shawky@miuegypt.edu.eg",
+   "studentId": "2022/03222",
+   "faculty": "Computer Science",
+   "year": "Junior (Year 3)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-09-11T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_107",
+   "name": "Habiba Gaber",
+   "email": "habiba.gaber@miuegypt.edu.eg",
+   "studentId": "2023/03259",
+   "faculty": "Engineering",
+   "year": "Senior (Year 4)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-08-31T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_108",
+   "name": "Seif El-Masry",
+   "email": "seif.elmasry@miuegypt.edu.eg",
+   "studentId": "2024/03296",
+   "faculty": "Business Administration",
+   "year": "Freshman (Year 1)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-08-20T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_109",
+   "name": "Rawan Badawi",
+   "email": "rawan.badawi@miuegypt.edu.eg",
+   "studentId": "2022/03333",
+   "faculty": "Mass Communication",
+   "year": "Sophomore (Year 2)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-08-09T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_110",
+   "name": "Ziad Hegazy",
+   "email": "ziad.hegazy@miuegypt.edu.eg",
+   "studentId": "2023/03370",
+   "faculty": "Pharmacy",
+   "year": "Junior (Year 3)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-07-29T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_111",
+   "name": "Menna Rizk",
+   "email": "menna.rizk@miuegypt.edu.eg",
+   "studentId": "2024/03407",
+   "faculty": "Dentistry",
+   "year": "Senior (Year 4)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-07-18T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_112",
+   "name": "Adham Fouad",
+   "email": "adham.fouad@miuegypt.edu.eg",
+   "studentId": "2022/03444",
+   "faculty": "Computer Science",
+   "year": "Freshman (Year 1)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-07-07T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_113",
+   "name": "Jana Abdelaziz",
+   "email": "jana.abdelaziz@miuegypt.edu.eg",
+   "studentId": "2023/03481",
+   "faculty": "Engineering",
+   "year": "Sophomore (Year 2)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-06-26T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_114",
+   "name": "Yehia Saber",
+   "email": "yehia.saber@miuegypt.edu.eg",
+   "studentId": "2024/03518",
+   "faculty": "Business Administration",
+   "year": "Junior (Year 3)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-06-15T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_115",
+   "name": "Salma Mansour",
+   "email": "salma.mansour@miuegypt.edu.eg",
+   "studentId": "2022/03555",
+   "faculty": "Mass Communication",
+   "year": "Senior (Year 4)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-06-04T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_116",
+   "name": "Marwan Nassar",
+   "email": "marwan.nassar@miuegypt.edu.eg",
+   "studentId": "2023/03592",
+   "faculty": "Pharmacy",
+   "year": "Freshman (Year 1)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-05-24T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_117",
+   "name": "Lina Ashour",
+   "email": "lina.ashour@miuegypt.edu.eg",
+   "studentId": "2024/03629",
+   "faculty": "Dentistry",
+   "year": "Sophomore (Year 2)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-05-13T09:00:00.000Z",
+   "status": "suspended"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_118",
+   "name": "Tamer Shawky",
+   "email": "tamer.shawky@miuegypt.edu.eg",
+   "studentId": "2022/03666",
+   "faculty": "Computer Science",
+   "year": "Junior (Year 3)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-05-02T09:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_119",
+   "name": "Reem Gaber",
+   "email": "reem.gaber@miuegypt.edu.eg",
+   "studentId": "2023/03703",
+   "faculty": "Engineering",
+   "year": "Senior (Year 4)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-04-21T10:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_120",
+   "name": "Amr El-Masry",
+   "email": "amr.elmasry@miuegypt.edu.eg",
+   "studentId": "2024/03740",
+   "faculty": "Business Administration",
+   "year": "Freshman (Year 1)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-04-10T10:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_121",
+   "name": "Nour Badawi",
+   "email": "nour.badawi@miuegypt.edu.eg",
+   "studentId": "2022/03777",
+   "faculty": "Mass Communication",
+   "year": "Sophomore (Year 2)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-03-30T10:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_122",
+   "name": "Khaled Hegazy",
+   "email": "khaled.hegazy@miuegypt.edu.eg",
+   "studentId": "2023/03814",
+   "faculty": "Pharmacy",
+   "year": "Junior (Year 3)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-03-19T10:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "activated": true,
+   "emailNotifications": true,
+   "id": "s_123",
+   "name": "Dalia Rizk",
+   "email": "dalia.rizk@miuegypt.edu.eg",
+   "studentId": "2024/03851",
+   "faculty": "Dentistry",
+   "year": "Senior (Year 4)",
+   "role": "student",
+   "bio": "",
+   "skills": [],
+   "interests": [],
+   "joinedAt": "2026-03-08T10:00:00.000Z",
+   "status": "active"
+  }
+ ],
+ "clubs": [
+  {
+   "id": "utopia",
+   "name": "Utopia",
+   "shortName": "Utopia",
+   "category": "Community Service",
+   "tagline": "We make MIU’s big days happen.",
+   "description": "Utopia builds students’ social skills by organizing university events: welcome parties, festivals, graduation ceremonies, orientation days and the employment fair. Members plan, host and run events from the first idea to the last guest leaving.",
+   "mission": "Give every student the confidence to lead, host and work in a team by running real university events.",
+   "cover": "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1200&q=70",
+   "logoColor": "#B51224",
+   "memberCount": 240,
+   "founded": 2005,
+   "verified": true,
+   "featured": true,
+   "joinMode": "application",
+   "socials": {
+    "instagram": "https://instagram.com/",
+    "facebook": "https://facebook.com/"
+   },
+   "board": [
+    {
+     "name": "Nour Abdelrahman",
+     "role": "President",
+     "faculty": "Business Administration"
+    },
+    {
+     "name": "Hazem Tawfik",
+     "role": "Events Head",
+     "faculty": "Mass Communication"
+    },
+    {
+     "name": "Malak Sherif",
+     "role": "HR Head",
+     "faculty": "Al-Alsun (Languages)"
+    }
+   ],
+   "recruitment": {
+    "status": "open",
+    "startDate": "2026-12-11T07:00:00.000Z",
+    "deadline": "2026-12-26T21:59:00.000Z",
+    "departments": [
+     "Organizing",
+     "Public Relations",
+     "Logistics",
+     "Media"
+    ],
+    "requiredSkills": [
+     "Teamwork",
+     "Reliability on event days"
+    ],
+    "preferredExperience": [
+     "Helping at school or university events"
+    ],
+    "eligibility": [
+     "Any MIU student",
+     "Available during the welcome week and festivals"
+    ],
+    "documents": [],
+    "process": [
+     "Fill in the online application form",
+     "Book an interview time",
+     "Final decision by e-mail and on the portal"
+    ],
+    "portfolioRequired": false,
+    "form": [
+     {
+      "id": "why",
+      "label": "Why do you want to join Utopia?",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "event",
+      "label": "Describe an event you helped organize (or would love to organize).",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "hours",
+      "label": "How many hours per week can you give?",
+      "type": "number",
+      "required": true
+     },
+     {
+      "id": "shirt",
+      "label": "T-shirt size for event days",
+      "type": "choice",
+      "required": true,
+      "options": [
+       "S",
+       "M",
+       "L",
+       "XL"
+      ]
+     }
+    ]
+   },
+   "approval": "approved",
+   "createdAt": "2018-09-29T10:00:00.000Z"
+  },
+  {
+   "id": "theatre",
+   "name": "MIU Theatre",
+   "shortName": "Theatre",
+   "category": "Art & Design",
+   "tagline": "On stage, behind the curtain, and everywhere in between.",
+   "description": "MIU Theatre stages plays every semester and trains members in acting, directing, set design, costumes, lighting and sound. Everyone has a place, whether you want the spotlight or prefer to make the show work backstage.",
+   "mission": "Bring live theatre to campus and give students a stage to grow in confidence and creativity.",
+   "cover": "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=70",
+   "logoColor": "#10284B",
+   "memberCount": 120,
+   "founded": 2002,
+   "verified": true,
+   "featured": true,
+   "joinMode": "application",
+   "socials": {
+    "instagram": "https://instagram.com/",
+    "facebook": "https://facebook.com/"
+   },
+   "board": [
+    {
+     "name": "Yassin Fahmy",
+     "role": "Director",
+     "faculty": "Mass Communication"
+    },
+    {
+     "name": "Rahma Adel",
+     "role": "Head of Acting",
+     "faculty": "Al-Alsun (Languages)"
+    }
+   ],
+   "recruitment": {
+    "status": "open",
+    "startDate": "2026-12-14T07:00:00.000Z",
+    "deadline": "2026-12-28T21:59:00.000Z",
+    "departments": [
+     "Acting",
+     "Directing",
+     "Set & Costume Design",
+     "Lighting & Sound"
+    ],
+    "requiredSkills": [
+     "Commitment to rehearsals"
+    ],
+    "preferredExperience": [
+     "School plays or drama classes"
+    ],
+    "eligibility": [
+     "Any MIU student"
+    ],
+    "documents": [
+     "Short audition video (optional)"
+    ],
+    "process": [
+     "Online application form",
+     "Audition / interview",
+     "Final decision"
+    ],
+    "portfolioRequired": false,
+    "form": [
+     {
+      "id": "why",
+      "label": "Why do you want to join MIU Theatre?",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "role",
+      "label": "Which side of theatre interests you most?",
+      "type": "choice",
+      "required": true,
+      "options": [
+       "On stage",
+       "Backstage",
+       "Both"
+      ]
+     },
+     {
+      "id": "exp",
+      "label": "Any previous acting or stage experience?",
+      "type": "text",
+      "required": false
+     },
+     {
+      "id": "video",
+      "label": "Audition video or photo (optional)",
+      "type": "file",
+      "required": false
+     }
+    ]
+   },
+   "approval": "approved",
+   "createdAt": "2018-03-13T10:00:00.000Z"
+  },
+  {
+   "id": "warsha",
+   "name": "El-Warsha",
+   "shortName": "Warsha",
+   "category": "Art & Design",
+   "tagline": "An art workshop that leaves campus colourful.",
+   "description": "El-Warsha is MIU’s artistic club. It improves members’ artistic skills through hands-on workshops in drawing, painting and crafts, and spreads art beyond campus through exhibitions and community projects.",
+   "mission": "Make art a part of every student’s week and share it with the community.",
+   "cover": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=70",
+   "logoColor": "#4E6890",
+   "memberCount": 150,
+   "founded": 2008,
+   "verified": true,
+   "featured": false,
+   "joinMode": "application",
+   "socials": {
+    "instagram": "https://instagram.com/"
+   },
+   "board": [
+    {
+     "name": "Farida Mostafa",
+     "role": "President",
+     "faculty": "Engineering"
+    },
+    {
+     "name": "Omar Galal",
+     "role": "Workshops Lead",
+     "faculty": "Mass Communication"
+    }
+   ],
+   "recruitment": {
+    "status": "open",
+    "startDate": "2026-12-09T07:00:00.000Z",
+    "deadline": "2026-12-22T21:59:00.000Z",
+    "departments": [
+     "Painting & Drawing",
+     "Crafts",
+     "Exhibitions"
+    ],
+    "requiredSkills": [
+     "Love of art (no experience needed)"
+    ],
+    "preferredExperience": [],
+    "eligibility": [
+     "Any MIU student"
+    ],
+    "documents": [
+     "A photo of something you made (optional)"
+    ],
+    "process": [
+     "Online application form",
+     "Short interview",
+     "Final decision"
+    ],
+    "portfolioRequired": false,
+    "form": [
+     {
+      "id": "why",
+      "label": "What would you like to create with El-Warsha?",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "level",
+      "label": "Your art experience",
+      "type": "choice",
+      "required": true,
+      "options": [
+       "Just starting",
+       "Some practice",
+       "Experienced"
+      ]
+     },
+     {
+      "id": "work",
+      "label": "Upload a photo of your work (optional)",
+      "type": "file",
+      "required": false
+     }
+    ]
+   },
+   "approval": "approved",
+   "createdAt": "2019-04-17T10:00:00.000Z"
+  },
+  {
+   "id": "acpc",
+   "name": "ACPC Club MIU",
+   "shortName": "ACPC",
+   "category": "Technology",
+   "tagline": "Train hard, solve fast, compete together.",
+   "description": "The ACPC club prepares MIU students for competitive programming contests such as the ECPC and the ACPC. Members train weekly on algorithms and data structures, solve problems in teams and represent MIU in national and regional contests.",
+   "mission": "Build strong problem solvers and send MIU teams to every major programming contest.",
+   "cover": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=70",
+   "logoColor": "#2E4A7A",
+   "memberCount": 180,
+   "founded": 2012,
+   "verified": true,
+   "featured": true,
+   "joinMode": "application",
+   "socials": {
+    "linkedin": "https://linkedin.com/",
+    "facebook": "https://facebook.com/"
+   },
+   "board": [
+    {
+     "name": "Youssef Hamdy",
+     "role": "Club Manager",
+     "faculty": "Computer Science"
+    },
+    {
+     "name": "Mariam Tarek",
+     "role": "Head of Training",
+     "faculty": "Computer Science"
+    },
+    {
+     "name": "Ahmed Raafat",
+     "role": "Contests Coordinator",
+     "faculty": "Engineering"
+    }
+   ],
+   "recruitment": {
+    "status": "open",
+    "startDate": "2026-12-06T07:00:00.000Z",
+    "deadline": "2026-12-20T21:59:00.000Z",
+    "departments": [
+     "Trainee",
+     "Problem Setter",
+     "Media & Events"
+    ],
+    "requiredSkills": [
+     "Basic programming in C++, Java or Python"
+    ],
+    "preferredExperience": [
+     "Codeforces or LeetCode practice"
+    ],
+    "eligibility": [
+     "Any MIU student",
+     "Year 1 to Year 4"
+    ],
+    "documents": [],
+    "process": [
+     "Online application form",
+     "Book an interview time",
+     "Final decision with interview score"
+    ],
+    "portfolioRequired": false,
+    "form": [
+     {
+      "id": "why",
+      "label": "Why do you want to join ACPC?",
+      "type": "text",
+      "required": true
+     },
+     {
+      "id": "lang",
+      "label": "Main programming language",
+      "type": "choice",
+      "required": true,
+      "options": [
+       "C++",
+       "Java",
+       "Python",
+       "Other"
+      ]
+     },
+     {
+      "id": "solved",
+      "label": "Roughly how many problems have you solved online?",
+      "type": "number",
+      "required": false
+     },
+     {
+      "id": "handle",
+      "label": "Codeforces handle (if any)",
+      "type": "text",
+      "required": false
+     },
+     {
+      "id": "start",
+      "label": "When did you start programming?",
+      "type": "date",
+      "required": false
+     }
+    ]
+   },
+   "approval": "approved",
+   "createdAt": "2020-05-21T10:00:00.000Z"
+  },
+  {
+   "id": "tuners",
+   "name": "Tuners",
+   "shortName": "Tuners",
+   "category": "Art & Design",
+   "tagline": "Sing, play and perform with MIU’s music family.",
+   "description": "Tuners develops students’ musical and artistic skills through singing and instrument training, and puts on concerts on and off campus. Vocalists, instrumentalists and sound crew all welcome.",
+   "mission": "Give MIU musicians a home, a band and a stage.",
+   "cover": "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=70",
+   "logoColor": "#8F0D1B",
+   "memberCount": 95,
+   "founded": 2010,
+   "verified": true,
+   "featured": false,
+   "joinMode": "application",
+   "socials": {
+    "instagram": "https://instagram.com/",
+    "facebook": "https://facebook.com/"
+   },
+   "board": [
+    {
+     "name": "Jana Hesham",
+     "role": "President",
+     "faculty": "Pharmacy"
+    },
+    {
+     "name": "Karim Nabil",
+     "role": "Music Director",
+     "faculty": "Engineering"
+    }
+   ],
+   "recruitment": {
+    "status": "open",
+    "startDate": "2026-12-13T07:00:00.000Z",
+    "deadline": "2026-12-25T21:59:00.000Z",
+    "departments": [
+     "Vocals",
+     "Instruments",
+     "Sound & Stage"
+    ],
+    "requiredSkills": [
+     "Singing or playing an instrument (any level)"
+    ],
+    "preferredExperience": [
+     "Performing in front of an audience"
+    ],
+    "eligibility": [
+     "Any MIU student"
+    ],
+    "documents": [
+     "A short recording (optional)"
+    ],
+    "process": [
+     "Online application form",
+     "Audition interview",
+     "Final decision"
+    ],
+    "portfolioRequired": false,
+    "form": [
+     {
+      "id": "part",
+      "label": "What do you do?",
+      "type": "choice",
+      "required": true,
+      "options": [
+       "Sing",
+       "Play an instrument",
+       "Both",
+       "Sound & stage crew"
+      ]
+     },
+     {
+      "id": "instrument",
+      "label": "Instrument(s) you play",
+      "type": "text",
+      "required": false
+     },
+     {
+      "id": "years",
+      "label": "Years of practice",
+      "type": "number",
+      "required": false
+     },
+     {
+      "id": "rec",
+      "label": "Upload a short recording (optional)",
+      "type": "file",
+      "required": false
+     }
+    ]
+   },
+   "approval": "approved",
+   "createdAt": "2019-11-03T10:00:00.000Z"
+  }
+ ],
+ "posts": [
+  {
+   "savedBy": [],
+   "comments": [
+    {
+     "id": "c1",
+     "authorId": "s_104",
+     "authorName": "Kareem Ashour",
+     "text": "Can Business students apply as trainees?",
+     "createdAt": "2026-12-16T15:53:24.559Z"
+    },
+    {
+     "id": "c2",
+     "authorId": "u_clubadmin",
+     "authorName": "Youssef Hamdy",
+     "text": "Yes! Any faculty is welcome. If you can write a loop in C++, Java or Python, you can start.",
+     "createdAt": "2026-12-16T16:23:24.559Z"
+    }
+   ],
+   "pinned": true,
+   "id": "p_acpc_recruit",
+   "clubId": "acpc",
+   "type": "recruitment",
+   "text": "ACPC recruitment for the 2026/27 season is open! We’re looking for Trainees, Problem Setters and Media & Events members.\n\nNo contest experience needed, just basic programming and the will to practise. Apply from our Recruitment tab before the deadline, then book your interview time.",
+   "images": [
+    "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=70"
+   ],
+   "createdAt": "2026-12-16T14:53:24.559Z",
+   "likes": 142,
+   "likedBy": [
+    "s_100",
+    "s_101",
+    "s_102",
+    "s_103"
+   ],
+   "authorName": "ACPC Club MIU"
+  },
+  {
+   "savedBy": [],
+   "comments": [],
+   "pinned": true,
+   "id": "p_utopia_welcome",
+   "clubId": "utopia",
+   "type": "event",
+   "text": "The Welcome Party is tomorrow! Music, games and food trucks on the main lawn from 15:00. Freshmen, this one is for you. Register so we can plan the food.",
+   "images": [
+    "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1200&q=70"
+   ],
+   "createdAt": "2026-12-16T12:53:24.559Z",
+   "likes": 211,
+   "likedBy": [
+    "s_105",
+    "s_106",
+    "s_107"
+   ],
+   "eventId": "ev_utopia_welcome",
+   "authorName": "Utopia"
+  },
+  {
+   "savedBy": [],
+   "comments": [],
+   "pinned": false,
+   "id": "p_tuners_concert",
+   "clubId": "tuners",
+   "type": "event",
+   "text": "Our Autumn Concert is FULL already. Thank you! If you still want to come, join the waiting list. If someone cancels, you get their seat automatically.",
+   "images": [
+    "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=70"
+   ],
+   "createdAt": "2026-12-16T08:53:24.559Z",
+   "likes": 167,
+   "likedBy": [
+    "s_102",
+    "s_103",
+    "s_104",
+    "s_105",
+    "s_106"
+   ],
+   "eventId": "ev_tuners_concert",
+   "authorName": "Tuners"
+  },
+  {
+   "savedBy": [],
+   "comments": [],
+   "pinned": false,
+   "id": "p_warsha_workshop",
+   "clubId": "warsha",
+   "type": "workshop",
+   "text": "Watercolour for beginners next week in the Art Studio. All materials are provided, you just bring yourself. 25 seats only.",
+   "images": [
+    "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=70"
+   ],
+   "createdAt": "2026-12-16T03:53:24.559Z",
+   "likes": 88,
+   "likedBy": [
+    "s_108",
+    "s_109",
+    "s_110"
+   ],
+   "eventId": "ev_warsha_workshop",
+   "authorName": "El-Warsha"
+  },
+  {
+   "savedBy": [],
+   "comments": [
+    {
+     "id": "c3",
+     "authorId": "s_110",
+     "authorName": "Ziad Rizk",
+     "text": "Can’t wait! Last year’s play was amazing.",
+     "createdAt": "2026-12-15T23:53:24.559Z"
+    }
+   ],
+   "pinned": false,
+   "id": "p_theatre_play",
+   "clubId": "theatre",
+   "type": "announcement",
+   "text": "Rehearsals for our autumn play are in full swing. Opening night is in 10 days in the main auditorium. Registration is open now.",
+   "images": [
+    "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=70"
+   ],
+   "createdAt": "2026-12-15T21:53:24.559Z",
+   "likes": 124,
+   "likedBy": [
+    "s_111",
+    "s_112",
+    "s_113",
+    "s_114"
+   ],
+   "eventId": "ev_theatre_play",
+   "authorName": "MIU Theatre"
+  },
+  {
+   "savedBy": [],
+   "comments": [],
+   "pinned": false,
+   "id": "p_acpc_results",
+   "clubId": "acpc",
+   "type": "results",
+   "text": "Proud of our teams at last week’s mock ECPC: two MIU teams finished in the top 10. Thank you to every trainee who came to the Saturday practice sessions.",
+   "images": [
+    "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=70"
+   ],
+   "createdAt": "2026-12-15T01:53:24.559Z",
+   "likes": 196,
+   "likedBy": [
+    "s_103",
+    "s_104",
+    "s_105",
+    "s_106",
+    "s_107",
+    "s_108"
+   ],
+   "authorName": "ACPC Club MIU"
+  },
+  {
+   "savedBy": [],
+   "comments": [],
+   "pinned": false,
+   "id": "p_utopia_recruit",
+   "clubId": "utopia",
+   "type": "recruitment",
+   "text": "Want to be behind MIU’s biggest events? Utopia is recruiting for Organizing, PR, Logistics and Media. Applications are open now.",
+   "images": [],
+   "createdAt": "2026-12-14T13:53:24.559Z",
+   "likes": 73,
+   "likedBy": [
+    "s_107",
+    "s_108"
+   ],
+   "authorName": "Utopia"
+  },
+  {
+   "savedBy": [],
+   "comments": [],
+   "pinned": false,
+   "id": "p_tuners_gallery",
+   "clubId": "tuners",
+   "type": "gallery",
+   "text": "Some moments from our open-mic night. Thank you to everyone who sang, played and cheered!",
+   "images": [
+    "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=70",
+    "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=70"
+   ],
+   "createdAt": "2026-12-13T19:53:24.559Z",
+   "likes": 151,
+   "likedBy": [
+    "s_114",
+    "s_115",
+    "s_116",
+    "s_117"
+   ],
+   "authorName": "Tuners"
+  },
+  {
+   "savedBy": [],
+   "comments": [],
+   "pinned": false,
+   "id": "p_warsha_recruit",
+   "clubId": "warsha",
+   "type": "recruitment",
+   "text": "El-Warsha is recruiting! Painting & Drawing, Crafts and Exhibitions. No experience needed, just love for art.",
+   "images": [],
+   "createdAt": "2026-12-12T17:53:24.559Z",
+   "likes": 64,
+   "likedBy": [
+    "s_104",
+    "s_105"
+   ],
+   "authorName": "El-Warsha"
+  },
+  {
+   "savedBy": [],
+   "comments": [],
+   "pinned": false,
+   "id": "p_theatre_recruit",
+   "clubId": "theatre",
+   "type": "recruitment",
+   "text": "On stage or backstage, there’s a place for you in MIU Theatre. Acting, Directing, Set & Costume, Lighting & Sound. Apply now.",
+   "images": [],
+   "createdAt": "2026-12-11T17:53:24.559Z",
+   "likes": 81,
+   "likedBy": [
+    "s_109",
+    "s_110",
+    "s_111"
+   ],
+   "authorName": "MIU Theatre"
+  }
+ ],
+ "events": [
+  {
+   "status": "active",
+   "waitlist": [],
+   "confirmed": [],
+   "id": "ev_acpc_training",
+   "clubId": "acpc",
+   "title": "ACPC Weekly Training Contest",
+   "type": "Competition",
+   "summary": "A 3-hour team contest in ICPC style. Teams of three, one computer per team.",
+   "description": "Practise for the ECPC with a full ICPC-style contest on Codeforces Gym, followed by a problem walkthrough by the training team. Beginners are welcome: there are easy problems for everyone.",
+   "image": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=70",
+   "start": "2026-12-19T14:00:00.000Z",
+   "end": "2026-12-19T17:00:00.000Z",
+   "location": "CS Lab 2, Building C",
+   "capacity": 45,
+   "registrationDeadline": "2026-12-19T10:00:00.000Z",
+   "registrations": [
+    "s_102",
+    "s_103",
+    "s_104",
+    "s_105",
+    "s_106",
+    "s_107",
+    "s_108",
+    "s_109",
+    "s_110",
+    "s_111",
+    "s_112",
+    "s_113",
+    "s_114",
+    "s_115",
+    "s_116",
+    "s_117",
+    "s_118",
+    "s_119",
+    "s_120",
+    "s_121",
+    "s_122",
+    "s_123",
+    "s_100",
+    "s_101",
+    "s_102",
+    "s_103",
+    "s_104",
+    "s_105",
+    "s_106",
+    "s_107",
+    "u_student"
+   ],
+   "attended": [],
+   "schedule": [
+    {
+     "time": "16:00",
+     "title": "Contest starts"
+    },
+    {
+     "time": "19:00",
+     "title": "Problem walkthrough"
+    }
+   ],
+   "allowCancel": true,
+   "approval": "approved",
+   "createdAt": "2026-12-10T10:00:00.000Z"
+  },
+  {
+   "status": "active",
+   "waitlist": [
+    "s_100",
+    "s_101"
+   ],
+   "confirmed": [],
+   "id": "ev_tuners_concert",
+   "clubId": "tuners",
+   "title": "Tuners Autumn Concert",
+   "type": "Social",
+   "summary": "An evening of Arabic and English songs performed by the Tuners band and vocalists.",
+   "description": "Tuners’ first concert of the year in the main auditorium. Free entry for MIU students, seats are limited so register early. If the concert is full, join the waiting list: you get the next free seat automatically.",
+   "image": "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=70",
+   "start": "2026-12-21T17:00:00.000Z",
+   "end": "2026-12-21T19:30:00.000Z",
+   "location": "Main Auditorium, Building A",
+   "capacity": 20,
+   "registrationDeadline": "2026-12-21T10:00:00.000Z",
+   "registrations": [
+    "s_104",
+    "s_105",
+    "s_106",
+    "s_107",
+    "s_108",
+    "s_109",
+    "s_110",
+    "s_111",
+    "s_112",
+    "s_113",
+    "s_114",
+    "s_115",
+    "s_116",
+    "s_117",
+    "s_118",
+    "s_119",
+    "s_120",
+    "s_121",
+    "s_122",
+    "s_123"
+   ],
+   "attended": [],
+   "schedule": [
+    {
+     "time": "19:00",
+     "title": "Doors open"
+    },
+    {
+     "time": "19:30",
+     "title": "Concert"
+    }
+   ],
+   "allowCancel": true,
+   "approval": "approved",
+   "createdAt": "2026-12-12T10:00:00.000Z"
+  },
+  {
+   "status": "active",
+   "waitlist": [],
+   "confirmed": [],
+   "id": "ev_utopia_welcome",
+   "clubId": "utopia",
+   "title": "Welcome Week Party",
+   "type": "Social",
+   "summary": "Music, games and club booths to welcome new students to MIU.",
+   "description": "Utopia’s welcome party for freshmen and everyone else. Meet the clubs, play games and enjoy the music in the main plaza.",
+   "image": "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1200&q=70",
+   "start": "2026-12-17T13:00:00.000Z",
+   "end": "2026-12-17T17:00:00.000Z",
+   "location": "Main Plaza",
+   "capacity": 300,
+   "registrationDeadline": "2026-12-17T10:00:00.000Z",
+   "registrations": [
+    "s_101",
+    "s_102",
+    "s_103",
+    "s_104",
+    "s_105",
+    "s_106",
+    "s_107",
+    "s_108",
+    "s_109",
+    "s_110",
+    "s_111",
+    "s_112",
+    "s_113",
+    "s_114",
+    "s_115",
+    "s_116",
+    "s_117",
+    "s_118",
+    "s_119",
+    "s_120",
+    "s_121",
+    "s_122"
+   ],
+   "attended": [],
+   "schedule": [],
+   "allowCancel": true,
+   "approval": "approved",
+   "createdAt": "2026-12-07T10:00:00.000Z"
+  },
+  {
+   "status": "active",
+   "waitlist": [],
+   "confirmed": [],
+   "id": "ev_warsha_workshop",
+   "clubId": "warsha",
+   "title": "Watercolour Basics Workshop",
+   "type": "Workshop",
+   "summary": "Learn washes, layering and simple landscapes. All materials provided.",
+   "description": "A relaxed two-hour workshop for complete beginners. You will leave with your first finished watercolour painting.",
+   "image": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=70",
+   "start": "2026-12-23T11:00:00.000Z",
+   "end": "2026-12-23T13:00:00.000Z",
+   "location": "Art Studio, Building B",
+   "capacity": 25,
+   "registrationDeadline": "2026-12-22T21:59:00.000Z",
+   "registrations": [
+    "s_106",
+    "s_107",
+    "s_108",
+    "s_109",
+    "s_110",
+    "s_111",
+    "s_112",
+    "s_113",
+    "s_114",
+    "s_115",
+    "s_116",
+    "s_117",
+    "s_118",
+    "s_119"
+   ],
+   "attended": [],
+   "schedule": [],
+   "allowCancel": true,
+   "approval": "approved",
+   "createdAt": "2026-12-13T10:00:00.000Z"
+  },
+  {
+   "status": "active",
+   "waitlist": [],
+   "confirmed": [],
+   "id": "ev_theatre_play",
+   "clubId": "theatre",
+   "title": "MIU Theatre: “The Last Train”",
+   "type": "Social",
+   "summary": "MIU Theatre’s new play, written and performed by students.",
+   "description": "A comedy-drama about strangers stuck on the last train out of Cairo. Two nights only.",
+   "image": "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=70",
+   "start": "2026-12-26T17:00:00.000Z",
+   "end": "2026-12-26T19:00:00.000Z",
+   "location": "Main Auditorium, Building A",
+   "capacity": 200,
+   "registrationDeadline": "2026-12-26T10:00:00.000Z",
+   "registrations": [
+    "s_108",
+    "s_109",
+    "s_110",
+    "s_111",
+    "s_112",
+    "s_113",
+    "s_114",
+    "s_115",
+    "s_116",
+    "s_117",
+    "s_118",
+    "s_119",
+    "s_120",
+    "s_121",
+    "s_122",
+    "s_123",
+    "s_100",
+    "s_101"
+   ],
+   "attended": [],
+   "schedule": [],
+   "allowCancel": true,
+   "approval": "approved",
+   "createdAt": "2026-12-14T10:00:00.000Z"
+  },
+  {
+   "status": "active",
+   "waitlist": [],
+   "confirmed": [],
+   "id": "ev_acpc_past",
+   "clubId": "acpc",
+   "title": "ECPC Qualification Mock",
+   "type": "Competition",
+   "summary": "Mock qualification round before the ECPC.",
+   "description": "A full mock round used to pick MIU’s ECPC teams.",
+   "image": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=70",
+   "start": "2026-12-07T08:00:00.000Z",
+   "end": "2026-12-07T13:00:00.000Z",
+   "location": "CS Lab 2, Building C",
+   "capacity": 60,
+   "registrationDeadline": "2026-12-06T21:59:00.000Z",
+   "registrations": [
+    "s_103",
+    "s_104",
+    "s_105",
+    "s_106",
+    "s_107",
+    "s_108",
+    "s_109",
+    "s_110",
+    "s_111",
+    "s_112",
+    "s_113",
+    "s_114",
+    "s_115",
+    "s_116",
+    "s_117",
+    "s_118",
+    "s_119",
+    "s_120",
+    "s_121",
+    "s_122",
+    "s_123",
+    "s_100",
+    "s_101",
+    "s_102"
+   ],
+   "attended": [
+    "s_103",
+    "s_104",
+    "s_105",
+    "s_106",
+    "s_107",
+    "s_108",
+    "s_109",
+    "s_110",
+    "s_111",
+    "s_112",
+    "s_113",
+    "s_114",
+    "s_115",
+    "s_116",
+    "s_117",
+    "s_118",
+    "s_119",
+    "s_120",
+    "s_121",
+    "s_122",
+    "s_123"
+   ],
+   "schedule": [],
+   "allowCancel": false,
+   "approval": "approved",
+   "createdAt": "2026-11-16T10:00:00.000Z"
+  }
+ ],
+ "applications": [
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_laila_acpc",
+   "clubId": "acpc",
+   "userId": "u_student",
+   "name": "Laila Ibrahim",
+   "email": "laila.ibrahim@miuegypt.edu.eg",
+   "studentId": "2023/04517",
+   "faculty": "Computer Science",
+   "year": "Junior (Year 3)",
+   "department": "Trainee",
+   "answers": {
+    "why": "I want to train for the ECPC with a team and get better at algorithms.",
+    "lang": "C++",
+    "solved": "140",
+    "handle": "laila_codes",
+    "start": "2022-09-01"
+   },
+   "status": "interview_scheduled",
+   "submittedAt": "2026-12-08T16:20:00.000Z",
+   "updatedAt": "2026-12-15T09:00:00.000Z",
+   "invitedAt": "2026-12-14T08:00:00.000Z",
+   "slotId": "slot_acpc_3",
+   "interview": {
+    "date": "2026-12-18",
+    "startTime": "14:30",
+    "mode": "in_person",
+    "location": "CS Lab 2, Building C",
+    "instructions": "Be ready to solve one short problem out loud and talk about how you practise.",
+    "contactPerson": "Mariam Tarek (Head of Training)",
+    "contactEmail": "acpc@miuegypt.edu.eg"
+   },
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-08T16:20:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-08T16:20:00.000Z"
+    },
+    {
+     "status": "interview_scheduled",
+     "at": "2026-12-15T09:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_laila_warsha",
+   "clubId": "warsha",
+   "userId": "u_student",
+   "name": "Laila Ibrahim",
+   "email": "laila.ibrahim@miuegypt.edu.eg",
+   "studentId": "2023/04517",
+   "faculty": "Computer Science",
+   "year": "Junior (Year 3)",
+   "department": "Painting & Drawing",
+   "answers": {
+    "why": "I sketch campus scenes and want to learn watercolour properly.",
+    "level": "Some practice"
+   },
+   "status": "interview_scheduled",
+   "submittedAt": "2026-12-10T13:40:00.000Z",
+   "updatedAt": "2026-12-16T07:30:00.000Z",
+   "invitedAt": "2026-12-16T07:30:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-10T13:40:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-10T13:40:00.000Z"
+    },
+    {
+     "status": "interview_scheduled",
+     "at": "2026-12-16T07:30:00.000Z"
+    }
+   ]
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_laila_tuners",
+   "clubId": "tuners",
+   "userId": "u_student",
+   "name": "Laila Ibrahim",
+   "email": "laila.ibrahim@miuegypt.edu.eg",
+   "studentId": "2023/04517",
+   "faculty": "Computer Science",
+   "year": "Junior (Year 3)",
+   "department": "Vocals",
+   "answers": {
+    "part": "Sing",
+    "years": "3"
+   },
+   "status": "submitted",
+   "submittedAt": "2026-12-15T19:05:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-15T19:05:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-15T19:05:00.000Z"
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_laila_theatre",
+   "clubId": "theatre",
+   "userId": "u_student",
+   "name": "Laila Ibrahim",
+   "email": "laila.ibrahim@miuegypt.edu.eg",
+   "studentId": "2023/04517",
+   "faculty": "Computer Science",
+   "year": "Junior (Year 3)",
+   "department": "Lighting & Sound",
+   "answers": {
+    "why": "I love theatre but prefer working backstage. I want to learn lighting and sound.",
+    "role": "Backstage"
+   },
+   "status": "accepted",
+   "submittedAt": "2026-11-16T10:00:00.000Z",
+   "updatedAt": "2026-11-25T10:00:00.000Z",
+   "interviewScore": 8,
+   "decisionNote": "Great attitude and a real interest in the technical side.",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-11-16T10:00:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-11-16T10:00:00.000Z"
+    },
+    {
+     "status": "interview_scheduled",
+     "at": "2026-11-16T10:00:00.000Z"
+    },
+    {
+     "status": "accepted",
+     "at": "2026-11-25T10:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_acpc_s_101",
+   "clubId": "acpc",
+   "userId": "s_101",
+   "name": "Mariam Abdelaziz",
+   "email": "mariam.abdelaziz@miuegypt.edu.eg",
+   "studentId": "2023/03037",
+   "faculty": "Engineering",
+   "year": "Sophomore (Year 2)",
+   "department": "Trainee",
+   "answers": {
+    "why": "I want to get better at algorithms and join an ECPC team.",
+    "lang": "C++",
+    "solved": "20",
+    "handle": ""
+   },
+   "status": "submitted",
+   "submittedAt": "2026-12-15T08:15:00.000Z",
+   "updatedAt": "2026-12-16T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-16T10:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_acpc_s_103",
+   "clubId": "acpc",
+   "userId": "s_103",
+   "name": "Nadine Mansour",
+   "email": "nadine.mansour@miuegypt.edu.eg",
+   "studentId": "2022/03111",
+   "faculty": "Mass Communication",
+   "year": "Senior (Year 4)",
+   "department": "Trainee",
+   "answers": {
+    "why": "I loved the problem-solving in my data structures course and want to compete.",
+    "lang": "Python",
+    "solved": "55",
+    "handle": "nadine_1"
+   },
+   "status": "submitted",
+   "submittedAt": "2026-12-14T09:15:00.000Z",
+   "updatedAt": "2026-12-16T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-16T10:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_acpc_s_105",
+   "clubId": "acpc",
+   "userId": "s_105",
+   "name": "Farah Ashour",
+   "email": "farah.ashour@miuegypt.edu.eg",
+   "studentId": "2024/03185",
+   "faculty": "Dentistry",
+   "year": "Sophomore (Year 2)",
+   "department": "Problem Setter",
+   "answers": {
+    "why": "I want to get better at algorithms and join an ECPC team.",
+    "lang": "Java",
+    "solved": "90",
+    "handle": "farah_2"
+   },
+   "status": "under_review",
+   "submittedAt": "2026-12-13T10:15:00.000Z",
+   "updatedAt": "2026-12-15T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-13T10:15:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-15T10:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_acpc_s_107",
+   "clubId": "acpc",
+   "userId": "s_107",
+   "name": "Habiba Gaber",
+   "email": "habiba.gaber@miuegypt.edu.eg",
+   "studentId": "2023/03259",
+   "faculty": "Engineering",
+   "year": "Senior (Year 4)",
+   "department": "Media & Events",
+   "answers": {
+    "why": "I loved the problem-solving in my data structures course and want to compete.",
+    "lang": "C++",
+    "solved": "125",
+    "handle": ""
+   },
+   "status": "interview_scheduled",
+   "submittedAt": "2026-12-12T11:15:00.000Z",
+   "updatedAt": "2026-12-14T10:00:00.000Z",
+   "invitedAt": "2026-12-15T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-12T11:15:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-12T11:15:00.000Z"
+    },
+    {
+     "status": "interview_scheduled",
+     "at": "2026-12-14T10:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_acpc_s_109",
+   "clubId": "acpc",
+   "userId": "s_109",
+   "name": "Rawan Badawi",
+   "email": "rawan.badawi@miuegypt.edu.eg",
+   "studentId": "2022/03333",
+   "faculty": "Mass Communication",
+   "year": "Sophomore (Year 2)",
+   "department": "Trainee",
+   "answers": {
+    "why": "I want to get better at algorithms and join an ECPC team.",
+    "lang": "Python",
+    "solved": "160",
+    "handle": "rawan_4"
+   },
+   "status": "under_review",
+   "submittedAt": "2026-12-11T12:15:00.000Z",
+   "updatedAt": "2026-12-13T10:00:00.000Z",
+   "slotId": "slot_acpc_0",
+   "interview": {
+    "date": "2026-12-18",
+    "startTime": "13:00",
+    "mode": "online",
+    "location": "Google Meet",
+    "meetingLink": "https://meet.google.com/",
+    "instructions": "Be ready to solve one short problem out loud and talk about how you practise.",
+    "contactPerson": "Mariam Tarek (Head of Training)",
+    "contactEmail": "acpc@miuegypt.edu.eg"
+   },
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-11T12:15:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-13T10:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_acpc_s_111",
+   "clubId": "acpc",
+   "userId": "s_111",
+   "name": "Menna Rizk",
+   "email": "menna.rizk@miuegypt.edu.eg",
+   "studentId": "2024/03407",
+   "faculty": "Dentistry",
+   "year": "Senior (Year 4)",
+   "department": "Trainee",
+   "answers": {
+    "why": "I loved the problem-solving in my data structures course and want to compete.",
+    "lang": "Java",
+    "solved": "195",
+    "handle": "menna_5"
+   },
+   "status": "accepted",
+   "submittedAt": "2026-12-10T13:15:00.000Z",
+   "updatedAt": "2026-12-12T10:00:00.000Z",
+   "interviewScore": 9,
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-10T13:15:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-10T13:15:00.000Z"
+    },
+    {
+     "status": "interview_scheduled",
+     "at": "2026-12-10T13:15:00.000Z"
+    },
+    {
+     "status": "accepted",
+     "at": "2026-12-12T10:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_acpc_s_113",
+   "clubId": "acpc",
+   "userId": "s_113",
+   "name": "Jana Abdelaziz",
+   "email": "jana.abdelaziz@miuegypt.edu.eg",
+   "studentId": "2023/03481",
+   "faculty": "Engineering",
+   "year": "Sophomore (Year 2)",
+   "department": "Problem Setter",
+   "answers": {
+    "why": "I want to get better at algorithms and join an ECPC team.",
+    "lang": "C++",
+    "solved": "230",
+    "handle": ""
+   },
+   "status": "rejected",
+   "submittedAt": "2026-12-09T14:15:00.000Z",
+   "updatedAt": "2026-12-11T10:00:00.000Z",
+   "interviewScore": 4,
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-09T14:15:00.000Z"
+    },
+    {
+     "status": "rejected",
+     "at": "2026-12-11T10:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_acpc_s_115",
+   "clubId": "acpc",
+   "userId": "s_115",
+   "name": "Salma Mansour",
+   "email": "salma.mansour@miuegypt.edu.eg",
+   "studentId": "2022/03555",
+   "faculty": "Mass Communication",
+   "year": "Senior (Year 4)",
+   "department": "Media & Events",
+   "answers": {
+    "why": "I loved the problem-solving in my data structures course and want to compete.",
+    "lang": "Python",
+    "solved": "265",
+    "handle": "salma_7"
+   },
+   "status": "shortlisted",
+   "submittedAt": "2026-12-08T15:15:00.000Z",
+   "updatedAt": "2026-12-10T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-10T10:00:00.000Z"
+    },
+    {
+     "status": "shortlisted",
+     "at": "2026-12-10T10:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_acpc_s_117",
+   "clubId": "acpc",
+   "userId": "s_117",
+   "name": "Lina Ashour",
+   "email": "lina.ashour@miuegypt.edu.eg",
+   "studentId": "2024/03629",
+   "faculty": "Dentistry",
+   "year": "Sophomore (Year 2)",
+   "department": "Trainee",
+   "answers": {
+    "why": "I want to get better at algorithms and join an ECPC team.",
+    "lang": "Java",
+    "solved": "300",
+    "handle": "lina_8"
+   },
+   "status": "submitted",
+   "submittedAt": "2026-12-07T16:15:00.000Z",
+   "updatedAt": "2026-12-09T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-09T10:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_utopia_s_104",
+   "clubId": "utopia",
+   "userId": "s_104",
+   "name": "Kareem Nassar",
+   "email": "kareem.nassar@miuegypt.edu.eg",
+   "studentId": "2023/03148",
+   "faculty": "Pharmacy",
+   "year": "Freshman (Year 1)",
+   "department": "General",
+   "answers": {
+    "why": "I love what the club does and want to be part of it."
+   },
+   "status": "submitted",
+   "submittedAt": "2026-12-14T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-14T10:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-14T10:00:00.000Z"
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_utopia_s_105",
+   "clubId": "utopia",
+   "userId": "s_105",
+   "name": "Farah Ashour",
+   "email": "farah.ashour@miuegypt.edu.eg",
+   "studentId": "2024/03185",
+   "faculty": "Dentistry",
+   "year": "Sophomore (Year 2)",
+   "department": "General",
+   "answers": {
+    "why": "I love what the club does and want to be part of it."
+   },
+   "status": "under_review",
+   "submittedAt": "2026-12-13T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-13T10:00:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-13T10:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-13T10:00:00.000Z"
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_utopia_s_106",
+   "clubId": "utopia",
+   "userId": "s_106",
+   "name": "Mostafa Shawky",
+   "email": "mostafa.shawky@miuegypt.edu.eg",
+   "studentId": "2022/03222",
+   "faculty": "Computer Science",
+   "year": "Junior (Year 3)",
+   "department": "General",
+   "answers": {
+    "why": "I love what the club does and want to be part of it."
+   },
+   "status": "accepted",
+   "submittedAt": "2026-12-12T10:00:00.000Z",
+   "interviewScore": 7,
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-12T10:00:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-12T10:00:00.000Z"
+    },
+    {
+     "status": "interview_scheduled",
+     "at": "2026-12-12T10:00:00.000Z"
+    },
+    {
+     "status": "accepted",
+     "at": "2026-12-12T10:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-12T10:00:00.000Z"
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_theatre_s_107",
+   "clubId": "theatre",
+   "userId": "s_107",
+   "name": "Habiba Gaber",
+   "email": "habiba.gaber@miuegypt.edu.eg",
+   "studentId": "2023/03259",
+   "faculty": "Engineering",
+   "year": "Senior (Year 4)",
+   "department": "General",
+   "answers": {
+    "why": "I love what the club does and want to be part of it."
+   },
+   "status": "submitted",
+   "submittedAt": "2026-12-13T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-13T10:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-13T10:00:00.000Z"
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_theatre_s_108",
+   "clubId": "theatre",
+   "userId": "s_108",
+   "name": "Seif El-Masry",
+   "email": "seif.elmasry@miuegypt.edu.eg",
+   "studentId": "2024/03296",
+   "faculty": "Business Administration",
+   "year": "Freshman (Year 1)",
+   "department": "General",
+   "answers": {
+    "why": "I love what the club does and want to be part of it."
+   },
+   "status": "under_review",
+   "submittedAt": "2026-12-12T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-12T10:00:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-12T10:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-12T10:00:00.000Z"
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_theatre_s_109",
+   "clubId": "theatre",
+   "userId": "s_109",
+   "name": "Rawan Badawi",
+   "email": "rawan.badawi@miuegypt.edu.eg",
+   "studentId": "2022/03333",
+   "faculty": "Mass Communication",
+   "year": "Sophomore (Year 2)",
+   "department": "General",
+   "answers": {
+    "why": "I love what the club does and want to be part of it."
+   },
+   "status": "accepted",
+   "submittedAt": "2026-12-11T10:00:00.000Z",
+   "interviewScore": 7,
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-11T10:00:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-11T10:00:00.000Z"
+    },
+    {
+     "status": "interview_scheduled",
+     "at": "2026-12-11T10:00:00.000Z"
+    },
+    {
+     "status": "accepted",
+     "at": "2026-12-11T10:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-11T10:00:00.000Z"
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_tuners_s_110",
+   "clubId": "tuners",
+   "userId": "s_110",
+   "name": "Ziad Hegazy",
+   "email": "ziad.hegazy@miuegypt.edu.eg",
+   "studentId": "2023/03370",
+   "faculty": "Pharmacy",
+   "year": "Junior (Year 3)",
+   "department": "General",
+   "answers": {
+    "why": "I love what the club does and want to be part of it."
+   },
+   "status": "submitted",
+   "submittedAt": "2026-12-12T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-12T10:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-12T10:00:00.000Z"
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_tuners_s_111",
+   "clubId": "tuners",
+   "userId": "s_111",
+   "name": "Menna Rizk",
+   "email": "menna.rizk@miuegypt.edu.eg",
+   "studentId": "2024/03407",
+   "faculty": "Dentistry",
+   "year": "Senior (Year 4)",
+   "department": "General",
+   "answers": {
+    "why": "I love what the club does and want to be part of it."
+   },
+   "status": "under_review",
+   "submittedAt": "2026-12-11T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-11T10:00:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-11T10:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-11T10:00:00.000Z"
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_tuners_s_112",
+   "clubId": "tuners",
+   "userId": "s_112",
+   "name": "Adham Fouad",
+   "email": "adham.fouad@miuegypt.edu.eg",
+   "studentId": "2022/03444",
+   "faculty": "Computer Science",
+   "year": "Freshman (Year 1)",
+   "department": "General",
+   "answers": {
+    "why": "I love what the club does and want to be part of it."
+   },
+   "status": "accepted",
+   "submittedAt": "2026-12-10T10:00:00.000Z",
+   "interviewScore": 7,
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-10T10:00:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-10T10:00:00.000Z"
+    },
+    {
+     "status": "interview_scheduled",
+     "at": "2026-12-10T10:00:00.000Z"
+    },
+    {
+     "status": "accepted",
+     "at": "2026-12-10T10:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-10T10:00:00.000Z"
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_warsha_s_113",
+   "clubId": "warsha",
+   "userId": "s_113",
+   "name": "Jana Abdelaziz",
+   "email": "jana.abdelaziz@miuegypt.edu.eg",
+   "studentId": "2023/03481",
+   "faculty": "Engineering",
+   "year": "Sophomore (Year 2)",
+   "department": "General",
+   "answers": {
+    "why": "I love what the club does and want to be part of it."
+   },
+   "status": "submitted",
+   "submittedAt": "2026-12-11T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-11T10:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-11T10:00:00.000Z"
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_warsha_s_114",
+   "clubId": "warsha",
+   "userId": "s_114",
+   "name": "Yehia Saber",
+   "email": "yehia.saber@miuegypt.edu.eg",
+   "studentId": "2024/03518",
+   "faculty": "Business Administration",
+   "year": "Junior (Year 3)",
+   "department": "General",
+   "answers": {
+    "why": "I love what the club does and want to be part of it."
+   },
+   "status": "under_review",
+   "submittedAt": "2026-12-10T10:00:00.000Z",
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-10T10:00:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-10T10:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-10T10:00:00.000Z"
+  },
+  {
+   "motivation": "",
+   "experience": "",
+   "availability": [],
+   "id": "a_warsha_s_115",
+   "clubId": "warsha",
+   "userId": "s_115",
+   "name": "Salma Mansour",
+   "email": "salma.mansour@miuegypt.edu.eg",
+   "studentId": "2022/03555",
+   "faculty": "Mass Communication",
+   "year": "Senior (Year 4)",
+   "department": "General",
+   "answers": {
+    "why": "I love what the club does and want to be part of it."
+   },
+   "status": "accepted",
+   "submittedAt": "2026-12-09T10:00:00.000Z",
+   "interviewScore": 7,
+   "history": [
+    {
+     "status": "submitted",
+     "at": "2026-12-09T10:00:00.000Z"
+    },
+    {
+     "status": "under_review",
+     "at": "2026-12-09T10:00:00.000Z"
+    },
+    {
+     "status": "interview_scheduled",
+     "at": "2026-12-09T10:00:00.000Z"
+    },
+    {
+     "status": "accepted",
+     "at": "2026-12-09T10:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2026-12-09T10:00:00.000Z"
+  }
+ ],
+ "memberships": [
+  {
+   "userId": "u_student",
+   "clubId": "theatre",
+   "joinedAt": "2026-11-25T10:00:00.000Z",
+   "department": "Lighting & Sound"
+  },
+  {
+   "userId": "u_clubadmin",
+   "clubId": "acpc",
+   "joinedAt": "2024-06-29T09:00:00.000Z",
+   "department": "Board"
+  }
+ ],
+ "notifications": [
+  {
+   "id": "n1",
+   "userId": "u_student",
+   "kind": "interview",
+   "title": "El-Warsha invited you to an interview",
+   "body": "Choose a free interview time for your Painting & Drawing application.",
+   "link": "/applications",
+   "createdAt": "2026-12-16T11:53:24.560Z",
+   "read": false,
+   "emailed": true
+  },
+  {
+   "id": "n2",
+   "userId": "u_student",
+   "kind": "interview",
+   "title": "Interview booked with ACPC Club MIU",
+   "body": "Your Trainee interview time is confirmed.",
+   "link": "/applications",
+   "createdAt": "2026-12-15T16:53:24.560Z",
+   "read": false,
+   "emailed": true
+  },
+  {
+   "id": "n3",
+   "userId": "u_student",
+   "kind": "application",
+   "title": "Application received by Tuners",
+   "body": "Your Vocals application was submitted. Its status is Submitted.",
+   "link": "/applications",
+   "createdAt": "2026-12-15T21:53:24.560Z",
+   "read": true,
+   "emailed": true
+  },
+  {
+   "id": "n4",
+   "userId": "u_student",
+   "kind": "post",
+   "title": "New announcement from MIU Theatre",
+   "body": "Rehearsals for the autumn play are in full swing.",
+   "link": "/clubs/theatre",
+   "createdAt": "2026-12-16T12:53:24.560Z",
+   "read": true
+  },
+  {
+   "id": "n6",
+   "userId": "u_clubadmin",
+   "kind": "application",
+   "title": "New applications to review",
+   "body": "Students applied to ACPC Club MIU.",
+   "link": "/club-admin?tab=applications",
+   "createdAt": "2026-12-16T11:53:24.560Z",
+   "read": false,
+   "emailed": true
+  },
+  {
+   "id": "n8",
+   "userId": "u_admin",
+   "kind": "system",
+   "title": "Weekly participation report ready",
+   "body": "Registrations and applications for the five clubs are up to date.",
+   "link": "/admin?tab=reports",
+   "createdAt": "2026-12-16T07:53:24.560Z",
+   "read": false
+  }
+ ],
+ "interviewSlots": [
+  {
+   "id": "slot_acpc_0",
+   "clubId": "acpc",
+   "date": "2026-12-18",
+   "startTime": "13:00",
+   "durationMin": 25,
+   "mode": "online",
+   "location": "Google Meet",
+   "meetingLink": "https://meet.google.com/",
+   "instructions": "Be ready to solve one short problem out loud and talk about how you practise.",
+   "contactPerson": "Mariam Tarek (Head of Training)",
+   "contactEmail": "acpc@miuegypt.edu.eg",
+   "bookedBy": "a_acpc_s_109"
+  },
+  {
+   "id": "slot_acpc_1",
+   "clubId": "acpc",
+   "date": "2026-12-18",
+   "startTime": "13:30",
+   "durationMin": 25,
+   "mode": "in_person",
+   "location": "CS Lab 2, Building C",
+   "instructions": "Be ready to solve one short problem out loud and talk about how you practise.",
+   "contactPerson": "Mariam Tarek (Head of Training)",
+   "contactEmail": "acpc@miuegypt.edu.eg"
+  },
+  {
+   "id": "slot_acpc_2",
+   "clubId": "acpc",
+   "date": "2026-12-18",
+   "startTime": "14:00",
+   "durationMin": 25,
+   "mode": "online",
+   "location": "Google Meet",
+   "meetingLink": "https://meet.google.com/",
+   "instructions": "Be ready to solve one short problem out loud and talk about how you practise.",
+   "contactPerson": "Mariam Tarek (Head of Training)",
+   "contactEmail": "acpc@miuegypt.edu.eg"
+  },
+  {
+   "id": "slot_acpc_3",
+   "clubId": "acpc",
+   "date": "2026-12-18",
+   "startTime": "14:30",
+   "durationMin": 25,
+   "mode": "in_person",
+   "location": "CS Lab 2, Building C",
+   "instructions": "Be ready to solve one short problem out loud and talk about how you practise.",
+   "contactPerson": "Mariam Tarek (Head of Training)",
+   "contactEmail": "acpc@miuegypt.edu.eg",
+   "bookedBy": "a_laila_acpc"
+  },
+  {
+   "id": "slot_acpc_4",
+   "clubId": "acpc",
+   "date": "2026-12-18",
+   "startTime": "15:00",
+   "durationMin": 25,
+   "mode": "online",
+   "location": "Google Meet",
+   "meetingLink": "https://meet.google.com/",
+   "instructions": "Be ready to solve one short problem out loud and talk about how you practise.",
+   "contactPerson": "Mariam Tarek (Head of Training)",
+   "contactEmail": "acpc@miuegypt.edu.eg"
+  },
+  {
+   "id": "slot_acpc_5",
+   "clubId": "acpc",
+   "date": "2026-12-18",
+   "startTime": "15:30",
+   "durationMin": 25,
+   "mode": "in_person",
+   "location": "CS Lab 2, Building C",
+   "instructions": "Be ready to solve one short problem out loud and talk about how you practise.",
+   "contactPerson": "Mariam Tarek (Head of Training)",
+   "contactEmail": "acpc@miuegypt.edu.eg"
+  },
+  {
+   "id": "slot_warsha_0",
+   "clubId": "warsha",
+   "date": "2026-12-20",
+   "startTime": "12:00",
+   "durationMin": 20,
+   "mode": "in_person",
+   "location": "Art Studio, Building B",
+   "instructions": "Bring any sketchbook or photos of your work if you have them. No preparation needed.",
+   "contactPerson": "Omar Galal (Workshops Lead)",
+   "contactEmail": "warsha@miuegypt.edu.eg"
+  },
+  {
+   "id": "slot_warsha_1",
+   "clubId": "warsha",
+   "date": "2026-12-20",
+   "startTime": "12:20",
+   "durationMin": 20,
+   "mode": "in_person",
+   "location": "Art Studio, Building B",
+   "instructions": "Bring any sketchbook or photos of your work if you have them. No preparation needed.",
+   "contactPerson": "Omar Galal (Workshops Lead)",
+   "contactEmail": "warsha@miuegypt.edu.eg"
+  },
+  {
+   "id": "slot_warsha_2",
+   "clubId": "warsha",
+   "date": "2026-12-20",
+   "startTime": "12:40",
+   "durationMin": 20,
+   "mode": "in_person",
+   "location": "Art Studio, Building B",
+   "instructions": "Bring any sketchbook or photos of your work if you have them. No preparation needed.",
+   "contactPerson": "Omar Galal (Workshops Lead)",
+   "contactEmail": "warsha@miuegypt.edu.eg"
+  },
+  {
+   "id": "slot_warsha_3",
+   "clubId": "warsha",
+   "date": "2026-12-20",
+   "startTime": "13:00",
+   "durationMin": 20,
+   "mode": "in_person",
+   "location": "Art Studio, Building B",
+   "instructions": "Bring any sketchbook or photos of your work if you have them. No preparation needed.",
+   "contactPerson": "Omar Galal (Workshops Lead)",
+   "contactEmail": "warsha@miuegypt.edu.eg"
+  }
+ ],
+ "drafts": [],
+ "emails": [],
+ "remindersSent": [],
+ "activity": [
+  {
+   "id": "act1",
+   "text": "Utopia published “Welcome Week Party”",
+   "at": "2026-12-16T12:53:24.560Z"
+  },
+  {
+   "id": "act2",
+   "text": "Tuners published “Tuners Autumn Concert”",
+   "at": "2026-12-15T19:53:24.560Z"
+  },
+  {
+   "id": "act3",
+   "text": "Laila Ibrahim applied to Tuners",
+   "at": "2026-12-15T21:53:24.560Z"
+  },
+  {
+   "id": "act4",
+   "text": "Laila Ibrahim booked an ACPC interview time",
+   "at": "2026-12-15T15:53:24.560Z"
+  },
+  {
+   "id": "act5",
+   "text": "El-Warsha published “Watercolour Basics Workshop”",
+   "at": "2026-12-16T03:53:24.560Z"
+  },
+  {
+   "id": "act6",
+   "text": "ACPC Club MIU posted competition results",
+   "at": "2026-12-15T01:53:24.560Z"
+  }
+ ]
+}

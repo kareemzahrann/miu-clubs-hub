@@ -1,4 +1,4 @@
-// Official logos of the five SRS clubs. Kept out of the saved data so localStorage stays small.
+// Official logos of the five SRS clubs. Bundled with the app rather than stored in the database.
 import utopia from '../assets/logos/utopia.png';
 import theatre from '../assets/logos/theatre.png';
 import warsha from '../assets/logos/warsha.png';

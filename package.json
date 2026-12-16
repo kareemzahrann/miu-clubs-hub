@@ -8,7 +8,12 @@
     "build": "tsc --noEmit && vite build",
     "build:single": "tsc --noEmit && vite build --mode single",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "api": "php -S localhost:8000 backend/server.php",
+    "db:schema": "mysql -u root < backend/database/schema.sql",
+    "db:seed": "php backend/database/seed.php",
+    "seed:export": "node scripts/export-seed.mjs",
+    "test:api": "node tests/api.test.mjs"
   },
   "dependencies": {
     "@fontsource/kaushan-script": "^5.1.0",

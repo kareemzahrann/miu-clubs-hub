@@ -1,0 +1,3 @@
+# The backend folder holds code, config and the seed data: never serve it directly.
+# (The API is reached through dist/api/index.php or backend/server.php.)
+Require all denied

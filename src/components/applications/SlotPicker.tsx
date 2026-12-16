@@ -59,8 +59,8 @@ export function SlotPicker({ app, onDone }: { app: Application; onDone?: () => v
       )}
       <Button
         disabled={!pick || pick === app.slotId}
-        onClick={() => {
-          const r = bookSlot(app.id, pick!);
+        onClick={async () => {
+          const r = await bookSlot(app.id, pick!);
           if (!r.ok) return toast.error('Couldn’t book', r.error);
           toast.success(app.slotId ? 'Interview time changed' : 'Interview booked', 'The club has been notified.');
           onDone?.();

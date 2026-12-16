@@ -44,8 +44,8 @@ export function LoginPage() {
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setLoading(true);
-    setTimeout(() => {
-      const r = login(email, password, remember);
+    setTimeout(async () => {
+      const r = await login(email, password, remember);
       setLoading(false);
       if (!r.ok) {
         if (r.error === 'NOT_ACTIVATED') {
@@ -71,7 +71,10 @@ export function LoginPage() {
                 <Link to={`/inbox?to=${encodeURIComponent(email.trim().toLowerCase())}`} className="font-semibold underline">
                   Open demo inbox
                 </Link>
-                <button type="button" className="font-semibold underline" onClick={() => (resendActivation(email), toast.success('Activation e-mail sent again'))}>
+                <button type="button" className="font-semibold underline" onClick={async () => {
+                    const r = await resendActivation(email);
+                    r.ok ? toast.success('Activation e-mail sent again') : toast.error('Couldn’t send the e-mail', r.error);
+                  }}>
                   Resend link
                 </button>
               </span>
@@ -114,9 +117,8 @@ export function LoginPage() {
           {DEMOS.map((d) => (
             <button
               key={d.id}
-              onClick={() => {
-                demoLogin(d.id);
-                nav(d.to, { replace: true });
+              onClick={async () => {
+                if (await demoLogin(d.id)) nav(d.to, { replace: true });
               }}
               className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-3 text-left transition-colors hover:border-royal-200 hover:bg-royal-50"
             >
@@ -145,7 +147,7 @@ export function LoginPage() {
         </details>
       </div>
 
-      <Modal open={forgot} onClose={() => setForgot(false)} title="Reset your password" size="sm" footer={!resetSent ? <Button onClick={() => (isMiuEmail(resetEmail) ? (requestPasswordReset(resetEmail), setResetSent(true)) : toast.error('Enter a valid MIU email'))}>Send reset link</Button> : <Button onClick={() => setForgot(false)}>Done</Button>}>
+      <Modal open={forgot} onClose={() => setForgot(false)} title="Reset your password" size="sm" footer={!resetSent ? <Button onClick={() => (isMiuEmail(resetEmail) ? void requestPasswordReset(resetEmail).then((r) => (r.ok ? setResetSent(true) : toast.error('Couldn’t send the link', r.error))) : toast.error('Enter a valid MIU email'))}>Send reset link</Button> : <Button onClick={() => setForgot(false)}>Done</Button>}>
         {resetSent ? (
           <p className="text-sm text-ink-muted">
             If an account exists for <strong className="text-ink">{resetEmail}</strong>, a reset link is on its way.{' '}

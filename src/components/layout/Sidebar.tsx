@@ -90,9 +90,9 @@ export function UserMenu({ variant = 'full', onPhoto }: { variant?: 'bar' | 'ful
             <button
               key={u.id}
               disabled={u.id === user.id}
-              onClick={() => {
-                demoLogin(u.id);
+              onClick={async () => {
                 setOpen(false);
+                if (!(await demoLogin(u.id))) return;
                 nav(u.role === 'platform_admin' ? '/admin' : u.role === 'club_admin' ? '/club-admin' : '/');
                 toast.info(`Signed in as ${u.name}`, ROLE_LABEL[u.role]);
               }}
@@ -109,8 +109,8 @@ export function UserMenu({ variant = 'full', onPhoto }: { variant?: 'bar' | 'ful
           </button>
           <button
             className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
-            onClick={() => {
-              logout();
+            onClick={async () => {
+              await logout();
               nav('/login');
             }}
           >
@@ -121,12 +121,12 @@ export function UserMenu({ variant = 'full', onPhoto }: { variant?: 'bar' | 'ful
       <ConfirmDialog
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
-        onConfirm={() => {
-          resetDemo();
+        onConfirm={async () => {
+          if (!(await resetDemo())) return;
           toast.success('Demo data reset', 'All clubs, posts, events, and applications are back to their starting state.');
         }}
         title="Reset demo data?"
-        body="This clears every like, comment, application, registration, and post you created in this browser and restores the original sample data."
+        body="This clears every like, comment, application, registration, account and post created on this server and restores the original sample data in the database."
         confirmLabel="Reset data"
         danger
       />

@@ -1,0 +1,240 @@
+<?php
+/**
+ * Core helpers: configuration, database connection, JSON request/response, time and ID utilities.
+ */
+declare(strict_types=1);
+
+/** Thrown by any action to stop with a user-facing message. */
+final class ApiError extends RuntimeException
+{
+    public function __construct(string $message, public readonly int $status = 200)
+    {
+        parent::__construct($message);
+    }
+}
+
+function config(?string $key = null)
+{
+    static $config = null;
+    $config ??= require __DIR__ . '/../config.php';
+    return $key === null ? $config : ($config[$key] ?? null);
+}
+
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo === null) {
+        $c = config('db');
+        $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $c['host'], $c['port'], $c['name']);
+        $pdo = new PDO($dsn, $c['user'], $c['pass'], [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_STRINGIFY_FETCHES => false,
+        ]);
+        $pdo->exec("SET time_zone = '+00:00'");
+    }
+    return $pdo;
+}
+
+/** Run a prepared statement. */
+function q(string $sql, array $params = []): PDOStatement
+{
+    $st = db()->prepare($sql);
+    $st->execute($params);
+    return $st;
+}
+
+function q_all(string $sql, array $params = []): array
+{
+    return q($sql, $params)->fetchAll();
+}
+
+function q_one(string $sql, array $params = []): ?array
+{
+    $row = q($sql, $params)->fetch();
+    return $row === false ? null : $row;
+}
+
+function q_val(string $sql, array $params = [])
+{
+    $v = q($sql, $params)->fetchColumn();
+    return $v === false ? null : $v;
+}
+
+/** Run $fn inside a transaction (rolled back on any exception). */
+function tx(callable $fn)
+{
+    $pdo = db();
+    if ($pdo->inTransaction()) {
+        return $fn();
+    }
+    $pdo->beginTransaction();
+    try {
+        $result = $fn();
+        $pdo->commit();
+        return $result;
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+}
+
+// ------------------------------------------------------------------ IDs & JSON
+
+function uid(string $prefix = 'id'): string
+{
+    return $prefix . '_' . bin2hex(random_bytes(6));
+}
+
+function jenc($value): string
+{
+    return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+}
+
+/** Encode a key/value map, keeping an empty map as {} (not []). */
+function jenc_obj($value): string
+{
+    return (is_array($value) && $value === []) || $value === null ? '{}' : jenc($value);
+}
+
+/** Decode JSON stored in the database. Objects stay objects (stdClass) so {} round-trips. */
+function jdec(?string $json, $default = null)
+{
+    if ($json === null || $json === '') {
+        return $default;
+    }
+    $v = json_decode($json, false);
+    return $v ?? $default;
+}
+
+/** Decode JSON into PHP arrays for server-side logic. */
+function jdec_arr(?string $json): array
+{
+    $v = $json ? json_decode($json, true) : null;
+    return is_array($v) ? $v : [];
+}
+
+// ------------------------------------------------------------------ time
+
+function utc(): DateTimeZone
+{
+    static $tz = null;
+    return $tz ??= new DateTimeZone('UTC');
+}
+
+function local_tz(): DateTimeZone
+{
+    static $tz = null;
+    return $tz ??= new DateTimeZone(config('timezone'));
+}
+
+/** Current UTC time in DATETIME(3) format. */
+function now_db(): string
+{
+    return (new DateTimeImmutable('now', utc()))->format('Y-m-d H:i:s.v');
+}
+
+/** ISO-8601 string (from the browser) -> DATETIME(3) UTC. Throws on an invalid value. */
+function iso_to_db(?string $iso, string $field = 'date'): ?string
+{
+    if ($iso === null || $iso === '') {
+        return null;
+    }
+    try {
+        $d = new DateTimeImmutable($iso);
+    } catch (Exception) {
+        throw new ApiError("Invalid $field.", 400);
+    }
+    return $d->setTimezone(utc())->format('Y-m-d H:i:s.v');
+}
+
+/** DATETIME(3) UTC -> ISO-8601 with Z, as the React app expects. */
+function db_to_iso(?string $value): ?string
+{
+    if ($value === null) {
+        return null;
+    }
+    return (new DateTimeImmutable($value, utc()))->format('Y-m-d\TH:i:s.v\Z');
+}
+
+function ts(string $dbOrIso): int
+{
+    return (new DateTimeImmutable($dbOrIso, utc()))->getTimestamp();
+}
+
+/** A local (university time) date + HH:mm -> unix timestamp. */
+function local_ts(string $date, string $time): int
+{
+    return (new DateTimeImmutable("$date $time", local_tz()))->getTimestamp();
+}
+
+// ------------------------------------------------------------------ request input
+
+function body(): array
+{
+    static $body = null;
+    if ($body === null) {
+        $raw = file_get_contents('php://input') ?: '';
+        $body = $raw === '' ? [] : json_decode($raw, true);
+        if (!is_array($body)) {
+            throw new ApiError('The request body must be JSON.', 400);
+        }
+    }
+    return $body;
+}
+
+/** Read a required/optional string from an array, trimmed and length-checked. */
+function str_in(array $src, string $key, int $max = 255, bool $required = true, string $label = ''): string
+{
+    $v = $src[$key] ?? '';
+    if (!is_string($v) && !is_int($v) && !is_float($v)) {
+        throw new ApiError(($label ?: $key) . ' must be text.', 400);
+    }
+    $v = trim((string) $v);
+    if ($required && $v === '') {
+        throw new ApiError(($label ?: ucfirst($key)) . ' is required.', 400);
+    }
+    if (mb_strlen($v) > $max) {
+        throw new ApiError(($label ?: ucfirst($key)) . " can be up to $max characters.", 400);
+    }
+    return $v;
+}
+
+function arr_in(array $src, string $key): array
+{
+    $v = $src[$key] ?? [];
+    if (!is_array($v)) {
+        throw new ApiError("$key must be a list.", 400);
+    }
+    return $v;
+}
+
+/** A list of short strings (skills, departments...). */
+function str_list(array $src, string $key, int $maxItems = 30, int $maxLen = 120): array
+{
+    $out = [];
+    foreach (arr_in($src, $key) as $item) {
+        if (!is_string($item)) {
+            continue;
+        }
+        $item = trim($item);
+        if ($item !== '' && mb_strlen($item) <= $maxLen) {
+            $out[] = $item;
+        }
+    }
+    return array_slice(array_values(array_unique($out)), 0, $maxItems);
+}
+
+function one_of($value, array $allowed, string $label)
+{
+    if (!in_array($value, $allowed, true)) {
+        throw new ApiError("Invalid $label.", 400);
+    }
+    return $value;
+}
+
+function is_url(string $v): bool
+{
+    return (bool) preg_match('#^https?://\S+$#i', $v) && filter_var($v, FILTER_VALIDATE_URL) !== false;
+}

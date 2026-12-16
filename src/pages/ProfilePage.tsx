@@ -19,12 +19,12 @@ function SecurityCard() {
   const [f, setF] = useState({ current: '', next: '', confirm: '' });
   const [err, setErr] = useState('');
   if (!user) return null;
-  const save = () => {
+  const save = async () => {
     if (!f.current) return setErr('Enter your current password.');
     if (f.next.length < 8 || !/\d/.test(f.next) || !/[A-Za-z]/.test(f.next)) return setErr('New password: at least 8 characters with letters and numbers.');
     if (f.next !== f.confirm) return setErr('The new passwords don’t match.');
     if (f.next === f.current) return setErr('Choose a password different from the current one.');
-    const r = changePassword(f.current, f.next);
+    const r = await changePassword(f.current, f.next);
     if (!r.ok) return setErr(r.error);
     setErr('');
     setF({ current: '', next: '', confirm: '' });
@@ -59,7 +59,10 @@ function SecurityCard() {
         </h3>
         <p className="mb-4 text-sm text-ink-muted">Get a copy of application updates, interview invites, event changes and reminders at {user.email}.</p>
         <label htmlFor="sec-mail" className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5 text-sm font-medium text-ink">
-          <input id="sec-mail" type="checkbox" className="h-4 w-4 accent-royal-600" checked={user.emailNotifications} onChange={(e) => (setEmailNotifications(e.target.checked), toast.info(e.target.checked ? 'E-mail notifications on' : 'E-mail notifications off'))} />
+          <input id="sec-mail" type="checkbox" className="h-4 w-4 accent-royal-600" checked={user.emailNotifications} onChange={async (e) => {
+              const on = e.target.checked;
+              if (await setEmailNotifications(on)) toast.info(on ? 'E-mail notifications on' : 'E-mail notifications off');
+            }} />
           Send me e-mails too
         </label>
         <Link to={`/inbox?to=${encodeURIComponent(user.email)}`} className="mt-3 inline-block text-[13px] font-semibold text-royal-600 hover:underline">
@@ -94,9 +97,10 @@ function EditProfile({ open, onClose }: { open: boolean; onClose: () => void }) 
     setErrors(e);
     if (Object.keys(e).length) return;
     setSaving(true);
-    setTimeout(() => {
-      updateProfile({ ...f, name: f.name.trim(), avatar: f.avatar.trim() || undefined });
+    setTimeout(async () => {
+      const r = await updateProfile({ ...f, name: f.name.trim(), avatar: f.avatar.trim() || undefined });
       setSaving(false);
+      if (!r.ok) return toast.error('Couldn’t save your profile', r.error);
       toast.success('Profile updated');
       onClose();
     }, 400);

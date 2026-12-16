@@ -1,0 +1,3 @@
+# Apache (XAMPP): opening the project folder goes to the built app.
+RewriteEngine On
+RewriteRule ^$ %{REQUEST_URI}dist/ [R=302,L]
