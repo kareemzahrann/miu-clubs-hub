@@ -3,8 +3,10 @@ import { Brand } from '../../components/layout/Brand';
 import { SafeImage } from '../../components/ui/Display';
 import campusPhoto from '../../assets/campus.jpg';
 import { FlaskConical } from 'lucide-react';
+import { useStore } from '../../store/AppStore';
 
 export function AuthShell({ children, title, subtitle }: { children: ReactNode; title: string; subtitle: string }) {
+  const { demoMode, mailEnabled } = useStore();
   return (
     <div className="grid min-h-screen bg-white lg:grid-cols-[1.05fr_1fr]">
       <div className="relative hidden overflow-hidden bg-navy-900 lg:block">
@@ -43,12 +45,17 @@ export function AuthShell({ children, title, subtitle }: { children: ReactNode; 
           <p className="mt-1 text-[15px] text-ink-muted">{subtitle}</p>
           <div className="mt-7">{children}</div>
         </div>
-        <div className="mx-auto flex w-full max-w-[420px] items-start gap-2 rounded-xl border border-gold-100 bg-gold-50 p-3 text-[12px] leading-relaxed text-gold-700">
-          <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" />
-          <p>
-            <strong>Demo server.</strong> Accounts are stored in the MySQL database with hashed passwords and server-side sessions. E-mails are shown in the demo inbox instead of being sent.
-          </p>
-        </div>
+        {demoMode && (
+          <div className="mx-auto flex w-full max-w-[420px] items-start gap-2 rounded-xl border border-gold-100 bg-gold-50 p-3 text-[12px] leading-relaxed text-gold-700">
+            <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>
+              <strong>Demo server.</strong> Accounts are stored in the MySQL database with hashed passwords and server-side sessions.{' '}
+              {mailEnabled
+                ? 'Activation and password-reset e-mails are sent to your real address. The built-in demo accounts don’t receive e-mail; their messages are in the demo inbox.'
+                : 'E-mails are shown in the demo inbox instead of being sent.'}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
