@@ -1,6 +1,6 @@
 # MIU Clubs Hub
 
-A centralized clubs platform for Misr International University students: discover clubs, follow their posts, apply when recruitment opens, book interview times, and register for events. Includes Club Manager and Platform Admin dashboards.
+A centralized clubs platform for Misr International University students: discover clubs, follow their posts, apply when recruitment opens, book interview times, and register for events. Includes Club Manager and Administrator dashboards.
 
 **Stack:** PHP 8 REST API + MySQL/MariaDB database (backend), React 18 + TypeScript + Vite + Tailwind CSS (frontend, HTML5/CSS3/JavaScript).
 
@@ -44,9 +44,9 @@ Use the buttons on the login page, or log in manually. Password for all: `Demo@1
 | Student | laila2404517@miuegypt.edu.eg | Home feed |
 | Club Manager (ACPC Club MIU) | acpc@miuegypt.edu.eg | Club Dashboard |
 | Other club managers | utopia@, theatre@, warsha@, tuners@miuegypt.edu.eg | Club Dashboard |
-| Platform Admin (Student Activities Office) | student.activities@miuegypt.edu.eg | Admin Dashboard |
+| Administrator (Student Activities Office) | student.activities@miuegypt.edu.eg | Admin Dashboard |
 
-Switch accounts any time from the account menu (your avatar, top right). **Reset demo data** in the same menu reloads the original data into the database (demo mode only). Account e-mails (activation, password reset) are not really sent: open them in the **demo inbox** (`#/inbox`).
+Switch accounts any time from the account menu (your avatar, top right). The administrator's menu also has **Reset demo data**, which reloads the sample clubs, posts, events and applications (demo mode only). Accounts people signed up with, and clubs the administrator added, are kept. Until real e-mail is set up (see below), account e-mails go to the **demo inbox** (`#/inbox`). Once it is on, the demo inbox only shows the built-in demo accounts; everyone else gets their e-mails in their real inbox.
 
 ## A 3-minute walkthrough
 
@@ -55,10 +55,12 @@ Switch accounts any time from the account menu (your avatar, top right). **Reset
 3. **My Applications**: ACPC shows a booked interview with a countdown; El-Warsha invited you, so pick a free interview time.
 4. **Events**: register; the Tuners concert is full, so join the waiting list instead. See it under **My Events**.
 5. Switch to **Club Manager** (ACPC) → Applications → review an applicant → invite to interview, record a score and decision. Publish a post (upload photos from your computer), create an event, take attendance. **Club Events** lists only your own club's events.
-6. Switch to **Administrator** → approve or deactivate clubs, **Add club** (upload its logo and write its description; both show on the club profile), suspend or reactivate students, see the activity log and reports.
+6. Switch to **Administrator** → approve or deactivate clubs, **Add club** (logo, description, quiz interests and a login for the club's manager), **Edit** any club, add a manager to a club that has none, suspend or reactivate students, see the activity log and reports.
 7. Register a new student with a student e-mail such as `kareem2401469@miuegypt.edu.eg`, then open the **demo inbox** to activate the account.
 
-**Who can do what.** Only students take the club quiz, apply, join clubs and register for events. Club managers publish posts for their own club and manage its events and applications. The administrator adds and approves clubs and manages accounts, but does not publish posts. These limits are checked on the server, not only hidden in the interface.
+**Who can do what.** Only students take the club quiz, apply, join clubs and register for events. Club managers publish posts for their own club, edit its profile (logo, description, quiz matching), and manage its events and applications. The administrator adds, edits and approves clubs, creates club-manager logins and manages accounts, but does not publish posts. These limits are checked on the server, not only hidden in the interface.
+
+**Members and files.** A club's member count is its real number of student members. Files attached to an application (PDF, Word, image, audio or short video, up to 5 MB) are stored on the server in `backend/storage/attachments/` and can only be downloaded by the applicant, that club's manager and the administrator.
 
 **Club quiz.** Answers give points to interests (organizing, performing, art, coding, music, community, sports), and each club scores the interests it lists. Only approved clubs take part, so a club the administrator adds joins the quiz automatically through the **Club Quiz matching** section of the Add club form. A tie shows every tied club.
 
@@ -89,7 +91,7 @@ backend/                PHP + MySQL
   api/index.php         Front controller: GET /api/state, POST /api/<action>; JSON in/out
   actions/              Business rules per area: auth, content (posts/clubs), applications, events, admin
   lib/                  core (PDO, JSON, time), auth (sessions, roles), notify, state (data sent to the app)
-  database/schema.sql   21 tables with foreign keys (users, clubs, events, applications, ...)
+  database/schema.sql   23 tables with foreign keys (users, clubs, events, applications, ...)
   database/seed.php     Loads seed.json (exported from src/data by `npm run seed:export`)
   server.php            Router for `php -S` (serves dist/ and the API)
   config.php            Settings (database, timezone, demo mode, mail); overrides go in config.local.php
@@ -113,6 +115,8 @@ tests/api.test.mjs      End-to-end API tests
 - Uploaded pictures are checked by their contents (JPG, PNG, WebP or GIF only, up to 4 MB; no SVG), saved under random names and served with `nosniff`.
 - Row locks stop over-booking an event or double-booking an interview time.
 - Users only receive data they may see (own notifications, drafts and applications; managers see their club's applications).
+- Visitors and students see other students' public profile only: e-mail addresses, student IDs and event attendee lists go just to the administrator and the manager of the club involved.
+- E-mail limits (when real e-mail is on): at most 3 account e-mails per address per hour and 10 sign-up, resend or reset requests per network per hour.
 - For a real deployment set `MIU_DEMO_MODE=false` (disables demo logins, reset and the demo inbox), use HTTPS, a database user with a password, and send e-mails through the university mail server in `send_email()` (`backend/lib/notify.php`).
 
 ## Routing

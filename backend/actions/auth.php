@@ -93,6 +93,9 @@ function action_register(array $in)
         throw new ApiError("An account with student ID $studentId already exists. Try logging in instead.");
     }
 
+    if (mail_request_limit('register', $email) === 'ip') {
+        throw new ApiError('Too many sign-ups from this network in the last hour. Please try again later.', 429);
+    }
     $token = bin2hex(random_bytes(24));
     $id = uid('u');
     tx(function () use ($id, $name, $email, $studentId, $faculty, $year, $password, $token) {
@@ -115,6 +118,13 @@ function action_resendActivation(array $in)
     $u = find_user_by_email(str_in($in, 'email', 190, true, 'E-mail'));
     if (!$u || $u['activated']) {
         throw new ApiError('There is no inactive account with that e-mail.');
+    }
+    $limit = mail_request_limit('resend', $u['email']);
+    if ($limit === 'ip') {
+        throw new ApiError('Too many requests from this network in the last hour. Please try again later.', 429);
+    }
+    if ($limit === 'address') {
+        throw new ApiError('We already sent several activation e-mails to this address in the last hour. Check your Spam or Junk folder, or try again later.', 429);
     }
     $token = bin2hex(random_bytes(24));
     tx(function () use ($u, $token) {
@@ -145,9 +155,15 @@ function action_activateAccount(array $in)
 /** UR-01: reset a forgotten password through an e-mailed link that expires. */
 function action_requestPasswordReset(array $in)
 {
-    $u = find_user_by_email(str_in($in, 'email', 190, true, 'E-mail'));
-    // Same answer whether or not the account exists, so the form can't be used to check e-mails.
-    if (!$u || !$u['activated']) {
+    $email = mb_strtolower(str_in($in, 'email', 190, true, 'E-mail'));
+    $limit = mail_request_limit('reset', $email);
+    if ($limit === 'ip') {
+        throw new ApiError('Too many requests from this network in the last hour. Please try again later.', 429);
+    }
+    $u = find_user_by_email($email);
+    // Same answer whether or not the account exists (or the address hit its hourly limit),
+    // so the form can't be used to check which e-mails have accounts.
+    if (!$u || !$u['activated'] || $limit === 'address') {
         return null;
     }
     $token = bin2hex(random_bytes(24));

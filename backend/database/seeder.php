@@ -40,6 +40,19 @@ function seed_database(): array
     $shiftDate = static fn(string $ymd) => (new DateTimeImmutable($ymd))->modify(($days >= 0 ? '+' : '') . $days . ' days')->format('Y-m-d');
 
     $pdo = db();
+    // Keep what real people created: accounts that signed up (or that the administrator made for a
+    // new club) and clubs the administrator added. Their posts, events and applications are not kept.
+    $seedEmails = array_map('strtolower', array_column($seed['users'], 'email'));
+    $seedClubs = array_column($seed['clubs'], 'id');
+    // Test accounts (made by the automated tests) are never kept, nor clubs that only they manage.
+    $testPattern = (string) (config('mail')['never_send_pattern'] ?? '');
+    $candidates = array_values(array_filter(q_all('SELECT * FROM users'), fn($u) => !in_array(strtolower($u['email']), $seedEmails, true)
+        && !($testPattern !== '' && @preg_match($testPattern, $u['email']))));
+    $managed = array_flip(array_filter(array_column($candidates, 'managed_club_id')));
+    $keepClubs = array_values(array_filter(q_all('SELECT * FROM clubs'), fn($c) => !in_array($c['id'], $seedClubs, true) && isset($managed[$c['id']])));
+    $keepIds = array_merge($seedClubs, array_column($keepClubs, 'id'));
+    $keepUsers = array_values(array_filter($candidates, fn($u) => $u['managed_club_id'] === null || in_array($u['managed_club_id'], $keepIds, true)));
+
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
     foreach (['login_attempts', 'reminders_sent', 'activity_log', 'emails', 'notifications', 'application_drafts', 'application_history',
         'interview_slots', 'applications', 'event_confirmations', 'event_attendance', 'event_waitlist', 'event_registrations',
@@ -153,5 +166,18 @@ function seed_database(): array
         }
     });
 
-    return ['users' => count($seed['users']), 'clubs' => count($seed['clubs']), 'events' => count($seed['events']), 'posts' => count($seed['posts']), 'applications' => count($seed['applications'])];
+    // Put the kept clubs and accounts back.
+    tx(function () use ($keepClubs, $keepUsers) {
+        foreach (['clubs' => $keepClubs, 'users' => $keepUsers] as $table => $rows) {
+            foreach ($rows as $row) {
+                if ($table === 'clubs') {
+                    $row['member_count'] = 0;
+                }
+                $cols = array_keys($row);
+                q("INSERT INTO $table (" . implode(', ', $cols) . ') VALUES (' . implode(',', array_fill(0, count($cols), '?')) . ')', array_values($row));
+            }
+        }
+    });
+
+    return ['kept_accounts' => count($keepUsers), 'kept_clubs' => count($keepClubs), 'users' => count($seed['users']), 'clubs' => count($seed['clubs']), 'events' => count($seed['events']), 'posts' => count($seed['posts']), 'applications' => count($seed['applications'])];
 }

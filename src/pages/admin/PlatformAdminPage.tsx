@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Activity, Building2, CalendarClock, Check, ClipboardCheck, GraduationCap, Ticket, X, Ban, RotateCcw, Plus } from 'lucide-react';
+import { Activity, Building2, CalendarClock, Check, ClipboardCheck, GraduationCap, Ticket, X, Ban, RotateCcw, Plus, Pencil, UserPlus } from 'lucide-react';
 import { ReportsPanel } from '../../components/admin/ReportsPanel';
-import { AddClubDialog } from '../../components/admin/AddClubDialog';
+import { AddManagerDialog, ClubDialog } from '../../components/admin/ClubDialog';
 import { useStore } from '../../store/AppStore';
 import { AnalyticsDashboard } from '../AnalyticsPage';
 import { ChartCard, HBar } from '../../components/charts/Charts';
@@ -11,7 +11,7 @@ import { Button } from '../../components/ui/Button';
 import { SearchInput, Select } from '../../components/ui/Form';
 import { ConfirmDialog } from '../../components/ui/Modal';
 import { useToast } from '../../components/ui/Toast';
-import { CLUB_CATEGORIES, FACULTIES, type ApprovalStatus, type User } from '../../types';
+import { CLUB_CATEGORIES, FACULTIES, type ApprovalStatus, type Club, type User } from '../../types';
 import { formatDate, formatTime, timeAgo } from '../../lib/utils';
 
 type Tab = 'overview' | 'clubs' | 'students' | 'events' | 'reports';
@@ -35,6 +35,9 @@ export function PlatformAdminPage() {
   const [evStatus, setEvStatus] = useState<'' | 'active' | 'cancelled'>('');
   const [suspending, setSuspending] = useState<User | null>(null);
   const [addingClub, setAddingClub] = useState(false);
+  const [editingClub, setEditingClub] = useState<Club>();
+  const [managerFor, setManagerFor] = useState<Club>();
+  const managersOf = (clubId: string) => data.users.filter((u) => u.role === 'club_admin' && u.managedClubId === clubId);
 
   const students = data.users.filter((u) => u.role !== 'platform_admin');
   const clubById = useMemo(() => new Map(data.clubs.map((c) => [c.id, c])), [data.clubs]);
@@ -150,13 +153,16 @@ export function PlatformAdminPage() {
               <Plus className="h-4 w-4" /> Add club
             </Button>
           </div>
-          <AddClubDialog open={addingClub} onClose={() => setAddingClub(false)} />
+          <ClubDialog mode="create" open={addingClub} onClose={() => setAddingClub(false)} />
+          <ClubDialog mode="admin" open={!!editingClub} club={editingClub} onClose={() => setEditingClub(undefined)} />
+          <AddManagerDialog open={!!managerFor} club={managerFor} onClose={() => setManagerFor(undefined)} />
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-sm">
+            <table className="w-full min-w-[980px] text-sm">
               <thead className="bg-surface text-left text-[12px] uppercase tracking-wider text-ink-faint">
                 <tr>
                   <th className="px-5 py-2.5 font-semibold">Club</th>
                   <th className="px-3 py-2.5 font-semibold">Category</th>
+                  <th className="px-3 py-2.5 font-semibold">Manager</th>
                   <th className="px-3 py-2.5 text-right font-semibold">Members</th>
                   <th className="px-3 py-2.5 text-right font-semibold">Events</th>
                   <th className="px-3 py-2.5 font-semibold">Status</th>
@@ -172,11 +178,26 @@ export function PlatformAdminPage() {
                       </Link>
                     </td>
                     <td className="px-3 py-3 text-ink-muted">{c.category}</td>
+                    <td className="px-3 py-3">
+                      {managersOf(c.id).length ? (
+                        <span className="text-ink">{managersOf(c.id).map((m) => m.name).join(', ')}</span>
+                      ) : (
+                        <Badge tone="red">No manager</Badge>
+                      )}
+                    </td>
                     <td className="px-3 py-3 text-right tabular-nums">{c.memberCount}</td>
                     <td className="px-3 py-3 text-right tabular-nums">{data.events.filter((e) => e.clubId === c.id).length}</td>
                     <td className="px-3 py-3">{approvalBadge(c.approval)}</td>
                     <td className="px-5 py-3">
                       <div className="flex justify-end gap-1.5">
+                        <Button size="sm" variant="ghost" onClick={() => setEditingClub(c)}>
+                          <Pencil className="h-4 w-4" /> Edit
+                        </Button>
+                        {managersOf(c.id).length === 0 && (
+                          <Button size="sm" variant="secondary" onClick={() => setManagerFor(c)}>
+                            <UserPlus className="h-4 w-4" /> Add manager
+                          </Button>
+                        )}
                         {c.approval !== 'approved' && (
                           <Button size="sm" onClick={async () => (await setClubApproval(c.id, 'approved')) && toast.success(`${c.name} approved`)}>
                             <Check className="h-4 w-4" /> Approve
@@ -243,7 +264,7 @@ export function PlatformAdminPage() {
                     <td className="px-3 py-2.5 text-ink-muted">{u.faculty}</td>
                     <td className="px-3 py-2.5 text-right tabular-nums">{membershipsByUser(u.id)}</td>
                     <td className="px-3 py-2.5">{u.role === 'club_admin' ? <Badge tone="blue">Club Manager</Badge> : <Badge>Student</Badge>}</td>
-                    <td className="px-3 py-2.5">{u.status === 'active' ? <Badge tone="green">Active</Badge> : <Badge tone="red">Deactivated</Badge>}</td>
+                    <td className="px-3 py-2.5">{u.status === 'active' ? <Badge tone="green">Active</Badge> : <Badge tone="red">Suspended</Badge>}</td>
                     <td className="px-5 py-2.5 text-right">
                       {u.status === 'active' ? (
                         <Button size="sm" variant="ghost" className="text-red-600" onClick={() => setSuspending(u)}>

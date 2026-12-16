@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import { Compass, ImagePlus, Megaphone, Newspaper, PenSquare, SlidersHorizontal } from 'lucide-react';
 import { useStore } from '../store/AppStore';
 import { useSelectors } from '../hooks/useSelectors';
-import { useDebounced, useFakeLoading } from '../hooks/useFakeLoading';
+import { useDebounced } from '../hooks/useDebounced';
 import { WithRightRail } from '../components/layout/RightRail';
 import { PostCard } from '../components/feed/PostCard';
 import { PostEditor } from '../components/feed/PostEditor';
 import { HomeHero } from '../components/home/HomeHero';
-import { Avatar, Card, EmptyState, PostSkeleton, Tabs } from '../components/ui/Display';
+import { Avatar, Card, EmptyState, Tabs } from '../components/ui/Display';
 import { ButtonLink } from '../components/ui/Button';
 import { SearchInput, Select } from '../components/ui/Form';
 import { CLUB_CATEGORIES, POST_TYPE_LABEL, type PostType } from '../types';
@@ -26,7 +26,6 @@ export function HomePage() {
   const [composer, setComposer] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const dq = useDebounced(q);
-  const loading = useFakeLoading([tab]);
   const canPost = postableClubs(user, data.clubs).length > 0;
 
   const posts = useMemo(() => {
@@ -118,12 +117,7 @@ export function HomePage() {
       </div>
 
       <div className="space-y-4">
-        {loading ? (
-          <>
-            <PostSkeleton />
-            <PostSkeleton />
-          </>
-        ) : posts.length === 0 ? (
+        {posts.length === 0 ? (
           tab === 'following' && myClubIds.size === 0 ? (
             <EmptyState icon={Compass} title="You’re not following any clubs yet" body="Join a club and its posts and announcements will show up here." action={<ButtonLink to="/explore">Explore clubs</ButtonLink>} />
           ) : (
@@ -132,7 +126,7 @@ export function HomePage() {
         ) : (
           posts.map((p) => <PostCard key={p.id} post={p} />)
         )}
-        {!loading && posts.length > 0 && (
+        {posts.length > 0 && (
           <p className="py-6 text-center text-[13px] text-ink-faint">
             You’re all caught up. <Link to="/events" className="font-semibold text-royal-600 hover:underline">Browse upcoming events</Link>
           </p>

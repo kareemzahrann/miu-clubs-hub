@@ -3,10 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { SearchX, Sparkles, Star, Users } from 'lucide-react';
 import { useStore } from '../store/AppStore';
 import { useSelectors } from '../hooks/useSelectors';
-import { useDebounced, useFakeLoading } from '../hooks/useFakeLoading';
+import { useDebounced } from '../hooks/useDebounced';
 import { ClubCard } from '../components/clubs/ClubCard';
 import { ClubActionButton } from '../components/clubs/ClubActionButton';
-import { Badge, CATEGORY_STYLE, ClubLogo, EmptyState, PageHeader, RecruitmentBadge, SafeImage, Skeleton, VerifiedBadge } from '../components/ui/Display';
+import { Badge, CATEGORY_STYLE, ClubLogo, EmptyState, PageHeader, RecruitmentBadge, SafeImage, VerifiedBadge } from '../components/ui/Display';
 import { SearchInput, Select } from '../components/ui/Form';
 import { Button } from '../components/ui/Button';
 import { CLUB_CATEGORIES, type ClubCategory } from '../types';
@@ -23,7 +23,6 @@ export function ExplorePage() {
   const [cat, setCat] = useState<ClubCategory | 'All'>(() => (CLUB_CATEGORIES as string[]).includes(params.get('category') ?? '') ? (params.get('category') as ClubCategory) : 'All');
   const [recruitingOnly, setRecruitingOnly] = useState(params.get('recruiting') === '1');
   const dq = useDebounced(q);
-  const loading = useFakeLoading([], 400);
 
   const filtered = useMemo(() => {
     const n = dq.trim().toLowerCase();
@@ -184,13 +183,7 @@ export function ExplorePage() {
             </Button>
           )}
         </div>
-        {loading ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="h-[380px] rounded-2xl" />
-            ))}
-          </div>
-        ) : filtered.length === 0 ? (
+        {filtered.length === 0 ? (
           <EmptyState icon={SearchX} title="No clubs match your search" body="Try another keyword, or clear the category and recruitment filters." />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

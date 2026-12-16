@@ -199,11 +199,65 @@ function action_updateClub(array $in)
 
     $sets = [];
     $params = [];
-    foreach (['tagline' => [255, 'Tagline'], 'description' => [5000, 'Description'], 'mission' => [2000, 'Mission']] as $k => [$max, $label]) {
+    $isAdmin = is_platform_admin(current_user());
+    foreach (['tagline' => [160, 'Tagline'], 'description' => [3000, 'Description'], 'mission' => [1000, 'Mission']] as $k => [$max, $label]) {
         if (array_key_exists($k, $patch)) {
+            $v = str_in($patch, $k, $max, $k === 'description', $label);
+            if ($k === 'description' && mb_strlen($v) < 30) {
+                throw new ApiError('Describe the club in at least 30 characters. Students read this on the club profile.');
+            }
             $sets[] = "$k = ?";
-            $params[] = str_in($patch, $k, $max, $k !== 'tagline', $label);
+            $params[] = $v;
         }
+    }
+    if (array_key_exists('logo', $patch)) {
+        $logo = trim((string) $patch['logo']);
+        if ($logo !== '' && !is_media_ref($logo)) {
+            throw new ApiError('Upload the logo again.');
+        }
+        $sets[] = 'logo = ?';
+        $params[] = $logo !== '' ? $logo : null;
+    }
+    if (array_key_exists('quizTags', $patch)) {
+        $sets[] = 'quiz_tags = ?';
+        $params[] = jenc(clean_quiz_tags($patch['quizTags']));
+    }
+    if (array_key_exists('quizReason', $patch)) {
+        $v = str_in($patch, 'quizReason', 500, false, 'Why should students join');
+        $sets[] = 'quiz_reason = ?';
+        $params[] = $v !== '' ? $v : null;
+    }
+    // Name, short name, category and how students join: the administrator only.
+    foreach (['name', 'shortName', 'category', 'joinMode'] as $k) {
+        if (!array_key_exists($k, $patch)) {
+            continue;
+        }
+        if (!$isAdmin) {
+            throw new ApiError('Only the Student Activities Office can change the club’s name, category or how students join.', 403);
+        }
+        if ($k === 'name') {
+            $v = str_in($patch, 'name', 80, true, 'Club name');
+            if (mb_strlen($v) < 3) {
+                throw new ApiError('The club name needs at least 3 characters.');
+            }
+            if (q_val('SELECT 1 FROM clubs WHERE LOWER(name) = LOWER(?) AND id <> ?', [$v, $before['id']])) {
+                throw new ApiError('A club with this name already exists.');
+            }
+            $sets[] = 'name = ?';
+        } elseif ($k === 'shortName') {
+            $v = str_in($patch, 'shortName', 20, true, 'Short name');
+            if (mb_strlen($v) < 2) {
+                throw new ApiError('The short name needs at least 2 characters.');
+            }
+            $sets[] = 'short_name = ?';
+        } elseif ($k === 'category') {
+            $v = one_of($patch['category'], CLUB_CATEGORIES, 'category');
+            $sets[] = 'category = ?';
+        } else {
+            $v = one_of($patch['joinMode'], ['application', 'open'], 'how students join');
+            $sets[] = 'join_mode = ?';
+        }
+        $params[] = $v;
     }
 
     $old = jdec_arr($before['recruitment']);
@@ -342,11 +396,9 @@ function action_createClub(array $in)
     }
     $joinMode = one_of($input['joinMode'] ?? 'application', ['application', 'open'], 'how students join');
     // Club-quiz matching: which interests lead students to this club, and the "why this club" text.
-    $quizTags = [];
-    foreach (is_array($input['quizTags'] ?? null) ? $input['quizTags'] : [] as $t) {
-        $quizTags[] = one_of($t, QUIZ_TAGS, 'quiz interest');
-    }
-    $quizTags = array_values(array_unique($quizTags));
+    $quizTags = clean_quiz_tags($input['quizTags'] ?? []);
+    // Every club needs a manager account to post, run events and review applications.
+    $manager = clean_manager(is_array($input['manager'] ?? null) ? $input['manager'] : []);
     $quizReason = str_in($input, 'quizReason', 500, false, 'Why should students join');
     $founded = (int) ($input['founded'] ?? date('Y'));
     if ($founded < 1996 || $founded > (int) date('Y')) {
@@ -379,12 +431,66 @@ function action_createClub(array $in)
             ['id' => 'availability', 'label' => 'When are you usually free?', 'type' => 'choice', 'required' => true, 'options' => ['Weekday afternoons', 'Weekday evenings', 'Weekends', 'Flexible']],
         ],
     ];
-    tx(function () use ($id, $name, $short, $category, $tagline, $description, $mission, $logo, $quizTags, $quizReason, $joinMode, $founded, $recruitment) {
+    tx(function () use ($id, $name, $short, $category, $tagline, $description, $mission, $logo, $quizTags, $quizReason, $joinMode, $founded, $recruitment, $manager) {
         q('INSERT INTO clubs (id, name, short_name, category, tagline, description, mission, cover, logo, quiz_tags, quiz_reason, logo_color, member_count, founded, verified, featured, join_mode, socials, board, recruitment, approval, created_at)
            VALUES (?,?,?,?,?,?,?,\'\',?,?,?,\'#10284B\',0,?,1,0,?,\'{}\',\'[]\',?,\'approved\',?)', [
             $id, $name, $short, $category, $tagline, $description, $mission, $logo, jenc($quizTags), $quizReason !== '' ? $quizReason : null, $founded, $joinMode, jenc($recruitment), now_db(),
         ]);
-        log_activity("The Student Activities Office added the club $name");
+        create_manager($manager, $id);
+        log_activity("The Student Activities Office added the club $name, managed by {$manager['name']}");
     });
     return $id;
+}
+
+/** Quiz interests from input: known tags only, no repeats. */
+function clean_quiz_tags($tags): array
+{
+    $out = [];
+    foreach (is_array($tags) ? $tags : [] as $t) {
+        $out[] = one_of($t, QUIZ_TAGS, 'quiz interest');
+    }
+    return array_values(array_unique($out));
+}
+
+/** Validates a new club-manager account: name, university e-mail (unused) and a strong password. */
+function clean_manager(array $m): array
+{
+    $name = str_in($m, 'name', 120, true, 'Manager name');
+    if (mb_strlen($name) < 3) {
+        throw new ApiError('Enter the club manager’s full name.');
+    }
+    $email = mb_strtolower(str_in($m, 'email', 190, true, 'Manager e-mail'));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with($email, '@' . config('allowed_email_domain'))) {
+        throw new ApiError('The manager’s e-mail must be a university address ending in @' . config('allowed_email_domain') . '.');
+    }
+    if (find_user_by_email($email)) {
+        throw new ApiError('An account with this e-mail already exists. Use another address for the club manager.');
+    }
+    $password = (string) ($m['password'] ?? '');
+    check_password_strength($password);
+    return ['name' => $name, 'email' => $email, 'password' => $password];
+}
+
+/** Creates an active club-manager account for a club. The administrator gives the manager the password. */
+function create_manager(array $m, string $clubId): string
+{
+    $id = uid('u');
+    q('INSERT INTO users (id, name, email, student_id, faculty, year, role, managed_club_id, bio, skills, interests, joined_at, password_hash, status, activated, email_notifications)
+       VALUES (?,?,?,?,\'Club account\',\'Staff\',\'club_admin\',?,\'\',\'[]\',\'[]\',?,?,\'active\',1,1)', [
+        $id, $m['name'], $m['email'], 'CLUB-' . strtoupper(substr($clubId, 0, 20)) . '-' . substr($id, -4), $clubId, now_db(), password_hash($m['password'], PASSWORD_DEFAULT),
+    ]);
+    return $id;
+}
+
+/** Administrator: add a manager account to an existing club (e.g. one that has none). */
+function action_addClubManager(array $in)
+{
+    require_platform_admin();
+    $club = club_or_fail(str_in($in, 'clubId', 40));
+    $manager = clean_manager(is_array($in['manager'] ?? null) ? $in['manager'] : []);
+    tx(function () use ($club, $manager) {
+        create_manager($manager, $club['id']);
+        log_activity("{$manager['name']} was made manager of {$club['name']} by the Student Activities Office");
+    });
+    return null;
 }

@@ -189,10 +189,27 @@ export function seedApplications(roster: User[]): Application[] {
   return list;
 }
 
-export const seedMemberships = (): Membership[] => [
-  { userId: 'u_student', clubId: 'theatre', joinedAt: fromNow(-21), department: 'Lighting & Sound' },
-  { userId: 'u_clubadmin', clubId: 'acpc', joinedAt: fromNow(-900), department: 'Board' },
-];
+/**
+ * Memberships: everyone whose application was accepted is a member of that club, plus sample
+ * students who joined earlier. A club's member count is the number of its memberships.
+ * Students with an open or rejected application to a club are not members of it.
+ */
+export function seedMemberships(roster: User[], applications: Application[]): Membership[] {
+  const out: Membership[] = [];
+  const has = (u: string, c: string) => out.some((m) => m.userId === u && m.clubId === c);
+  for (const a of applications) {
+    if (a.status === 'accepted' && !has(a.userId, a.clubId)) out.push({ userId: a.userId, clubId: a.clubId, joinedAt: a.updatedAt, department: a.department });
+  }
+  const clubs = ['utopia', 'theatre', 'warsha', 'acpc', 'tuners'];
+  const applied = (u: string, c: string) => applications.some((a) => a.userId === u && a.clubId === c);
+  roster.forEach((s, i) => {
+    const picks = [clubs[i % 5], ...(i % 3 === 0 ? [clubs[(i + 2) % 5]] : [])];
+    for (const c of picks) {
+      if (!has(s.id, c) && !applied(s.id, c)) out.push({ userId: s.id, clubId: c, joinedAt: fromNow(-(60 + i * 9)), department: 'General' });
+    }
+  });
+  return out;
+}
 
 export const seedNotifications = (): AppNotification[] => [
   {

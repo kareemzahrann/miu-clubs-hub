@@ -60,8 +60,7 @@ export interface User {
   skills: string[];
   interests: ClubCategory[];
   joinedAt: string;
-  /** SHA-256 hash of the password (NFR-05). A real deployment hashes on the server with a salted algorithm. */
-  password: string;
+  // Passwords never reach the browser: the server stores a bcrypt hash (NFR-05).
   status: 'active' | 'suspended';
   /** SR-01: student accounts start inactive until the e-mailed activation link is opened. */
   activated: boolean;
@@ -70,6 +69,8 @@ export interface User {
   emailNotifications: boolean;
   /** SR-20: last club-quiz result. */
   quizResult?: QuizResult;
+  /** Set on your own account when it is a built-in demo account (its e-mails stay in the demo inbox). */
+  demoAccount?: boolean;
 }
 
 export interface QuizResult {
@@ -258,6 +259,8 @@ export interface InterviewSlot {
 }
 
 export interface UploadedFile {
+  /** Stored file (download at api/attachment?id=...). Missing on old answers that only kept the name. */
+  id?: string;
   name: string;
   size: number;
   type: string;

@@ -67,7 +67,7 @@ export default function App() {
                   </RoleGate>
                 }
               />
-              <Route path="applications" element={<MyApplicationsPage />} />
+              <Route path="applications" element={<RoleGate roles={['student']}><MyApplicationsPage /></RoleGate>} />
               <Route
                 path="my-events"
                 element={

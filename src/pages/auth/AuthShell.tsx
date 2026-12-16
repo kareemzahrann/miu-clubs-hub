@@ -6,7 +6,11 @@ import { FlaskConical } from 'lucide-react';
 import { useStore } from '../../store/AppStore';
 
 export function AuthShell({ children, title, subtitle }: { children: ReactNode; title: string; subtitle: string }) {
-  const { demoMode, mailEnabled } = useStore();
+  const { demoMode, mailEnabled, data } = useStore();
+  // Live numbers from the database (members are counted once even if they joined several clubs).
+  const clubsCount = data.clubs.filter((c) => c.approval === 'approved').length;
+  const upcoming = data.events.filter((e) => e.status === 'active' && e.approval === 'approved' && new Date(e.end) > new Date()).length;
+  const members = new Set(data.memberships.map((m) => m.userId)).size;
   return (
     <div className="grid min-h-screen bg-white lg:grid-cols-[1.05fr_1fr]">
       <div className="relative hidden overflow-hidden bg-navy-900 lg:block">
@@ -22,9 +26,9 @@ export function AuthShell({ children, title, subtitle }: { children: ReactNode; 
             </p>
             <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
               {[
-                ['5', 'student clubs'],
-                ['20+', 'events per term'],
-                ['780', 'student members'],
+                [String(clubsCount), clubsCount === 1 ? 'student club' : 'student clubs'],
+                [String(upcoming), upcoming === 1 ? 'upcoming event' : 'upcoming events'],
+                [String(members), members === 1 ? 'student member' : 'student members'],
               ].map(([n, l]) => (
                 <div key={l}>
                   <dt className="font-display text-2xl font-bold tabular-nums">{n}</dt>

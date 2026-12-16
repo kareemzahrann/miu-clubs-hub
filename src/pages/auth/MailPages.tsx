@@ -118,9 +118,9 @@ export function CheckEmailPage() {
             {mailEnabled && ' It can take a minute to arrive. If you can’t see it, check your Spam or Junk folder.'}
           </p>
         </div>
-        {demoMode && (
-          <ButtonLink to={`/inbox?to=${encodeURIComponent(to)}`} size={mailEnabled ? 'md' : 'lg'} variant={mailEnabled ? 'secondary' : 'primary'} className="w-full">
-            <MailOpen className="h-4 w-4" /> Open the demo inbox{mailEnabled ? ' (copy of the e-mail)' : ''}
+        {demoMode && !mailEnabled && (
+          <ButtonLink to={`/inbox?to=${encodeURIComponent(to)}`} size="lg" className="w-full">
+            <MailOpen className="h-4 w-4" /> Open the demo inbox
           </ButtonLink>
         )}
         <Button

@@ -257,6 +257,12 @@ function ensure_schema(): void
     if ($hasLogo === 0) {
         db()->exec('ALTER TABLE clubs ADD COLUMN logo VARCHAR(300) NULL AFTER cover');
     }
+    if (!(int) q_val("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mail_requests'")) {
+        db()->exec('CREATE TABLE mail_requests (id INT AUTO_INCREMENT PRIMARY KEY, ip VARCHAR(45) NOT NULL, kind VARCHAR(20) NOT NULL, requested_at DATETIME(3) NOT NULL, INDEX idx_mail_requests (ip, requested_at)) ENGINE=InnoDB');
+    }
+    if (!(int) q_val("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'attachments'")) {
+        db()->exec('CREATE TABLE attachments (id CHAR(24) NOT NULL PRIMARY KEY, user_id VARCHAR(40) NOT NULL, name VARCHAR(150) NOT NULL, mime VARCHAR(100) NOT NULL, ext VARCHAR(8) NOT NULL, size INT NOT NULL, created_at DATETIME(3) NOT NULL, INDEX idx_attachments_user (user_id)) ENGINE=InnoDB');
+    }
     $hasQuiz = (int) q_val("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'clubs' AND COLUMN_NAME = 'quiz_tags'");
     if ($hasQuiz === 0) {
         db()->exec('ALTER TABLE clubs ADD COLUMN quiz_tags TEXT NULL AFTER logo, ADD COLUMN quiz_reason VARCHAR(500) NULL AFTER quiz_tags');

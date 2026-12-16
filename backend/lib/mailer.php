@@ -56,7 +56,9 @@ function smtp_send_all(array $messages, ?array $settings = null): ?string
 function mail_log(string $line): void
 {
     $dir = __DIR__ . '/../storage';
-    @file_put_contents("$dir/mail.log", '[' . date('Y-m-d H:i:s') . "] $line\n", FILE_APPEND);
+    // Local university time (config 'timezone'), the same in the web server and the setup tool.
+    $now = (new DateTimeImmutable('now', new DateTimeZone((string) (config('timezone') ?: 'UTC'))))->format('Y-m-d H:i:s');
+    @file_put_contents("$dir/mail.log", "[$now] $line\n", FILE_APPEND);
 }
 
 final class SmtpClient

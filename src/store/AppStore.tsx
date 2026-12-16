@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { AnswerValue, Application, Club, ClubEvent, InterviewSlot, Post, QuizResult, Recruitment, User } from '../types';
+import type { AnswerValue, Application, Club, ClubEvent, InterviewSlot, Post, QuizResult, Recruitment, UploadedFile, User } from '../types';
 import type { DataState } from './seed';
 import { apiGet, apiPost, type ApiResponse } from '../lib/api';
 import { useToast } from '../components/ui/Toast';
@@ -29,7 +29,11 @@ export type ApplicationInput = Pick<Application, 'clubId' | 'name' | 'email' | '
 
 export type SlotInput = Omit<InterviewSlot, 'id' | 'bookedBy' | 'startTime'> & { startTime: string; count: number; gapMin: number };
 
-export type NewClubInput = Pick<Club, 'name' | 'shortName' | 'category' | 'tagline' | 'description' | 'mission' | 'joinMode' | 'founded' | 'quizTags' | 'quizReason'> & { logo: string };
+export type NewManagerInput = { name: string; email: string; password: string };
+export type NewClubInput = Pick<Club, 'name' | 'shortName' | 'category' | 'tagline' | 'description' | 'mission' | 'joinMode' | 'founded' | 'quizTags' | 'quizReason'> & {
+  logo: string;
+  manager: NewManagerInput;
+};
 
 export type PostInput = Pick<Post, 'clubId' | 'type' | 'text' | 'images' | 'pinned'> & { eventId?: string };
 export type EventInput = Omit<ClubEvent, 'id' | 'registrations' | 'attended' | 'approval' | 'createdAt' | 'status' | 'waitlist' | 'confirmed'>;
@@ -128,12 +132,17 @@ function useStoreValue(initial: { data: DataState; userId: string | null; demoMo
     // ---------- Clubs & membership ----------
     joinClub: (clubId: string) => call('joinClub', { clubId }),
     leaveClub: (clubId: string) => fire('leaveClub', { clubId }),
-    updateClub: (clubId: string, patch: Partial<Pick<Club, 'tagline' | 'description' | 'mission'>> & { recruitment?: Partial<Recruitment> }) =>
-      call('updateClub', { clubId, patch }),
+    updateClub: (
+      clubId: string,
+      patch: Partial<Pick<Club, 'tagline' | 'description' | 'mission' | 'logo' | 'quizTags' | 'quizReason' | 'name' | 'shortName' | 'category' | 'joinMode'>> & { recruitment?: Partial<Recruitment> },
+    ) => call('updateClub', { clubId, patch }),
+    addClubManager: (clubId: string, manager: NewManagerInput) => call('addClubManager', { clubId, manager }),
     setClubApproval: (clubId: string, approval: Club['approval']) => fire('setClubApproval', { clubId, approval }),
     createClub: (input: NewClubInput) => call<string>('createClub', { input }),
     /** Uploads a picture (as a data: URL) and returns the URL to use in posts or as a club logo. */
     uploadImage: (data: string) => call<string>('uploadImage', { data }),
+    /** Students: uploads a file for an application question; returns the stored file's details. */
+    uploadAttachment: (data: string, name: string) => call<UploadedFile>('uploadAttachment', { data, name }),
 
     // ---------- Applications (SR-11 … SR-16) ----------
     saveDraft: (clubId: string, department: string, answers: Record<string, AnswerValue>) => call('saveDraft', { clubId, department, answers }),

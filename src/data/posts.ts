@@ -41,7 +41,7 @@ export const seedPosts = (): Post[] => [
     id: 'p_tuners_concert',
     clubId: 'tuners',
     type: 'event',
-    text: 'Our Autumn Concert is FULL already. Thank you! If you still want to come, join the waiting list. If someone cancels, you get their seat automatically.',
+    text: 'Our Winter Concert is FULL already. Thank you! If you still want to come, join the waiting list. If someone cancels, you get their seat automatically.',
     images: [unsplash(PHOTOS.audience)],
     createdAt: hoursAgo(9),
     likes: 167,

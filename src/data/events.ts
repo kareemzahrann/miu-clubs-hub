@@ -33,7 +33,7 @@ const srsEvents = (): SeedEvent[] => [
   {
     id: 'ev_tuners_concert',
     clubId: 'tuners',
-    title: 'Tuners Autumn Concert',
+    title: 'Tuners Winter Concert',
     type: 'Social',
     summary: 'An evening of Arabic and English songs performed by the Tuners band and vocalists.',
     description: 'Tuners’ first concert of the year in the main auditorium. Free entry for MIU students, seats are limited so register early. If the concert is full, join the waiting list: you get the next free seat automatically.',

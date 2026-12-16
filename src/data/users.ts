@@ -1,13 +1,13 @@
 import type { User } from '../types';
 import { fromNow } from '../lib/utils';
-import { hashPassword } from '../lib/hash';
 
 export const DEMO_PASSWORD = 'Demo@1234';
 
 type SeedUser = Omit<User, 'password' | 'activated' | 'emailNotifications'> & Partial<Pick<User, 'activated' | 'emailNotifications'>>;
 
 /** Passwords are stored only as hashes (NFR-05). */
-const withAuth = (u: SeedUser): User => ({ activated: true, emailNotifications: true, ...u, password: hashPassword(u.email, DEMO_PASSWORD) });
+// Passwords are hashed on the server (bcrypt) when the demo data is loaded; every demo account uses DEMO_PASSWORD.
+const withAuth = (u: SeedUser): User => ({ activated: true, emailNotifications: true, ...u });
 
 /**
  * SR-02: club managers and the administrator have ready-made accounts (no sign-up).

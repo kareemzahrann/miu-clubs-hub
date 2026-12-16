@@ -3,9 +3,9 @@ import { CalendarSearch } from 'lucide-react';
 import { useSelectors } from '../hooks/useSelectors';
 import { useStore } from '../store/AppStore';
 import { ButtonLink } from '../components/ui/Button';
-import { useDebounced, useFakeLoading } from '../hooks/useFakeLoading';
+import { useDebounced } from '../hooks/useDebounced';
 import { EventCard } from '../components/events/EventCard';
-import { EmptyState, PageHeader, Skeleton, Tabs } from '../components/ui/Display';
+import { EmptyState, PageHeader, Tabs } from '../components/ui/Display';
 import { Input, SearchInput, Select } from '../components/ui/Form';
 import { EVENT_TYPES, type EventType } from '../types';
 import { dateKey, isSameWeek } from '../lib/utils';
@@ -25,7 +25,6 @@ export function EventsPage() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const dq = useDebounced(q);
-  const loading = useFakeLoading([tab], 350);
 
   const list = useMemo(() => {
     const n = dq.trim().toLowerCase();
@@ -83,13 +82,7 @@ export function EventsPage() {
           Seats available
         </label>
       </div>
-      {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-[420px] rounded-2xl" />
-          ))}
-        </div>
-      ) : list.length === 0 ? (
+      {list.length === 0 ? (
         <EmptyState icon={CalendarSearch} title="No events found" body="Try a different category, club, date, or keyword." />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

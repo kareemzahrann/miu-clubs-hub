@@ -56,14 +56,13 @@ function clean_answers(array $answers, array $form, bool $requireAll): array
         }
         $f = $byId[$id];
         if ($f['type'] === 'file') {
-            if (!is_array($v) || !isset($v['name'])) {
-                continue;
+            // Must be a file this student uploaded (uploadAttachment); its details come from the database.
+            $aid = is_array($v) ? (string) ($v['id'] ?? '') : '';
+            $att = preg_match('/^[a-f0-9]{24}$/', $aid) ? q_one('SELECT * FROM attachments WHERE id = ? AND user_id = ?', [$aid, current_user()['id'] ?? '']) : null;
+            if (!$att) {
+                throw new ApiError("“{$f['label']}”: upload the file again.");
             }
-            $size = (int) ($v['size'] ?? 0);
-            if ($size > 10 * 1024 * 1024) {
-                throw new ApiError("“{$f['label']}”: files can be up to 10 MB.");
-            }
-            $out[$id] = ['name' => mb_substr((string) $v['name'], 0, 200), 'size' => $size, 'type' => mb_substr((string) ($v['type'] ?? ''), 0, 100)];
+            $out[$id] = ['id' => $att['id'], 'name' => $att['name'], 'size' => (int) $att['size'], 'type' => $att['mime']];
             continue;
         }
         if (!is_scalar($v)) {

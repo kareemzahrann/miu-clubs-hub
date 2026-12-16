@@ -46,8 +46,8 @@ export function navFor(role: Role): { main: NavItem[]; extra: NavItem[]; admin: 
   }
   // Club managers don't join clubs or register for events: their Events page lists their own club's events.
   if (role === 'club_admin') {
+    // Their club's applications are reviewed in the Club Manager Dashboard.
     main[2] = { to: '/events', label: 'Club Events', short: 'Club Events', icon: CalendarDays };
-    main.push({ to: '/applications', label: 'My Applications', short: 'Applications', icon: FileText, badge: 'applications' });
   }
   const extra: NavItem[] = [
     { to: '/notifications', label: 'Notifications', icon: Bell, badge: 'notifications' },

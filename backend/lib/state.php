@@ -3,6 +3,10 @@
  * Builds the data the React app works with (the `DataState` type in src/store/seed.ts),
  * filtered to what the logged-in user is allowed to see:
  *   - password hashes and tokens are never sent;
+ *   - a student's e-mail and student ID are only sent to themselves, the administrator and the
+ *     manager of a club they are linked to (member, applicant or event registrant);
+ *   - who registered for an event is only sent to that club's manager and the administrator
+ *     (everyone else gets the counts and their own place in the lists);
  *   - notifications, e-mails and drafts: only the user's own;
  *   - applications: students see their own, club managers their club's, the admin all;
  *   - the activity log: admin only.
@@ -21,7 +25,7 @@ function group_col(array $rows, string $key, string $value): array
     return $out;
 }
 
-function user_out(array $u, bool $self): array
+function user_out(array $u, bool $self, bool $full = true): array
 {
     $out = [
         'id' => $u['id'],
@@ -35,7 +39,6 @@ function user_out(array $u, bool $self): array
         'skills' => jdec($u['skills'], []),
         'interests' => jdec($u['interests'], []),
         'joinedAt' => db_to_iso($u['joined_at']),
-        'password' => '', // never sent; kept so the TypeScript type stays the same
         'status' => $u['status'],
         'activated' => (bool) $u['activated'],
         'emailNotifications' => (bool) $u['email_notifications'],
@@ -49,7 +52,25 @@ function user_out(array $u, bool $self): array
     if ($self && $u['quiz_result'] !== null) {
         $out['quizResult'] = jdec($u['quiz_result']);
     }
+    if ($self && function_exists('is_demo_address') && is_demo_address($u['email'])) {
+        $out['demoAccount'] = true; // built-in demo account: its e-mails are only in the demo inbox
+    }
+    if (!$self && !$full) {
+        // Public profile only. Club and office accounts keep their contact address.
+        if ($u['role'] === 'student') {
+            $out['email'] = '';
+            $out['studentId'] = '';
+        }
+        $out['activated'] = true;
+        $out['emailNotifications'] = false;
+    }
     return $out;
+}
+
+/** Hides other people in an attendee list, keeping its length and the viewer's own place. */
+function mask_ids(array $ids, ?string $meId): array
+{
+    return array_map(fn($id) => $id === $meId ? $id : 'hidden', $ids);
 }
 
 /** Club-quiz tags from the database; anything unknown or broken becomes an empty list. */
@@ -74,7 +95,8 @@ function club_out(array $c): array
         'quizTags' => quiz_tags_out($c['quiz_tags'] ?? null),
         'quizReason' => ($c['quiz_reason'] ?? null) ?: null,
         'logoColor' => $c['logo_color'],
-        'memberCount' => (int) $c['member_count'],
+        // Real number of members (students with a membership), not a stored figure.
+        'memberCount' => (int) ($c['members'] ?? 0),
         'founded' => (int) $c['founded'],
         'verified' => (bool) $c['verified'],
         'featured' => (bool) $c['featured'],
@@ -134,10 +156,26 @@ function build_state(?array $me): array
     $meId = $me['id'] ?? null;
     $role = $me['role'] ?? null;
 
-    // Users (public profile fields only)
-    $users = array_map(fn($u) => user_out($u, $u['id'] === $meId), q_all('SELECT * FROM users ORDER BY joined_at, id'));
+    $managedClub = $role === 'club_admin' ? ($me['managed_club_id'] ?? null) : null;
+    // Students whose full details this viewer may see (the admin sees everyone).
+    $linked = [];
+    if ($managedClub) {
+        foreach (array_merge(
+            q_all('SELECT user_id FROM memberships WHERE club_id = ?', [$managedClub]),
+            q_all('SELECT user_id FROM applications WHERE club_id = ?', [$managedClub]),
+            q_all('SELECT r.user_id FROM event_registrations r JOIN events e ON e.id = r.event_id WHERE e.club_id = ?', [$managedClub]),
+            q_all('SELECT w.user_id FROM event_waitlist w JOIN events e ON e.id = w.event_id WHERE e.club_id = ?', [$managedClub]),
+        ) as $r) {
+            $linked[$r['user_id']] = true;
+        }
+    }
+    $users = array_map(
+        fn($u) => user_out($u, $u['id'] === $meId, $role === 'platform_admin' || isset($linked[$u['id']])),
+        q_all('SELECT * FROM users ORDER BY joined_at, id'),
+    );
 
-    $clubs = array_map('club_out', q_all('SELECT * FROM clubs ORDER BY created_at, id'));
+    $clubs = array_map('club_out', q_all('SELECT c.*, (SELECT COUNT(*) FROM memberships m JOIN users u ON u.id = m.user_id
+        WHERE m.club_id = c.id AND u.role = \'student\') AS members FROM clubs c ORDER BY c.created_at, c.id'));
 
     // Posts with likes, saves and comments
     $likes = group_col(q_all('SELECT post_id, user_id FROM post_likes'), 'post_id', 'user_id');
@@ -182,6 +220,8 @@ function build_state(?array $me): array
     $conf = group_col(q_all('SELECT event_id, user_id FROM event_confirmations'), 'event_id', 'user_id');
     $events = [];
     foreach (q_all('SELECT * FROM events ORDER BY created_at DESC, id') as $e) {
+        $seesPeople = $role === 'platform_admin' || ($managedClub !== null && $managedClub === $e['club_id']);
+        $people = static fn(array $ids) => $seesPeople ? $ids : mask_ids($ids, $meId);
         $events[] = [
             'id' => $e['id'],
             'clubId' => $e['club_id'],
@@ -195,15 +235,15 @@ function build_state(?array $me): array
             'location' => $e['location'],
             'capacity' => (int) $e['capacity'],
             'registrationDeadline' => db_to_iso($e['registration_deadline']),
-            'registrations' => $regs[$e['id']] ?? [],
-            'attended' => $att[$e['id']] ?? [],
+            'registrations' => $people($regs[$e['id']] ?? []),
+            'attended' => $people($att[$e['id']] ?? []),
             'schedule' => jdec($e['schedule'], []),
             'allowCancel' => (bool) $e['allow_cancel'],
             'approval' => $e['approval'],
             'createdAt' => db_to_iso($e['created_at']),
             'status' => $e['status'],
-            'waitlist' => $wait[$e['id']] ?? [],
-            'confirmed' => $conf[$e['id']] ?? [],
+            'waitlist' => $people($wait[$e['id']] ?? []),
+            'confirmed' => $people($conf[$e['id']] ?? []),
         ];
     }
 

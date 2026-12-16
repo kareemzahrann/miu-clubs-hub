@@ -9,6 +9,7 @@ import { useSelectors } from '../../hooks/useSelectors';
 import { PostEditor } from '../../components/feed/PostEditor';
 import { EventEditor } from '../../components/events/EventEditor';
 import { ApplicationReview } from '../../components/applications/ApplicationReview';
+import { ClubDialog } from '../../components/admin/ClubDialog';
 import { AnalyticsDashboard } from '../AnalyticsPage';
 import { Avatar, Badge, Card, ClubLogo, EmptyState, PageHeader, StatCard, StatusBadge, Tabs } from '../../components/ui/Display';
 import { Button, ButtonLink } from '../../components/ui/Button';
@@ -143,6 +144,7 @@ export function ClubAdminPage() {
   const [appStatus, setAppStatus] = useState<ApplicationStatus | ''>('');
   const [appDept, setAppDept] = useState('');
   const [partEvent, setPartEvent] = useState('');
+  const [editingProfile, setEditingProfile] = useState(false);
 
   const apps = useMemo(() => data.applications.filter((a) => a.clubId === clubId).sort((a, b) => +new Date(b.submittedAt) - +new Date(a.submittedAt)), [data.applications, clubId]);
   const posts = data.posts.filter((p) => p.clubId === clubId).sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
@@ -168,6 +170,9 @@ export function ClubAdminPage() {
         subtitle="Manage posts, events, recruitment, and applications for your club."
         action={
           <>
+            <Button variant="ghost" onClick={() => setEditingProfile(true)}>
+              <Pencil className="h-4 w-4" /> Edit club profile
+            </Button>
             <Button variant="secondary" onClick={() => setEventEditor({ open: true })}>
               <CalendarPlus className="h-4 w-4" /> New event
             </Button>
@@ -177,6 +182,7 @@ export function ClubAdminPage() {
           </>
         }
       />
+      <ClubDialog mode="manager" open={editingProfile} club={club} onClose={() => setEditingProfile(false)} />
       <Tabs<Tab>
         className="mb-6"
         value={tab}
@@ -514,7 +520,7 @@ export function ClubAdminPage() {
       )}
 
       <div className="mt-8 flex items-center gap-2 text-[12px] text-ink-faint">
-        <ClubLogo club={club} size={20} className="rounded ring-0" /> You can only manage {club.shortName}. Permissions here are enforced in the interface only, for demonstration.
+        <ClubLogo club={club} size={20} className="rounded ring-0" /> You manage {club.shortName}. Other clubs’ data can’t be changed from this account.
       </div>
 
       <PostEditor open={composer} onClose={() => setComposer(false)} defaultClubId={clubId} />

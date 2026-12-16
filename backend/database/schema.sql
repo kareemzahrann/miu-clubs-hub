@@ -296,6 +296,27 @@ CREATE TABLE login_attempts (
   INDEX idx_login_attempts (email, attempted_at)
 ) ENGINE=InnoDB;
 
+-- Files students attach to application forms (stored in backend/storage/attachments/).
+CREATE TABLE attachments (
+  id          CHAR(24)     NOT NULL PRIMARY KEY,
+  user_id     VARCHAR(40)  NOT NULL,
+  name        VARCHAR(150) NOT NULL,
+  mime        VARCHAR(100) NOT NULL,
+  ext         VARCHAR(8)   NOT NULL,
+  size        INT          NOT NULL,
+  created_at  DATETIME(3)  NOT NULL,
+  INDEX idx_attachments_user (user_id)
+) ENGINE=InnoDB;
+
+-- Sign-up, resend-activation and password-reset requests, to limit how many e-mails can be triggered.
+CREATE TABLE mail_requests (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  ip            VARCHAR(45)  NOT NULL,
+  kind          VARCHAR(20)  NOT NULL,
+  requested_at  DATETIME(3)  NOT NULL,
+  INDEX idx_mail_requests (ip, requested_at)
+) ENGINE=InnoDB;
+
 -- SR-21: each reminder (event tomorrow / interview tomorrow) is sent once.
 CREATE TABLE reminders_sent (
   reminder_key VARCHAR(120) NOT NULL PRIMARY KEY,

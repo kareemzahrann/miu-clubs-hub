@@ -104,9 +104,11 @@ export function UserMenu({ variant = 'full', onPhoto }: { variant?: 'bar' | 'ful
             </button>
           ))}
           <div className="my-1 border-t border-line" />
-          <button className="flex w-full items-center gap-2.5 px-3 py-2 text-sm hover:bg-surface" onClick={() => (setOpen(false), setConfirmReset(true))}>
-            <RotateCcw className="h-4 w-4 text-ink-faint" /> Reset demo data
-          </button>
+          {user?.role === 'platform_admin' && (
+            <button className="flex w-full items-center gap-2.5 px-3 py-2 text-sm hover:bg-surface" onClick={() => (setOpen(false), setConfirmReset(true))}>
+              <RotateCcw className="h-4 w-4 text-ink-faint" /> Reset demo data
+            </button>
+          )}
           <button
             className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
             onClick={async () => {
@@ -123,10 +125,10 @@ export function UserMenu({ variant = 'full', onPhoto }: { variant?: 'bar' | 'ful
         onClose={() => setConfirmReset(false)}
         onConfirm={async () => {
           if (!(await resetDemo())) return;
-          toast.success('Demo data reset', 'All clubs, posts, events, and applications are back to their starting state.');
+          toast.success('Demo data reset', 'The sample clubs, posts, events and applications are back. Signed-up accounts were kept.');
         }}
         title="Reset demo data?"
-        body="This clears every like, comment, application, registration, account and post created on this server and restores the original sample data in the database."
+        body="This restores the original sample clubs, posts, events and applications, and clears every like, comment, application and registration made since. Accounts people signed up with, and clubs you added, are kept."
         confirmLabel="Reset data"
         danger
       />

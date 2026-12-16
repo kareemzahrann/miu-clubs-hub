@@ -30,14 +30,15 @@ export const DATA_VERSION = 6;
 
 export function createSeed(): DataState {
   const roster = seedRoster();
+  const applications = seedApplications(roster);
   return {
     version: DATA_VERSION,
     users: [...seedUsers(), ...roster],
     clubs: seedClubs(),
     posts: seedPosts(),
     events: seedEvents(),
-    applications: seedApplications(roster),
-    memberships: seedMemberships(),
+    applications,
+    memberships: seedMemberships(roster, applications),
     notifications: seedNotifications(),
     interviewSlots: seedSlots(),
     drafts: [],
@@ -45,7 +46,7 @@ export function createSeed(): DataState {
     remindersSent: [],
     activity: [
       { id: 'act1', text: 'Utopia published “Welcome Week Party”', at: hoursAgo(5) },
-      { id: 'act2', text: 'Tuners published “Tuners Autumn Concert”', at: hoursAgo(22) },
+      { id: 'act2', text: 'Tuners published “Tuners Winter Concert”', at: hoursAgo(22) },
       { id: 'act3', text: 'Laila Ibrahim applied to Tuners', at: hoursAgo(20) },
       { id: 'act4', text: 'Laila Ibrahim booked an ACPC interview time', at: hoursAgo(26) },
       { id: 'act5', text: 'El-Warsha published “Watercolour Basics Workshop”', at: hoursAgo(14) },

@@ -285,7 +285,7 @@ export function ClubProfilePage() {
             </Card>
             <Card className="p-6">
               <h2 className="font-display text-lg font-semibold">Members</h2>
-              <p className="mb-4 text-sm text-ink-muted">{compactNumber(club.memberCount)} members in total. Members who joined through the hub are shown below.</p>
+              <p className="mb-4 text-sm text-ink-muted">{club.memberCount === 1 ? '1 member' : `${compactNumber(club.memberCount)} members`}.</p>
               {members.length === 0 ? (
                 <p className="text-sm text-ink-faint">No hub members yet.</p>
               ) : (

@@ -69,7 +69,9 @@ function action_resetDemo(array $in)
     if (!config('demo_mode')) {
         throw new ApiError('Resetting data is turned off on this server.', 403);
     }
-    require_user();
+    // Only the administrator: a reset reloads the sample clubs, posts, events and applications for everyone.
+    // Accounts people signed up with (and clubs the administrator added) are kept.
+    require_platform_admin();
     require_once __DIR__ . '/../database/seeder.php';
     seed_database();
     return null;
@@ -87,6 +89,11 @@ function action_mailbox(array $in)
     $to = mb_strtolower(trim((string) ($_GET['to'] ?? $in['to'] ?? '')));
     if ($to === '') {
         return [];
+    }
+    // When real e-mail is on, people's messages (with activation and password-reset links) go to their
+    // own inbox only. The demo inbox then shows just the built-in demo accounts.
+    if (mail_enabled() && !is_demo_address($to)) {
+        throw new ApiError('E-mails for this address are sent to the real inbox. Check your e-mail (and the Spam folder).', 403);
     }
     $mails = [];
     foreach (q_all('SELECT * FROM emails WHERE to_addr = ? ORDER BY sent_at DESC LIMIT 100', [$to]) as $m) {

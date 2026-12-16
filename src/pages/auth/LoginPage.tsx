@@ -68,7 +68,7 @@ export function LoginPage() {
             {errors.form}
             {inactive && (
               <span className="mt-1 flex flex-wrap gap-3">
-                {demoMode && (
+                {demoMode && !mailEnabled && (
                   <Link to={`/inbox?to=${encodeURIComponent(email.trim().toLowerCase())}`} className="font-semibold underline">
                     Open demo inbox
                   </Link>
@@ -160,7 +160,7 @@ export function LoginPage() {
                 <Link to={`/inbox?to=${encodeURIComponent(resetEmail.trim().toLowerCase())}`} className="font-semibold text-royal-600 underline">
                   Open the demo inbox
                 </Link>{' '}
-                {mailEnabled ? 'to see a copy.' : 'to use it.'}
+                {mailEnabled ? 'if this is a built-in demo account.' : 'to use it.'}
               </>
             )}
           </p>

@@ -11,7 +11,7 @@ import type { NotificationKind } from '../types';
 type Filter = 'all' | 'unread' | NotificationKind;
 
 export function NotificationsPage() {
-  const { markRead, markUnread, markAllRead, deleteNotification, user, demoMode } = useStore();
+  const { markRead, markUnread, markAllRead, deleteNotification, user, demoMode, mailEnabled } = useStore();
   const { myNotifications, unreadCount } = useSelectors();
   const nav = useNavigate();
   const [filter, setFilter] = useState<Filter>('all');
@@ -53,7 +53,7 @@ export function NotificationsPage() {
           <Link to="/profile" className="font-semibold text-royal-600 hover:underline">
             Change in profile
           </Link>
-          {demoMode && (
+          {demoMode && (!mailEnabled || user.demoAccount) && (
             <>
               {' · '}
               <Link to={`/inbox?to=${encodeURIComponent(user.email)}`} className="font-semibold text-royal-600 hover:underline">

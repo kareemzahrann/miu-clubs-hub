@@ -183,3 +183,31 @@ function first_name(string $name): string
 {
     return explode(' ', trim($name))[0] ?? $name;
 }
+
+/**
+ * E-mail limits for sign-up, resend-activation and password-reset (only when real e-mail is on).
+ * Returns null when allowed, 'ip' when this network sent too many requests, or 'address' when this
+ * address already got too many account e-mails in the last hour. Records the request.
+ */
+function mail_request_limit(string $kind, string $email): ?string
+{
+    if (!mail_enabled()) {
+        return null;
+    }
+    $m = config('mail');
+    $never = (string) ($m['never_send_pattern'] ?? '');
+    if ($never !== '' && @preg_match($never, $email)) {
+        return null; // test accounts never get real e-mail
+    }
+    $ip = substr((string) ($_SERVER['REMOTE_ADDR'] ?? 'cli'), 0, 45);
+    $since = (new DateTimeImmutable('-1 hour', utc()))->format('Y-m-d H:i:s.v');
+    q('DELETE FROM mail_requests WHERE requested_at < ?', [$since]);
+    if ((int) q_val('SELECT COUNT(*) FROM mail_requests WHERE ip = ? AND requested_at > ?', [$ip, $since]) >= (int) ($m['max_requests_per_ip_per_hour'] ?? 10)) {
+        return 'ip';
+    }
+    q('INSERT INTO mail_requests (ip, kind, requested_at) VALUES (?,?,?)', [$ip, $kind, now_db()]);
+    if ((int) q_val('SELECT COUNT(*) FROM emails WHERE to_addr = ? AND sent_at > ?', [strtolower($email), $since]) >= (int) ($m['max_per_address_per_hour'] ?? 3)) {
+        return 'address';
+    }
+    return null;
+}

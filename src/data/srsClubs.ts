@@ -21,7 +21,7 @@ export const srsClubs = (): Club[] => [
     mission: 'Give every student the confidence to lead, host and work in a team by running real university events.',
     cover: unsplash(PHOTOS.crowd),
     logoColor: '#B51224',
-    memberCount: 240,
+    memberCount: 0, // counted from memberships by the server
     founded: 2005,
     verified: true,
     featured: true,
@@ -66,7 +66,7 @@ export const srsClubs = (): Club[] => [
     mission: 'Bring live theatre to campus and give students a stage to grow in confidence and creativity.',
     cover: unsplash(PHOTOS.stage),
     logoColor: '#10284B',
-    memberCount: 120,
+    memberCount: 0, // counted from memberships by the server
     founded: 2002,
     verified: true,
     featured: true,
@@ -110,7 +110,7 @@ export const srsClubs = (): Club[] => [
     mission: 'Make art a part of every student’s week and share it with the community.',
     cover: unsplash(PHOTOS.paint),
     logoColor: '#4E6890',
-    memberCount: 150,
+    memberCount: 0, // counted from memberships by the server
     founded: 2008,
     verified: true,
     featured: false,
@@ -153,7 +153,7 @@ export const srsClubs = (): Club[] => [
     mission: 'Build strong problem solvers and send MIU teams to every major programming contest.',
     cover: unsplash(PHOTOS.code),
     logoColor: '#2E4A7A',
-    memberCount: 180,
+    memberCount: 0, // counted from memberships by the server
     founded: 2012,
     verified: true,
     featured: true,
@@ -199,7 +199,7 @@ export const srsClubs = (): Club[] => [
     mission: 'Give MIU musicians a home, a band and a stage.',
     cover: unsplash(PHOTOS.audience),
     logoColor: '#8F0D1B',
-    memberCount: 95,
+    memberCount: 0, // counted from memberships by the server
     founded: 2010,
     verified: true,
     featured: false,

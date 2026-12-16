@@ -50,6 +50,9 @@ $config = [
         'skip_demo_accounts' => true,
         // Addresses that never get real e-mail: the made-up students the automated tests sign up.
         'never_send_pattern' => '/^tester\d{7}@/i',
+        // Limits (when real e-mail is on), so nobody can flood an inbox or use up the account's daily quota.
+        'max_per_address_per_hour' => 3,    // activation / reset e-mails to one address
+        'max_requests_per_ip_per_hour' => 10, // sign-up, resend and reset requests from one network
     ],
 ];
 

@@ -19,6 +19,8 @@ function client() {
   };
   return {
     get: (path) => req(path),
+    /** Plain request (for file downloads), with this client's session cookie. */
+    raw: (path) => fetch(`${API}/${path}`, { headers: cookie ? { Cookie: cookie } : {} }),
     post: (action, body = {}, headers = { 'X-Requested-With': 'MIUClubsHub' }) =>
       req(action, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) }),
     login: async function (email) {
@@ -80,7 +82,7 @@ await test('wrong password is rejected with a generic message', async () => {
 });
 await test('password hashes are never sent to the browser', async () => {
   const r = await admin.get('state');
-  assert.ok(r.data.users.every((u) => u.password === ''));
+  assert.ok(r.data.users.every((u) => u.password === undefined));
   assert.ok(!JSON.stringify(r.data).includes('$2y$'));
 });
 await test('a student cannot use club-manager or admin actions', async () => {
@@ -183,15 +185,31 @@ await test('save a post', async () => {
 });
 
 console.log('\nRecruitment (SR-11 … SR-16)');
+// A tiny but real PDF, sent the way the browser sends a chosen file.
+const PDF = 'data:application/pdf;base64,' + Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n').toString('base64');
+let attachment;
 let appId;
+await test('attachments: students only, real file types only', async () => {
+  err(await manager.post('uploadAttachment', { data: PDF, name: 'x.pdf' }), /Only students/);
+  err(await other.post('uploadAttachment', { data: 'data:text/plain;base64,' + Buffer.from('hello there').toString('base64'), name: 'notes.txt' }), /Use a PDF/);
+  err(await other.post('uploadAttachment', { data: 'data:application/pdf;base64,' + Buffer.from('<html>not a pdf</html>').toString('base64'), name: 'fake.pdf' }), /Use a PDF/);
+});
 await test('application is checked against the club form (required answers)', async () => {
   err(await other.post('submitApplication', { input: { clubId: 'warsha', name: 'Test Student', email, studentId: 'T1', faculty: 'Engineering', year: 'Year 5', department: 'Drawing', answers: {} } }));
 });
 await test('student saves a draft, then submits; managers are notified', async () => {
   const state = (await other.get('state')).data;
   const club = state.clubs.find((c) => c.id === 'warsha');
+  // File questions need a file uploaded to the server first; a name alone is refused.
+  const fileField = club.recruitment.form.find((f) => f.type === 'file');
+  const fake = Object.fromEntries(club.recruitment.form.map((f) => [f.id, f.type === 'file' ? { name: 'cv.pdf', size: 1000, type: 'application/pdf' } : f.type === 'choice' ? f.options[0] : 'My answer']));
+  if (fileField) err(await other.post('saveDraft', { clubId: 'warsha', department: club.recruitment.departments[0], answers: fake }), /upload the file again/);
+  const up = await other.post('uploadAttachment', { data: PDF, name: 'my-work.pdf' });
+  ok(up);
+  attachment = up.value;
+  assert.equal(attachment.type, 'application/pdf');
   const answers = Object.fromEntries(
-    club.recruitment.form.map((f) => [f.id, f.type === 'choice' ? f.options[0] : f.type === 'number' ? '3' : f.type === 'date' ? '2024-01-01' : f.type === 'file' ? { name: 'cv.pdf', size: 1000, type: 'application/pdf' } : 'My answer']),
+    club.recruitment.form.map((f) => [f.id, f.type === 'choice' ? f.options[0] : f.type === 'number' ? '3' : f.type === 'date' ? '2024-01-01' : f.type === 'file' ? attachment : 'My answer']),
   );
   ok(await other.post('saveDraft', { clubId: 'warsha', department: club.recruitment.departments[0], answers }));
   const r = await other.post('submitApplication', { input: { clubId: 'warsha', name: 'Test Student', email, studentId: 'T1', faculty: 'Engineering', year: 'Year 5', department: club.recruitment.departments[0], answers } });
@@ -274,6 +292,8 @@ console.log('\nAdministration & notifications');
 // A real 1x1 PNG, sent the way the browser sends a chosen file.
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 let uploaded;
+let newClubId;
+const mgrEmail = `tester${yy}99999@miuegypt.edu.eg`;
 
 await test('every club has quiz tags (the five original clubs keep their quiz match)', async () => {
   const clubs = (await student.get('state')).data.clubs;
@@ -306,7 +326,11 @@ await test('a post can carry an uploaded image', async () => {
   assert.deepEqual(r.data.posts.find((p) => p.id === r.value).images, [uploaded]);
 });
 await test('admin adds a club with a logo and description; others cannot', async () => {
-  const input = { name: 'Test Club', shortName: 'Test', category: 'Academic & Professional', tagline: 'Created by the API tests.', description: 'A temporary club created by the automated tests and removed when they finish.', mission: '', joinMode: 'application', founded: new Date().getFullYear(), logo: uploaded, quizTags: ['coding'], quizReason: 'Test reason.' };
+  const input = { name: 'Test Club', shortName: 'Test', category: 'Academic & Professional', tagline: 'Created by the API tests.', description: 'A temporary club created by the automated tests and removed when they finish.', mission: '', joinMode: 'application', founded: new Date().getFullYear(), logo: uploaded, quizTags: ['coding'], quizReason: 'Test reason.', manager: { name: 'Test Manager', email: mgrEmail, password: 'Manager#123' } };
+  err(await admin.post('createClub', { input: { ...input, manager: undefined } }), /Manager name is required/);
+  err(await admin.post('createClub', { input: { ...input, manager: { ...input.manager, email: 'acpc@miuegypt.edu.eg' } } }), /already exists/);
+  err(await admin.post('createClub', { input: { ...input, manager: { ...input.manager, email: 'someone@gmail.com' } } }), /university address/);
+  err(await admin.post('createClub', { input: { ...input, manager: { ...input.manager, password: 'short' } } }), /8 characters/);
   err(await manager.post('createClub', { input }), /Student Activities Office|administrator/i);
   err(await admin.post('createClub', { input: { ...input, logo: '' } }), /logo/);
   err(await admin.post('createClub', { input: { ...input, logo: 'https://example.com/logo.png' } }), /logo/);
@@ -323,6 +347,70 @@ await test('admin adds a club with a logo and description; others cannot', async
   err(await admin.post('createClub', { input }), /already exists/);
   // Students see it too.
   assert.ok((await student.get('state')).data.clubs.some((c) => c.id === r.value));
+  newClubId = r.value;
+});
+await test('the new club\'s manager logs in and edits the profile, but not the name', async () => {
+  const m = client();
+  ok(await m.post('login', { email: mgrEmail, password: 'Manager#123', remember: false }));
+  const me = (await m.get('state')).data.users.find((u) => u.email === mgrEmail);
+  assert.equal(me.role, 'club_admin');
+  assert.equal(me.managedClubId, newClubId);
+  ok(await m.post('updateClub', { clubId: newClubId, patch: { description: 'An updated description that is long enough to show.', quizTags: ['coding', 'art'], logo: uploaded } }));
+  err(await m.post('updateClub', { clubId: newClubId, patch: { name: 'Renamed Club' } }), /Student Activities Office/);
+  err(await m.post('updateClub', { clubId: 'acpc', patch: { description: 'Trying to edit another club, which is not allowed.' } }), /own club/);
+  ok(await m.post('createPost', { input: { clubId: newClubId, type: 'announcement', text: 'Our first post as a new club.', images: [] } }));
+  ok(await admin.post('updateClub', { clubId: newClubId, patch: { name: 'Test Club Renamed', category: 'Technology' } }));
+  const club = (await admin.get('state')).data.clubs.find((c) => c.id === newClubId);
+  assert.equal(club.name, 'Test Club Renamed');
+  assert.deepEqual(club.quizTags, ['art', 'coding']); // kept in the quiz's fixed order
+});
+await test('admin adds a second manager; e-mail must be new', async () => {
+  err(await manager.post('addClubManager', { clubId: newClubId, manager: { name: 'Nope Nope', email: `tester${yy}88888@miuegypt.edu.eg`, password: 'Manager#123' } }), /Student Activities Office/);
+  err(await admin.post('addClubManager', { clubId: newClubId, manager: { name: 'Second Manager', email: mgrEmail, password: 'Manager#123' } }), /already exists/);
+  ok(await admin.post('addClubManager', { clubId: newClubId, manager: { name: 'Second Manager', email: `tester${yy}77777@miuegypt.edu.eg`, password: 'Manager#123' } }));
+});
+await test('privacy: visitors and students don\'t get other students\' e-mails, IDs or attendee lists', async () => {
+  const visitor = (await client().get('state')).data;
+  const students = visitor.users.filter((u) => u.role === 'student');
+  assert.ok(students.length > 10 && students.every((u) => u.email === '' && u.studentId === ''));
+  assert.ok(visitor.events.every((e) => e.registrations.every((id) => id === 'hidden')));
+  assert.ok(visitor.events.some((e) => e.registrations.length > 0), 'counts are still there');
+  const mine = (await student.get('state')).data;
+  const me = mine.users.find((u) => u.id === mine.users.find((x) => x.email === 'laila2404517@miuegypt.edu.eg')?.id);
+  assert.equal(me.studentId, '2404517', 'own details are sent');
+  assert.ok(mine.users.filter((u) => u.role === 'student' && u.id !== me.id).every((u) => u.email === ''));
+  assert.ok(mine.events.every((e) => e.registrations.every((id) => id === 'hidden' || id === me.id)));
+  const mgr = (await manager.get('state')).data;
+  assert.ok(mgr.events.filter((e) => e.clubId === 'acpc').some((e) => e.registrations.some((id) => id !== 'hidden')), 'manager sees own club\'s attendees');
+  assert.ok(mgr.events.filter((e) => e.clubId !== 'acpc').every((e) => e.registrations.every((id) => id === 'hidden')));
+  const all = (await admin.get('state')).data;
+  assert.ok(all.users.filter((u) => u.role === 'student').every((u) => u.email !== ''));
+});
+await test('attachment download: applicant, that club\'s manager and admin only', async () => {
+  const path = `attachment?id=${attachment.id}`;
+  assert.equal((await other.raw(path)).status, 200);
+  assert.equal((await admin.raw(path)).status, 200);
+  const warsha = client();
+  ok(await warsha.post('demoLogin', { userId: 'u_mgr_warsha' }));
+  const res = await warsha.raw(path);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-disposition') ?? '', /attachment/);
+  assert.equal((await manager.raw(path)).status, 404, 'another club\'s manager');
+  assert.equal((await client().raw(path)).status, 401, 'logged out');
+});
+await test('member counts are the real number of members; accepted applicants are members', async () => {
+  const d = (await admin.get('state')).data;
+  for (const c of d.clubs) {
+    const real = d.memberships.filter((m) => m.clubId === c.id && d.users.find((u) => u.id === m.userId)?.role === 'student').length;
+    assert.equal(c.memberCount, real, c.id);
+  }
+  for (const a of d.applications.filter((x) => x.status === 'accepted')) {
+    assert.ok(d.memberships.some((m) => m.userId === a.userId && m.clubId === a.clubId), a.id);
+  }
+});
+await test('only the administrator can reset the demo data', async () => {
+  err(await student.post('resetDemo'), /Student Activities Office/);
+  err(await manager.post('resetDemo'), /Student Activities Office/);
 });
 await test('admin suspends a student, who can no longer log in', async () => {
   const otherId = (await other.get('state')).userId;

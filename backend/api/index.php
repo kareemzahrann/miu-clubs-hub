@@ -6,6 +6,7 @@
  *   GET  /api/mailbox?to=...   -> { ok, value }           demo inbox (demo mode only)
  *   GET  /api/health           -> { ok, db }
  *   GET  /api/media?f=...      -> an uploaded image (post photo or club logo)
+ *   GET  /api/attachment?id=.. -> a file attached to an application (applicant, its club's manager, admin)
  *   POST /api/<action>         -> { ok, value?, data }    or { ok: false, error }
  *
  * Every POST runs the action's validation and permission checks, then returns the
@@ -54,7 +55,7 @@ const ACTIONS = [
     'resetPassword', 'changePassword', 'setEmailNotifications', 'saveQuizResult', 'updateProfile',
     // posts & clubs
     'toggleLike', 'toggleSave', 'addComment', 'createPost', 'updatePost', 'deletePost',
-    'joinClub', 'leaveClub', 'updateClub', 'setClubApproval', 'createClub', 'uploadImage',
+    'joinClub', 'leaveClub', 'updateClub', 'setClubApproval', 'createClub', 'addClubManager', 'uploadImage', 'uploadAttachment',
     // recruitment
     'saveDraft', 'deleteDraft', 'submitApplication', 'withdrawApplication', 'updateApplicationStatus',
     'createSlots', 'deleteSlot', 'inviteToInterview', 'bookSlot', 'recordInterviewResult',
@@ -76,6 +77,11 @@ try {
 
     if ($action === 'media' && $method === 'GET') {
         serve_media();
+    }
+    if ($action === 'attachment' && $method === 'GET') {
+        ensure_schema();
+        start_session();
+        serve_attachment();
     }
 
     if ($action === 'health') {

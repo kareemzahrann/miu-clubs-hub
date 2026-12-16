@@ -6,7 +6,7 @@ set "XAMPP=C:\xampp"
 set "HERE=%~dp0"
 set "APP=%HERE%miu-clubs-hub"
 rem Bump VERSION when a new miu-clubs-hub-ready.zip is delivered: the project is updated and the demo data reloaded.
-set "VERSION=2026-12-16-mail"
+set "VERSION=2026-12-16-fixes"
 
 echo.
 echo  MIU Clubs Hub - starting...
@@ -66,7 +66,7 @@ if errorlevel 1 (
   "%XAMPP%\php\php.exe" backend\database\seed.php
   if errorlevel 1 ( echo  [!] Could not load the demo data. & goto :fail )
 ) else if defined RESEED (
-  echo  [3/7] Reloading the demo data for the new version...
+  echo  [3/7] Reloading the demo data for the new version ^(signed-up accounts are kept^)...
   "%XAMPP%\php\php.exe" backend\database\seed.php
   if errorlevel 1 ( echo  [!] Could not load the demo data. & goto :fail )
 ) else (
