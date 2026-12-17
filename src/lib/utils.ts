@@ -106,6 +106,10 @@ export function studentEmailError(email: string): string | null {
   return null;
 }
 
+/** Same rule as the server (PasswordPolicy): 8+ characters with letters and a number or symbol. */
+export const passwordError = (pw: string): string | undefined =>
+  pw.length < 8 ? 'Use at least 8 characters.' : !/[A-Za-z]/.test(pw) || !/[^A-Za-z]/.test(pw) ? 'Use letters and at least one number or symbol.' : undefined;
+
 export function hash(str: string) {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) {

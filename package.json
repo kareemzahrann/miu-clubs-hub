@@ -13,7 +13,9 @@
     "db:schema": "mysql -u root < backend/database/schema.sql",
     "db:seed": "php backend/database/seed.php",
     "seed:export": "node scripts/export-seed.mjs",
-    "test:api": "node tests/api.test.mjs"
+    "test:api": "node tests/api.test.mjs",
+    "test:unit": "node scripts/run-unit-tests.mjs",
+    "test": "npm run test:unit"
   },
   "dependencies": {
     "@fontsource/kaushan-script": "^5.1.0",

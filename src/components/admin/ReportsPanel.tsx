@@ -5,8 +5,8 @@ import { Card } from '../ui/Display';
 import { Button } from '../ui/Button';
 import { Field, Input, Select } from '../ui/Form';
 import { dateKey, formatDate } from '../../lib/utils';
+import { buildReport, clubCsvRows, eventCsvRows, toCsv } from '../../lib/reports';
 
-const csv = (rows: (string | number)[][]) => rows.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
 
 function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }));
@@ -27,30 +27,12 @@ export function ReportsPanel({ lockClubId }: { lockClubId?: string }) {
   const [from, setFrom] = useState(dateKey(new Date(Date.now() - 60 * 86_400_000)));
   const [to, setTo] = useState(dateKey(new Date(Date.now() + 60 * 86_400_000)));
   const clubs = data.clubs.filter((c) => c.approval === 'approved' && (!lockClubId || c.id === lockClubId));
-  const inRange = (iso: string) => (!from || dateKey(iso) >= from) && (!to || dateKey(iso) <= to);
 
-  const { clubRows, eventRows } = useMemo(() => {
-    const scope = clubs.filter((c) => !clubId || c.id === clubId);
-    const eventRows = data.events
-      .filter((e) => scope.some((c) => c.id === e.clubId) && inRange(e.start))
-      .sort((a, b) => +new Date(a.start) - +new Date(b.start))
-      .map((e) => ({ e, club: scope.find((c) => c.id === e.clubId)! }));
-    const clubRows = scope.map((c) => {
-      const ev = eventRows.filter((r) => r.e.clubId === c.id).map((r) => r.e);
-      const ap = data.applications.filter((a) => a.clubId === c.id && inRange(a.submittedAt));
-      return {
-        c,
-        events: ev.length,
-        registrations: ev.reduce((s, e) => s + e.registrations.length, 0),
-        attended: ev.reduce((s, e) => s + e.attended.length, 0),
-        applications: ap.length,
-        accepted: ap.filter((a) => a.status === 'accepted').length,
-        rejected: ap.filter((a) => a.status === 'rejected').length,
-      };
-    });
-    return { clubRows, eventRows };
+  const { clubRows, eventRows } = useMemo(
+    () => buildReport({ clubs, events: data.events, applications: data.applications, clubId, from, to }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, clubId, from, to, lockClubId]);
+    [data, clubId, from, to, lockClubId],
+  );
 
   const period = `${from || 'start'}_to_${to || 'now'}`;
   const tag = clubId || 'all-clubs';
@@ -82,10 +64,7 @@ export function ReportsPanel({ lockClubId }: { lockClubId?: string }) {
               onClick={() =>
                 download(
                   `club-report_${tag}_${period}.csv`,
-                  csv([
-                    ['Club', 'Category', 'Events', 'Registrations', 'Attended', 'Attendance %', 'Applications', 'Accepted', 'Rejected'],
-                    ...clubRows.map((r) => [r.c.name, r.c.category, r.events, r.registrations, r.attended, r.registrations ? Math.round((r.attended / r.registrations) * 100) : 0, r.applications, r.accepted, r.rejected]),
-                  ]),
+                  toCsv(clubCsvRows(clubRows)),
                 )
               }
             >
@@ -95,10 +74,7 @@ export function ReportsPanel({ lockClubId }: { lockClubId?: string }) {
               onClick={() =>
                 download(
                   `event-report_${tag}_${period}.csv`,
-                  csv([
-                    ['Event', 'Club', 'Date', 'Status', 'Capacity', 'Registrations', 'Confirmed', 'Attended', 'Waiting list'],
-                    ...eventRows.map(({ e, club }) => [e.title, club.name, dateKey(e.start), e.status, e.capacity, e.registrations.length, e.confirmed.length, e.attended.length, e.waitlist.length]),
-                  ]),
+                  toCsv(eventCsvRows(eventRows)),
                 )
               }
             >

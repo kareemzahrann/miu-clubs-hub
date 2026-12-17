@@ -7,10 +7,10 @@ import { useDebounced } from '../hooks/useDebounced';
 import { EventCard } from '../components/events/EventCard';
 import { EmptyState, PageHeader, Tabs } from '../components/ui/Display';
 import { Input, SearchInput, Select } from '../components/ui/Form';
-import { EVENT_TYPES, type EventType } from '../types';
-import { dateKey, isSameWeek } from '../lib/utils';
+import { EVENT_TYPES } from '../types';
+import { filterEvents, inTab, type EventTab } from '../lib/eventFilters';
 
-type Tab = 'upcoming' | 'week' | EventType;
+type Tab = EventTab;
 
 export function EventsPage() {
   const { upcomingEvents: allUpcoming, approvedClubs, clubById } = useSelectors();
@@ -26,20 +26,12 @@ export function EventsPage() {
   const [to, setTo] = useState('');
   const dq = useDebounced(q);
 
-  const list = useMemo(() => {
-    const n = dq.trim().toLowerCase();
-    return upcomingEvents.filter(
-      (e) =>
-        (tab === 'upcoming' || (tab === 'week' ? isSameWeek(e.start) : e.type === tab)) &&
-        (!club || e.clubId === club) &&
-        (!from || dateKey(e.start) >= from) &&
-        (!to || dateKey(e.start) <= to) &&
-        (!availableOnly || (e.registrations.length < e.capacity && new Date(e.registrationDeadline) > new Date())) &&
-        (!n || [e.title, e.summary, e.location].some((t) => t.toLowerCase().includes(n))),
-    );
-  }, [upcomingEvents, tab, club, dq, availableOnly, from, to]);
+  const list = useMemo(
+    () => filterEvents(upcomingEvents, { tab, club, from, to, availableOnly, q: dq }),
+    [upcomingEvents, tab, club, dq, availableOnly, from, to],
+  );
 
-  const count = (t: Tab) => upcomingEvents.filter((e) => (t === 'upcoming' ? true : t === 'week' ? isSameWeek(e.start) : e.type === t)).length;
+  const count = (t: Tab) => upcomingEvents.filter((e) => inTab(e, t)).length;
 
   return (
     <div>

@@ -1,4 +1,4 @@
-/** Largest picture accepted for upload (same limit as backend/lib/uploads.php). */
+/** Largest picture accepted for upload (same limit as backend/src/Services/ImageStore.php). */
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 

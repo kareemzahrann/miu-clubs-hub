@@ -86,11 +86,19 @@ Notes:
 
 ## Project structure
 
+The PHP backend follows MVC; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the layers and the design patterns.
+
 ```
-backend/                PHP + MySQL
-  api/index.php         Front controller: GET /api/state, POST /api/<action>; JSON in/out
-  actions/              Business rules per area: auth, content (posts/clubs), applications, events, admin
-  lib/                  core (PDO, JSON, time), auth (sessions, roles), notify, state (data sent to the app)
+backend/                PHP + MySQL (MVC)
+  api/index.php         Entry point: hands every request to the Router (front controller)
+  bootstrap.php         Loads helpers and the class autoloader
+  src/Core/             Router (list of actions), Response, Database (singleton), Validator, Schema
+  src/Controllers/      One controller per module: Auth, Club, Post, Comment, Event, EventRegistration,
+                        Application, Interview, Quiz, Upload, Notification, Admin, Profile, Membership
+  src/Models/           Repositories for users, clubs, events, applications, posts, comments, activity log
+  src/Views/            StatePresenter: the JSON each user may see
+  src/Services/         Quiz scoring, recruitment workflow, notifications, mail (SMTP), uploads, reminders
+  src/Security/         Sessions and role checks, password rules, student e-mail format
   database/schema.sql   23 tables with foreign keys (users, clubs, events, applications, ...)
   database/seed.php     Loads seed.json (exported from src/data by `npm run seed:export`)
   server.php            Router for `php -S` (serves dist/ and the API)
@@ -101,14 +109,22 @@ src/                    React app
   store/AppStore.tsx    Calls the API; every action returns { ok, error } from the server
   lib/api.ts            fetch wrapper (session cookie, CSRF header)
   components/ pages/    UI
-tests/api.test.mjs      End-to-end API tests
+tests/unit/              Unit tests: php/run.php (PHP classes) and ts/tests.ts (TypeScript functions)
+tests/api.test.mjs      API (integration) tests against the running server
+docs/                   ARCHITECTURE.md (MVC, design patterns) and TESTING.md (test cases and traceability)
 ```
+
+## Tests
+
+- `npm run test:unit` — 41 unit tests (PHP and TypeScript), no database needed. On Windows, if `php` isn't on the PATH, run it as `set PHP=C:\xampp\php\php.exe && npm run test:unit`.
+- `npm run test:api` — API tests; start the site first (`npm run api` or the start file).
+- Both write their results to `tests/results/`, and `docs/TESTING.md` (test cases, results and the traceability to the SRS requirements) is regenerated from them.
 
 ## Security
 
 - Passwords hashed with `password_hash()` (bcrypt); hashes and tokens are never sent to the browser.
 - PHP sessions in an HttpOnly, SameSite=Lax cookie; session id regenerated on login; "Remember me" keeps it 30 days.
-- Every permission is checked on the server (`backend/lib/auth.php`): students, club managers (only their own club) and the administrator.
+- Every permission is checked on the server (`backend/src/Security/Auth.php`): students, club managers (only their own club) and the administrator.
 - All SQL uses prepared statements (PDO). All input is validated and length-limited on the server.
 - CSRF protection: every POST needs the `X-Requested-With: MIUClubsHub` header, which other sites cannot send.
 - Failed logins are limited (5 per address per 15 minutes); account activation and expiring password-reset links.
@@ -117,7 +133,7 @@ tests/api.test.mjs      End-to-end API tests
 - Users only receive data they may see (own notifications, drafts and applications; managers see their club's applications).
 - Visitors and students see other students' public profile only: e-mail addresses, student IDs and event attendee lists go just to the administrator and the manager of the club involved.
 - E-mail limits (when real e-mail is on): at most 3 account e-mails per address per hour and 10 sign-up, resend or reset requests per network per hour.
-- For a real deployment set `MIU_DEMO_MODE=false` (disables demo logins, reset and the demo inbox), use HTTPS, a database user with a password, and send e-mails through the university mail server in `send_email()` (`backend/lib/notify.php`).
+- For a real deployment set `MIU_DEMO_MODE=false` (disables demo logins, reset and the demo inbox), use HTTPS, a database user with a password, and set the university mail server in `backend/config.local.php`.
 
 ## Routing
 

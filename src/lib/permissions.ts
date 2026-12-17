@@ -2,7 +2,7 @@ import type { Club, Role, User } from '../types';
 
 /**
  * UI-level permission checks: they only decide which buttons the interface shows.
- * The real checks run on the PHP server (backend/lib/auth.php) for every request.
+ * The real checks run on the PHP server (backend/src/Security/Auth.php) for every request.
  */
 export const isPlatformAdmin = (u?: User | null) => u?.role === 'platform_admin';
 export const isClubAdmin = (u?: User | null) => u?.role === 'club_admin';

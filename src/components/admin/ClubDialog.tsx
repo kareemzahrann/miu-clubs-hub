@@ -8,14 +8,10 @@ import { Field, Input, Select, Textarea } from '../ui/Form';
 import { useToast } from '../ui/Toast';
 import { useStore } from '../../store/AppStore';
 import { readImageFile } from '../../lib/readImage';
-import { cn, isMiuEmail } from '../../lib/utils';
+import { cn, isMiuEmail, passwordError } from '../../lib/utils';
 import { CLUB_CATEGORIES, QUIZ_TAGS, QUIZ_TAG_LABELS, type Club, type ClubCategory, type QuizTag } from '../../types';
 
 type Errors = Partial<Record<'name' | 'shortName' | 'description' | 'logo' | 'mgrName' | 'mgrEmail' | 'mgrPassword' | 'form', string>>;
-
-/** Same rule as the server: 8+ characters with letters and a number or symbol. */
-export const passwordError = (pw: string) =>
-  pw.length < 8 ? 'Use at least 8 characters.' : !/[A-Za-z]/.test(pw) || !/[^A-Za-z]/.test(pw) ? 'Use letters and at least one number or symbol.' : undefined;
 
 /**
  * The club form, used three ways:

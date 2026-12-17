@@ -7,6 +7,8 @@ const API = process.env.API_URL ?? 'http://localhost:8000/api';
 const PASSWORD = 'Demo@1234';
 let passed = 0;
 const failures = [];
+/** Every test's name and outcome, saved to tests/results/api.json for docs/TESTING.md. */
+const outcomes = [];
 
 /** A browser-like client: keeps its own session cookie. */
 function client() {
@@ -35,9 +37,11 @@ async function test(name, fn) {
   try {
     await fn();
     passed++;
+    outcomes.push({ name, status: 'Pass' });
     console.log(`  ✓ ${name}`);
   } catch (e) {
     failures.push(name);
+    outcomes.push({ name, status: 'Fail', error: e.message.split('\n')[0] });
     console.log(`  ✗ ${name}\n      ${e.message.split('\n')[0]}`);
   }
 }
@@ -329,6 +333,36 @@ await test('every club has quiz tags (the five original clubs keep their quiz ma
   assert.deepEqual(tags, { utopia: ['organizing'], theatre: ['performing'], warsha: ['art'], acpc: ['coding'], tuners: ['music'] });
   assert.ok(clubs.every((c) => c.quizReason));
 });
+await test('quiz: the server calculates and saves the result; a retake replaces it', async () => {
+  const quiz = (await other.get('state')).data.quiz;
+  assert.equal(quiz.questions.length, 8);
+  assert.ok(quiz.questions.every((q) => q.options.every((o) => o.points === undefined)), 'scoring stays on the server');
+  const first = await other.post('saveQuizResult', { answers: quiz.questions.map(() => 0) });
+  ok(first);
+  assert.ok(first.value.clubIds.length > 0);
+  const me = (d) => d.users.find((u) => u.quizResult);
+  assert.deepEqual(me(first.data).quizResult.clubIds, first.value.clubIds);
+  const second = await other.post('saveQuizResult', { answers: quiz.questions.map((q) => q.options.length - 1) });
+  ok(second);
+  assert.deepEqual(me(second.data).quizResult.scores, second.value.scores, 'the newer attempt is the saved one');
+  err(await other.post('saveQuizResult', { answers: [0] }), /Answer every question/);
+});
+await test('event approval: an event set back to pending is hidden and takes no registrations', async () => {
+  const upcoming = (await admin.get('state')).data.events.find((e) => e.status === 'active' && e.approval === 'approved' && new Date(e.start) > new Date() && e.clubId !== 'acpc');
+  ok(await admin.post('setEventApproval', { id: upcoming.id, approval: 'pending' }));
+  err(await other.post('registerEvent', { eventId: upcoming.id }), /./);
+  err(await manager.post('setEventApproval', { id: upcoming.id, approval: 'approved' }), /Student Activities Office/);
+  ok(await admin.post('setEventApproval', { id: upcoming.id, approval: 'approved' }));
+});
+await test('recruitment period: after the end date no application is accepted', async () => {
+  const acpc = (await manager.get('state')).data.clubs.find((c) => c.id === 'acpc');
+  const before = acpc.recruitment;
+  const past = new Date(Date.now() - 2 * 86_400_000).toISOString();
+  ok(await manager.post('updateClub', { clubId: 'acpc', patch: { recruitment: { ...before, status: 'open', startDate: new Date(Date.now() - 9 * 86_400_000).toISOString(), deadline: past } } }));
+  // Drafts can still be saved; submitting after the end date is refused (SR-13).
+  err(await other.post('submitApplication', { input: { clubId: 'acpc', department: before.departments[0], answers: {} } }), /has ended/);
+  ok(await manager.post('updateClub', { clubId: 'acpc', patch: { recruitment: before } }));
+});
 await test('role limits: admin cannot post; managers cannot register, join a waitlist or take the quiz', async () => {
   err(await admin.post('createPost', { input: { clubId: 'acpc', type: 'announcement', text: 'Admin announcement here', images: [] } }), /own manager/);
   const upcoming = (await manager.get('state')).data.events.find((e) => e.status === 'active' && new Date(e.start) > new Date());
@@ -470,4 +504,8 @@ await test('reset the demo data after the tests', async () => {
 });
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
+const { mkdirSync, writeFileSync } = await import('node:fs');
+const resultsDir = new URL('./results/', import.meta.url);
+mkdirSync(resultsDir, { recursive: true });
+writeFileSync(new URL('api.json', resultsDir), JSON.stringify({ ranAt: new Date().toISOString(), outcomes }, null, 2));
 if (failures.length) process.exit(1);

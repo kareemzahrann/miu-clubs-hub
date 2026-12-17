@@ -4,3 +4,6 @@ dist-single
 *.log
 .DS_Store
 backend/config.local.php
+
+# Test results (docs/TESTING.md is generated from them)
+tests/results/

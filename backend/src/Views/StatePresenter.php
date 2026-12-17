@@ -65,7 +65,7 @@ final class StatePresenter
     }
 
     /** Hides other people in an attendee list, keeping its length and the viewer's own place. */
-    private static function maskIds(array $ids, ?string $meId): array
+    public static function maskIds(array $ids, ?string $meId): array
     {
         return array_map(fn($id) => $id === $meId ? $id : 'hidden', $ids);
     }

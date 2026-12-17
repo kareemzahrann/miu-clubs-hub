@@ -8,13 +8,6 @@ declare(strict_types=1);
 
 final class StudentEmail
 {
-    /** Any university address (students and the ready-made staff accounts such as acpc@...). */
-    private static function isMiu(string $email): bool
-    {
-        $domain = preg_quote((string) config('allowed_email_domain'), '/');
-        return (bool) preg_match('/^[a-z0-9._%+-]+@' . $domain . '$/i', $email);
-    }
-
     /**
      * Student e-mails: name + 2-digit entry year + 5-digit number, e.g. kareem2401469@miuegypt.edu.eg.
      * The 7 digits are the student ID (2401469). Returns null when the address doesn't have that shape.
