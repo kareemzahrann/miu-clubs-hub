@@ -126,6 +126,8 @@ function useStoreValue(initial: { data: DataState; userId: string | null; demoMo
     toggleLike: (postId: string) => fire('toggleLike', { postId }),
     toggleSave: (postId: string) => fire('toggleSave', { postId }),
     addComment: (postId: string, text: string) => call('addComment', { postId, text }),
+    updateComment: (commentId: string, text: string) => call('updateComment', { commentId, text }),
+    deleteComment: (commentId: string) => call('deleteComment', { commentId }),
     createPost: (input: PostInput) => call<string>('createPost', { input }),
     updatePost: (id: string, patch: Partial<Pick<Post, 'text' | 'type' | 'images' | 'pinned' | 'eventId'>>) => call('updatePost', { id, patch }),
     deletePost: (id: string) => call('deletePost', { id }),

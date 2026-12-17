@@ -182,6 +182,7 @@ CREATE TABLE comments (
   author_name  VARCHAR(120) NOT NULL,
   text         VARCHAR(500) NOT NULL,
   created_at   DATETIME(3)  NOT NULL,
+  edited_at    DATETIME(3)  NULL,                     -- set when the author edits the comment
   FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
   FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;

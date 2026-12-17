@@ -186,6 +186,7 @@ final class StatePresenter
                 'authorName' => $c['author_name'],
                 'text' => $c['text'],
                 'createdAt' => db_to_iso($c['created_at']),
+                'editedAt' => $c['edited_at'] ? db_to_iso($c['edited_at']) : null,
             ];
         }
         $posts = [];

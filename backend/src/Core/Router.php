@@ -40,6 +40,8 @@ final class Router
         'updatePost' => [PostController::class, 'updatePost'],
         'deletePost' => [PostController::class, 'deletePost'],
         'addComment' => [CommentController::class, 'addComment'],
+        'updateComment' => [CommentController::class, 'updateComment'],
+        'deleteComment' => [CommentController::class, 'deleteComment'],
         // Clubs and memberships
         'joinClub' => [MembershipController::class, 'joinClub'],
         'leaveClub' => [MembershipController::class, 'leaveClub'],

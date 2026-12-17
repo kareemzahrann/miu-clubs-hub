@@ -10,6 +10,7 @@ import { Button } from '../ui/Button';
 import { ConfirmDialog } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
 import { PostEditor } from './PostEditor';
+import { CommentItem } from './CommentItem';
 import { canManageClub } from '../../lib/permissions';
 import { cn, compactNumber, copyText, formatDate, formatTime, timeAgo } from '../../lib/utils';
 
@@ -236,16 +237,7 @@ export function PostCard({ post, defaultOpenComments = false }: { post: Post; de
           {post.comments.length === 0 && <p className="mb-3 text-sm text-ink-muted">No comments yet. Start the conversation.</p>}
           <ul className="space-y-3">
             {post.comments.map((c) => (
-              <li key={c.id} className="flex gap-2.5">
-                <Avatar name={c.authorName} size={30} />
-                <div className="min-w-0 rounded-xl bg-white px-3 py-2 ring-1 ring-line">
-                  <p className="text-[13px]">
-                    <span className="font-semibold text-ink">{c.authorName}</span>
-                    <span className="ml-2 text-[12px] text-ink-faint">{timeAgo(c.createdAt)}</span>
-                  </p>
-                  <p className="mt-0.5 break-words text-sm text-ink">{c.text}</p>
-                </div>
-              </li>
+              <CommentItem key={c.id} comment={c} post={post} />
             ))}
           </ul>
           <form onSubmit={submitComment} className="mt-3 flex items-center gap-2.5">

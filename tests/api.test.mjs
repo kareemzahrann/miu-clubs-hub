@@ -179,6 +179,34 @@ await test('comments are validated and saved', async () => {
   ok(r);
   assert.ok(r.data.posts.find((p) => p.id === postId).comments.some((c) => c.text === 'See you there!'));
 });
+await test('comments: the author edits and deletes; others cannot edit', async () => {
+  const r = await student.post('addComment', { postId, text: 'First version' });
+  ok(r);
+  const id = r.value;
+  const comment = () => r2.data.posts.find((p) => p.id === postId).comments.find((c) => c.id === id);
+  let r2 = await student.post('updateComment', { commentId: id, text: 'Second version' });
+  ok(r2);
+  assert.equal(comment().text, 'Second version');
+  assert.ok(comment().editedAt, 'marked as edited');
+  err(await student.post('updateComment', { commentId: id, text: '  ' }), /Write something/);
+  err(await other.post('updateComment', { commentId: id, text: 'Not mine' }), /own comments/);
+  err(await other.post('deleteComment', { commentId: id }), /own comments/);
+  err(await admin.post('updateComment', { commentId: id, text: 'Admins cannot rewrite it' }), /own comments/);
+  ok(await student.post('deleteComment', { commentId: id }));
+  err(await student.post('deleteComment', { commentId: id }), /no longer exists/);
+});
+await test('comments: the post\'s club manager and the admin can remove a comment (logged)', async () => {
+  const a = await student.post('addComment', { postId, text: 'Remove me, manager' });
+  const b = await student.post('addComment', { postId, text: 'Remove me, admin' });
+  const warsha = client();
+  ok(await warsha.post('demoLogin', { userId: 'u_mgr_warsha' }));
+  const postClub = a.data.posts.find((p) => p.id === postId).clubId;
+  if (postClub !== 'warsha') err(await warsha.post('deleteComment', { commentId: a.value }), /own comments/);
+  ok(await manager.post('deleteComment', { commentId: a.value }));
+  const r = await admin.post('deleteComment', { commentId: b.value });
+  ok(r);
+  assert.ok(r.data.activity.some((x) => /removed a comment by/.test(x.text)));
+});
 await test('save a post', async () => {
   const r = await student.post('toggleSave', { postId });
   assert.deepEqual(r.data.posts.find((p) => p.id === postId).savedBy, ['u_student']);

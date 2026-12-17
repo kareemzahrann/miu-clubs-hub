@@ -92,7 +92,7 @@ final class Auth
         return $u !== null && $u['role'] === 'platform_admin';
     }
 
-    private static function canManageClub(?array $u, string $clubId): bool
+    public static function canManageClub(?array $u, string $clubId): bool
     {
         if (!$u) {
             return false;

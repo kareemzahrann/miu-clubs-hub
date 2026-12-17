@@ -178,6 +178,8 @@ export interface Comment {
   authorName: string;
   text: string;
   createdAt: string;
+  /** Set when the author edited the comment. */
+  editedAt?: string | null;
 }
 
 export interface Post {
