@@ -71,7 +71,8 @@ final class StatePresenter
     }
 
     /** Club-quiz tags from the database; anything unknown or broken becomes an empty list. */
-    private static function quizTags(?string $json): array
+    /** Club-quiz tags from the database; anything unknown or broken becomes an empty list. */
+    public static function quizTags(?string $json): array
     {
         $tags = $json ? json_decode($json, true) : [];
         return is_array($tags) ? array_values(array_intersect(QuizService::TAGS, $tags)) : [];
@@ -333,6 +334,11 @@ final class StatePresenter
             'version' => self::DATA_VERSION,
             'users' => $users,
             'clubs' => $clubs,
+            // Quiz questions (text only; the scoring stays on the server) and each club's best possible score.
+            'quiz' => [
+                'questions' => QuizService::publicQuestions(),
+                'maxPoints' => (object) array_column(array_map(fn(array $c) => [$c['id'], QuizService::maxPoints($c['quizTags'])], $clubs), 1, 0),
+            ],
             'posts' => $posts,
             'events' => $events,
             'applications' => $applications,

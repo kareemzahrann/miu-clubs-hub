@@ -1,4 +1,4 @@
-import type { ActivityItem, AppNotification, Application, ApplicationDraft, Club, ClubEvent, EmailMessage, InterviewSlot, Membership, Post, User } from '../types';
+import type { ActivityItem, AppNotification, Application, ApplicationDraft, Club, ClubEvent, EmailMessage, InterviewSlot, Membership, Post, QuizData, User } from '../types';
 import { seedClubs } from '../data/clubs';
 import { seedEvents } from '../data/events';
 import { seedPosts } from '../data/posts';
@@ -24,6 +24,8 @@ export interface DataState {
   emails: EmailMessage[];
   /** SR-21: reminders already sent, so each goes out once. */
   remindersSent: string[];
+  /** Sent by the server with the state; not part of the seed data. */
+  quiz?: QuizData;
 }
 
 export const DATA_VERSION = 6;

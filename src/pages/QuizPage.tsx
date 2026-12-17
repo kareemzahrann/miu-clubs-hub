@@ -7,7 +7,9 @@ import { Card, ClubLogo, RecruitmentBadge } from '../components/ui/Display';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { cn, formatDateTime } from '../lib/utils';
 import type { Club, QuizResult } from '../types';
-import { DEFAULT_REASON, QUIZ, maxPoints, score } from '../lib/quiz';
+import { useToast } from '../components/ui/Toast';
+
+const DEFAULT_REASON = 'Your answers match this club’s focus.';
 
 function ResultCard({ club, reason, score: points, max }: { club: Club; reason: string; score: number; max: number }) {
   const { myAppByClub, myClubIds } = useSelectors();
@@ -55,21 +57,28 @@ function ResultCard({ club, reason, score: points, max }: { club: Club; reason: 
 
 export function QuizPage() {
   const { user, data, saveQuizResult } = useStore();
-  // Only approved clubs take part; new clubs join automatically through their quiz tags.
+  const toast = useToast();
+  // Questions come from the server (QuizService); only approved clubs take part in the matching.
+  const QUIZ = data.quiz?.questions ?? [];
+  const maxPoints = (c: Club) => data.quiz?.maxPoints[c.id] ?? 0;
   const quizClubs = useMemo(() => data.clubs.filter((c) => c.approval === 'approved'), [data.clubs]);
   const saved = user?.quizResult;
   const [i, setI] = useState(saved ? QUIZ.length : 0);
+  const [calculating, setCalculating] = useState(false);
   const [answers, setAnswers] = useState<number[]>([]);
   const [result, setResult] = useState<QuizResult | undefined>(saved);
 
-  const choose = (a: number) => {
+  const choose = async (a: number) => {
+    if (calculating) return;
     const next = [...answers.slice(0, i), a];
     setAnswers(next);
     if (i + 1 < QUIZ.length) return setI(i + 1);
-    const { scores, top } = score(next, quizClubs);
-    const r: QuizResult = { clubIds: top, scores, takenAt: new Date().toISOString() };
-    setResult(r);
-    saveQuizResult(r);
+    // Last answer: the server calculates the match and saves it on the profile.
+    setCalculating(true);
+    const r = await saveQuizResult(next);
+    setCalculating(false);
+    if (!r.ok || !r.value) return toast.error('Your result could not be calculated', r.ok ? undefined : r.error);
+    setResult(r.value);
     setI(QUIZ.length);
     window.scrollTo({ top: 0 });
   };

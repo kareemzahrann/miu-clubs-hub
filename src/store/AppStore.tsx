@@ -116,7 +116,8 @@ function useStoreValue(initial: { data: DataState; userId: string | null; demoMo
     resetPassword: (token: string, password: string) => call('resetPassword', { token, password }),
     changePassword: (current: string, next: string) => call('changePassword', { current, next }),
     setEmailNotifications: (on: boolean) => fire('setEmailNotifications', { on }),
-    saveQuizResult: (result: QuizResult) => fire('saveQuizResult', { result }),
+    /** Sends the quiz answers; the server calculates and saves the result (SR-19, SR-20) and returns it. */
+    saveQuizResult: (answers: number[]) => call<QuizResult>('saveQuizResult', { answers }),
     logout: () => fire('logout'),
     updateProfile: (patch: Partial<Pick<User, 'name' | 'faculty' | 'year' | 'bio' | 'skills' | 'interests' | 'avatar'>>) =>
       call('updateProfile', { patch: { ...patch, avatar: 'avatar' in patch ? (patch.avatar ?? '') : undefined } }),

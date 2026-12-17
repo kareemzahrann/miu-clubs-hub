@@ -73,6 +73,13 @@ export interface User {
   demoAccount?: boolean;
 }
 
+/** The club quiz as the server sends it: question text only (scoring happens on the server, SR-19). */
+export interface QuizData {
+  questions: { q: string; options: { text: string }[] }[];
+  /** Highest score each club can reach, for the "x of y points" line. */
+  maxPoints: Record<string, number>;
+}
+
 export interface QuizResult {
   clubIds: string[];
   scores: Record<string, number>;
