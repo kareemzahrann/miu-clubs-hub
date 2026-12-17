@@ -6,7 +6,7 @@ set "XAMPP=C:\xampp"
 set "HERE=%~dp0"
 set "APP=%HERE%miu-clubs-hub"
 rem Bump VERSION when a new miu-clubs-hub-ready.zip is delivered: the project is updated and the demo data reloaded.
-set "VERSION=2026-12-17-fixes2"
+set "VERSION=2026-12-17-mail"
 
 echo.
 echo  MIU Clubs Hub - starting...
