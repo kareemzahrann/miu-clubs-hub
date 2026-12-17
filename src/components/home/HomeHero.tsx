@@ -126,9 +126,9 @@ export function HomeHero() {
   return (
     <section aria-label="Find your community" className="relative -mt-6 mb-10 mx-[calc(50%-50vw)] bg-[#F8F8F9]">
       {/* full-width photo band; the top bar floats over it */}
-      <div className="relative isolate flex min-h-[600px] items-center overflow-hidden pb-28 pt-28 sm:min-h-[690px] sm:pb-32 sm:pt-28">
+      <div className="relative isolate z-10 flex min-h-[600px] items-center overflow-x-clip pb-28 pt-28 sm:min-h-[690px] sm:pb-32 sm:pt-28">
         <HeroBackdrop />
-        <div className="mx-auto w-full max-w-4xl px-5 text-center text-white">
+        <div className="relative z-20 mx-auto w-full max-w-4xl px-5 text-center text-white">
           <p className="font-hero text-[12px] font-semibold uppercase tracking-[0.38em] text-white drop-shadow-[0_1px_6px_rgba(10,26,51,0.45)] motion-safe:animate-rise sm:text-[14px]">Student Activities &amp; Clubs</p>
           <h1 className="mt-5 font-hero text-[36px] font-bold leading-[1.08] tracking-[-0.01em] drop-shadow-[0_2px_14px_rgba(10,26,51,0.45)] motion-safe:animate-rise sm:text-[56px] lg:text-[64px]" style={{ animationDelay: '80ms' }}>
             Find your community at

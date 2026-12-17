@@ -2,6 +2,7 @@
 //   1. Start MySQL and the API:  php -S localhost:8000 backend/server.php
 //   2. Run:                      npm run test:api      (or API_URL=http://host/path/api node tests/api.test.mjs)
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 
 const API = process.env.API_URL ?? 'http://localhost:8000/api';
 const PASSWORD = 'Demo@1234';
@@ -285,12 +286,29 @@ await test('event validation (end after start, future date)', async () => {
   const start = new Date(Date.now() + 3 * 86400000);
   err(await manager.post('createEvent', { input: { clubId: 'acpc', title: 'Bad event', type: 'Workshop', summary: 'A short summary', description: 'x'.repeat(40), image: '', start: start.toISOString(), end: start.toISOString(), location: 'Lab', capacity: 2, registrationDeadline: start.toISOString(), schedule: [], allowCancel: true } }), /End time/);
 });
+await test('event dates: registration closes today or later, on or before the event', async () => {
+  const start = new Date(Date.now() + 3 * 86400000);
+  const end = new Date(start.getTime() + 2 * 3600000);
+  const base = { clubId: 'acpc', title: 'Date rules event', type: 'Workshop', summary: 'Checking the date rules', description: 'An event used by the tests to check the date rules.', image: '', start: start.toISOString(), end: end.toISOString(), location: 'Lab', capacity: 5, schedule: [], allowCancel: true };
+  err(await manager.post('createEvent', { input: { ...base, registrationDeadline: new Date(Date.now() - 86400000).toISOString() } }), /today or later/);
+  err(await manager.post('createEvent', { input: { ...base, registrationDeadline: new Date(start.getTime() + 86400000).toISOString() } }), /before the event starts/);
+});
 await test('manager creates an event with capacity 1', async () => {
   const start = new Date(Date.now() + 3 * 86400000);
   const end = new Date(start.getTime() + 2 * 3600000);
   const r = await manager.post('createEvent', { input: { clubId: 'acpc', title: 'Tiny Workshop', type: 'Workshop', summary: 'Only one seat available', description: 'A very small workshop to test the waiting list rules.', image: '', start: start.toISOString(), end: end.toISOString(), location: 'Lab 2', capacity: 1, registrationDeadline: start.toISOString(), schedule: [{ time: '10:00', title: 'Intro' }], allowCancel: true } });
   ok(r);
   evId = r.value;
+});
+await test('editing an event: changed dates cannot be in the past; a past event can still be fixed', async () => {
+  const ev = (await manager.get('state')).data.events.find((e) => e.id === evId);
+  const past = new Date(Date.now() - 86400000);
+  err(await manager.post('updateEvent', { id: evId, patch: { start: past.toISOString(), end: new Date(past.getTime() + 3600000).toISOString(), registrationDeadline: past.toISOString() } }), /can’t be in the past/);
+  err(await manager.post('updateEvent', { id: evId, patch: { registrationDeadline: past.toISOString() } }), /registration closing time can’t be in the past/);
+  ok(await manager.post('updateEvent', { id: evId, patch: { title: ev.title, start: ev.start, end: ev.end, registrationDeadline: ev.registrationDeadline } }));
+  // A past event keeps its dates; its text can still be corrected.
+  const old = (await manager.get('state')).data.events.find((e) => e.clubId === 'acpc' && new Date(e.end) < new Date() && e.status !== 'cancelled');
+  ok(await manager.post('updateEvent', { id: old.id, patch: { description: old.description + ' (corrected)', start: old.start, end: old.end, registrationDeadline: old.registrationDeadline } }));
 });
 await test('register; full event refuses; waiting list; cancel promotes the next student', async () => {
   ok(await student.post('registerEvent', { eventId: evId }));
@@ -357,10 +375,25 @@ await test('event approval: an event set back to pending is hidden and takes no 
 await test('recruitment period: after the end date no application is accepted', async () => {
   const acpc = (await manager.get('state')).data.clubs.find((c) => c.id === 'acpc');
   const before = acpc.recruitment;
-  const past = new Date(Date.now() - 2 * 86_400_000).toISOString();
-  ok(await manager.post('updateClub', { clubId: 'acpc', patch: { recruitment: { ...before, status: 'open', startDate: new Date(Date.now() - 9 * 86_400_000).toISOString(), deadline: past } } }));
+  // The website refuses past dates, so the test sets an ended recruitment directly in the database.
+  const setDates = (start, end) => {
+    const run = spawnSync(process.env.PHP || 'php', ['tests/support/set-recruitment-dates.php', 'acpc', start, end], { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr || run.error?.message);
+  };
+  setDates(new Date(Date.now() - 9 * 86_400_000).toISOString(), new Date(Date.now() - 2 * 86_400_000).toISOString());
   // Drafts can still be saved; submitting after the end date is refused (SR-13).
   err(await other.post('submitApplication', { input: { clubId: 'acpc', department: before.departments[0], answers: {} } }), /has ended/);
+  setDates(before.startDate, before.deadline);
+});
+await test('recruitment dates: a changed start or end date cannot be in the past', async () => {
+  const before = (await manager.get('state')).data.clubs.find((c) => c.id === 'acpc').recruitment;
+  const day = 86_400_000;
+  err(await manager.post('updateClub', { clubId: 'acpc', patch: { recruitment: { ...before, startDate: new Date(Date.now() - 30 * day).toISOString() } } }), /start date can’t be in the past/);
+  err(await manager.post('updateClub', { clubId: 'acpc', patch: { recruitment: { ...before, deadline: new Date(Date.now() - 2 * day).toISOString() } } }), /end date can’t be in the past/);
+  err(await manager.post('updateClub', { clubId: 'acpc', patch: { recruitment: { ...before, startDate: new Date(Date.now() + 10 * day).toISOString(), deadline: new Date(Date.now() + 5 * day).toISOString() } } }), /after its start date/);
+  // Unchanged dates (even if the start date is already past) don't block other changes.
+  ok(await manager.post('updateClub', { clubId: 'acpc', patch: { recruitment: { ...before, departments: [...before.departments] } } }));
+  ok(await manager.post('updateClub', { clubId: 'acpc', patch: { recruitment: { ...before, deadline: new Date(Date.now() + 20 * day).toISOString() } } }));
   ok(await manager.post('updateClub', { clubId: 'acpc', patch: { recruitment: before } }));
 });
 await test('role limits: admin cannot post; managers cannot register, join a waitlist or take the quiz', async () => {
@@ -387,8 +420,8 @@ await test('a post can carry an uploaded image', async () => {
   ok(r);
   assert.deepEqual(r.data.posts.find((p) => p.id === r.value).images, [uploaded]);
 });
-await test('admin adds a club with a logo and description; others cannot', async () => {
-  const input = { name: 'Test Club', shortName: 'Test', category: 'Academic & Professional', tagline: 'Created by the API tests.', description: 'A temporary club created by the automated tests and removed when they finish.', mission: '', joinMode: 'application', founded: new Date().getFullYear(), logo: uploaded, quizTags: ['coding'], quizReason: 'Test reason.', manager: { name: 'Test Manager', email: mgrEmail, password: 'Manager#123' } };
+await test('admin adds a club with a logo, cover photo and description; others cannot', async () => {
+  const input = { name: 'Test Club', shortName: 'Test', category: 'Academic & Professional', tagline: 'Created by the API tests.', description: 'A temporary club created by the automated tests and removed when they finish.', mission: '', joinMode: 'application', founded: new Date().getFullYear(), logo: uploaded, cover: uploaded, quizTags: ['coding'], quizReason: 'Test reason.', manager: { name: 'Test Manager', email: mgrEmail, password: 'Manager#123' } };
   err(await admin.post('createClub', { input: { ...input, manager: undefined } }), /Manager name is required/);
   err(await admin.post('createClub', { input: { ...input, manager: { ...input.manager, email: 'acpc@miuegypt.edu.eg' } } }), /already exists/);
   err(await admin.post('createClub', { input: { ...input, manager: { ...input.manager, email: 'someone@gmail.com' } } }), /university address/);
@@ -396,12 +429,15 @@ await test('admin adds a club with a logo and description; others cannot', async
   err(await manager.post('createClub', { input }), /Student Activities Office|administrator/i);
   err(await admin.post('createClub', { input: { ...input, logo: '' } }), /logo/);
   err(await admin.post('createClub', { input: { ...input, logo: 'https://example.com/logo.png' } }), /logo/);
+  err(await admin.post('createClub', { input: { ...input, cover: '' } }), /cover photo/);
+  err(await admin.post('createClub', { input: { ...input, cover: 'https://example.com/cover.jpg' } }), /cover photo/);
   err(await admin.post('createClub', { input: { ...input, description: 'Too short' } }), /30 characters/);
   err(await admin.post('createClub', { input: { ...input, quizTags: ['hacking'] } }), /quiz interest/);
   const r = await admin.post('createClub', { input });
   ok(r);
   const club = r.data.clubs.find((c) => c.id === r.value);
   assert.equal(club.logo, uploaded);
+  assert.equal(club.cover, uploaded);
   assert.equal(club.description, input.description);
   assert.equal(club.approval, 'approved');
   assert.deepEqual(club.quizTags, ['coding']);
@@ -411,13 +447,15 @@ await test('admin adds a club with a logo and description; others cannot', async
   assert.ok((await student.get('state')).data.clubs.some((c) => c.id === r.value));
   newClubId = r.value;
 });
-await test('the new club\'s manager logs in and edits the profile, but not the name', async () => {
+await test('the new club\'s manager logs in and edits the profile and cover, but not the name', async () => {
   const m = client();
   ok(await m.post('login', { email: mgrEmail, password: 'Manager#123', remember: false }));
   const me = (await m.get('state')).data.users.find((u) => u.email === mgrEmail);
   assert.equal(me.role, 'club_admin');
   assert.equal(me.managedClubId, newClubId);
   ok(await m.post('updateClub', { clubId: newClubId, patch: { description: 'An updated description that is long enough to show.', quizTags: ['coding', 'art'], logo: uploaded } }));
+  err(await m.post('updateClub', { clubId: newClubId, patch: { cover: 'https://example.com/cover.jpg' } }), /cover photo/);
+  ok(await m.post('updateClub', { clubId: newClubId, patch: { cover: uploaded } }));
   err(await m.post('updateClub', { clubId: newClubId, patch: { name: 'Renamed Club' } }), /Student Activities Office/);
   err(await m.post('updateClub', { clubId: 'acpc', patch: { description: 'Trying to edit another club, which is not allowed.' } }), /own club/);
   ok(await m.post('createPost', { input: { clubId: newClubId, type: 'announcement', text: 'Our first post as a new club.', images: [] } }));
@@ -496,6 +534,21 @@ await test('logout ends the session', async () => {
 });
 
 // Leave the original demo data behind (removes the test club, uploads' posts, etc.).
+await test('club managers are notified when a student joins or leaves', async () => {
+  const utopiaMgr = client();
+  ok(await utopiaMgr.post('demoLogin', { userId: 'u_mgr_utopia' }));
+  const joiner = client();
+  ok(await joiner.login('kareem2603148@miuegypt.edu.eg'));
+  ok(await admin.post('updateClub', { clubId: 'utopia', patch: { joinMode: 'open' } }));
+  await joiner.post('leaveClub', { clubId: 'utopia' });
+  ok(await joiner.post('joinClub', { clubId: 'utopia' }));
+  let notes = (await utopiaMgr.get('state')).data.notifications;
+  assert.ok(notes.some((n) => n.title.startsWith('New member:')), 'manager told about the new member');
+  ok(await joiner.post('leaveClub', { clubId: 'utopia' }));
+  notes = (await utopiaMgr.get('state')).data.notifications;
+  assert.ok(notes.some((n) => / left Utopia/.test(n.title)), 'manager told the student left');
+  ok(await admin.post('updateClub', { clubId: 'utopia', patch: { joinMode: 'application' } }));
+});
 await test('reset the demo data after the tests', async () => {
   const c = client();
   await c.post('demoLogin', { userId: 'u_admin' });

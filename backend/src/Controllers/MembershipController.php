@@ -24,6 +24,7 @@ final class MembershipController
             q('INSERT INTO memberships (user_id, club_id, joined_at) VALUES (?,?,?)', [$u['id'], $club['id'], now_db()]);
             q('UPDATE clubs SET member_count = member_count + 1 WHERE id = ?', [$club['id']]);
             Notifier::notify([$u['id']], 'system', "You joined {$club['name']}", 'Their posts now appear in your Following feed.', "/clubs/{$club['id']}");
+            Notifier::notify(ClubRepository::managersOf($club['id']), 'system', "New member: {$u['name']}", "{$u['name']} joined {$club['name']}.", "/clubs/{$club['id']}");
             ActivityLog::record("{$u['name']} joined {$club['name']}");
         });
         return null;
@@ -37,6 +38,9 @@ final class MembershipController
             $n = q('DELETE FROM memberships WHERE user_id = ? AND club_id = ?', [$u['id'], $clubId])->rowCount();
             if ($n) {
                 q('UPDATE clubs SET member_count = GREATEST(0, member_count - 1) WHERE id = ?', [$clubId]);
+                $club = ClubRepository::findOrFail($clubId);
+                Notifier::notify(ClubRepository::managersOf($clubId), 'system', "{$u['name']} left {$club['short_name']}", "{$u['name']} is no longer a member of {$club['name']}.", "/clubs/{$clubId}");
+                ActivityLog::record("{$u['name']} left {$club['name']}");
             }
         });
         return null;

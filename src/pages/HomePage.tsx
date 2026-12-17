@@ -12,14 +12,17 @@ import { Avatar, Card, EmptyState, Tabs } from '../components/ui/Display';
 import { ButtonLink } from '../components/ui/Button';
 import { SearchInput, Select } from '../components/ui/Form';
 import { CLUB_CATEGORIES, POST_TYPE_LABEL, type PostType } from '../types';
-import { postableClubs } from '../lib/permissions';
+import { isStudent, postableClubs } from '../lib/permissions';
 
 type Tab = 'foryou' | 'following' | 'latest';
 
 export function HomePage() {
   const { data, user } = useStore();
   const { clubById, myClubIds, upcomingInterviews } = useSelectors();
-  const [tab, setTab] = useState<Tab>('foryou');
+  const [chosenTab, setTab] = useState<Tab>('foryou');
+  // Only students can join clubs, so only they have a Following feed.
+  const student = isStudent(user);
+  const tab: Tab = !student && chosenTab === 'following' ? 'foryou' : chosenTab;
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('');
   const [type, setType] = useState<PostType | ''>('');
@@ -82,7 +85,7 @@ export function HomePage() {
             onChange={setTab}
             tabs={[
               { id: 'foryou', label: 'For You' },
-              { id: 'following', label: 'Following' },
+              ...(student ? [{ id: 'following' as const, label: 'Following' }] : []),
               { id: 'latest', label: 'Latest' },
             ]}
           />

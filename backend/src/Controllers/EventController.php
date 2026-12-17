@@ -96,6 +96,9 @@ final class EventController
         if (ts($e['start_at']) < time()) {
             throw new ApiError('The event must be in the future.');
         }
+        if (ts($e['registration_deadline']) < time()) {
+            throw new ApiError('Registration must close today or later.');
+        }
         $id = uid('ev');
         tx(function () use ($id, $club, $e) {
             q('INSERT INTO events (id, club_id, title, type, summary, description, image, start_at, end_at, location, capacity, registration_deadline, schedule, allow_cancel, approval, status, created_at)
@@ -129,6 +132,13 @@ final class EventController
             }
             $merged = array_merge($ev, $patch);
             self::checkTimes($merged);
+            // A date that is changed can't be moved into the past; unchanged dates of a past event are kept.
+            $labels = ['start_at' => 'The new start time', 'end_at' => 'The new end time', 'registration_deadline' => 'The new registration closing time'];
+            foreach ($labels as $k => $label) {
+                if (isset($patch[$k]) && ts($patch[$k]) !== ts($ev[$k]) && ts($patch[$k]) < time()) {
+                    throw new ApiError("$label can’t be in the past.");
+                }
+            }
             $keyChange = false;
             foreach (['title', 'start_at', 'end_at', 'location'] as $k) {
                 if (isset($patch[$k]) && self::compareValue($patch[$k], $k) !== self::compareValue($ev[$k], $k)) {

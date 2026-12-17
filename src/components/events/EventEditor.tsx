@@ -82,12 +82,20 @@ export function EventEditor({ open, onClose, clubId, event }: { open: boolean; o
     if (!f.location.trim()) e.location = 'Where is it happening?';
     const cap = Number(f.capacity);
     if (!Number.isInteger(cap) || cap < 1 || cap > 2000) e.capacity = 'Capacity must be a whole number between 1 and 2000.';
-    const start = combine(f.date, f.startTime);
-    const end = combine(f.date, f.endTime);
-    if (!event && new Date(start) < new Date()) e.date = 'The event must be in the future.';
+    // When editing, a date that was not touched keeps its saved value, so a past event's text can still be fixed.
+    const startChanged = !event || f.date !== dateKey(event.start) || f.startTime !== hhmm(event.start);
+    const endChanged = !event || f.date !== dateKey(event.end) || f.endTime !== hhmm(event.end);
+    const deadlineChanged = !event || f.deadlineDate !== dateKey(event.registrationDeadline);
+    const start = startChanged ? combine(f.date, f.startTime) : event!.start;
+    const end = endChanged ? combine(f.date, f.endTime) : event!.end;
+    const now = new Date();
+    if (startChanged && new Date(start) < now) e.date = event ? 'The new date and start time can’t be in the past.' : 'The event must be in the future.';
+    else if (endChanged && new Date(end) < now) e.endTime = 'The end time can’t be in the past.';
     if (new Date(end) <= new Date(start)) e.endTime = 'End time must be after the start time.';
     const deadline = combine(f.deadlineDate, '23:59');
-    if (f.deadlineDate > f.date) e.deadlineDate = 'Registration must close before the event starts.';
+    if (!f.deadlineDate) e.deadlineDate = 'Choose when registration closes.';
+    else if (deadlineChanged && f.deadlineDate < dateKey(now)) e.deadlineDate = 'Registration must close today or later.';
+    else if (f.deadlineDate > f.date) e.deadlineDate = 'Registration must close on or before the event date.';
     setErrors(e);
     if (Object.keys(e).length) return;
     setSaving(true);
@@ -103,7 +111,7 @@ export function EventEditor({ open, onClose, clubId, event }: { open: boolean; o
         end,
         location: f.location.trim(),
         capacity: cap,
-        registrationDeadline: new Date(deadline) > new Date(start) ? start : deadline,
+        registrationDeadline: !deadlineChanged && !startChanged ? event!.registrationDeadline : new Date(deadline) > new Date(start) ? start : deadline,
         allowCancel: f.allowCancel,
         schedule: f.schedule.filter((s) => s.time && s.title),
       };

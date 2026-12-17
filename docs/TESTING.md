@@ -3,7 +3,7 @@
 Generated from the latest test runs by `scripts/test-report.mjs`. Do not edit by hand: run the tests again.
 
 - **Unit tests:** 41 of 41 passed (23 PHP, 18 TypeScript).
-- **API (integration) tests:** 55 of 55 passed (run 2026-12-17 00:19 UTC).
+- **API (integration) tests:** 59 of 59 passed (run 2026-12-17 19:27 UTC).
 
 ## How to run
 
@@ -96,29 +96,33 @@ Unit tests check one class or function on its own (`tests/unit/php/run.php`, `te
 | IT-30 | manager invites; student books one slot; a slot cannot be double-booked | SR-15, NFR-16 | **Pass** |
 | IT-31 | interview result: score validated, acceptance creates membership | SR-16, SR-14 | **Pass** |
 | IT-32 | event validation (end after start, future date) | SR-06, NFR-09 | **Pass** |
-| IT-33 | manager creates an event with capacity 1 | SR-06 | **Pass** |
-| IT-34 | register; full event refuses; waiting list; cancel promotes the next student | SR-08, SR-09, NFR-16 | **Pass** |
-| IT-35 | capacity cannot drop below registrations | SR-08 | **Pass** |
-| IT-36 | confirm attendance, check-in, then cancel the event notifies attendees | SR-10, SR-04 | **Pass** |
-| IT-37 | every club has quiz tags (the five original clubs keep their quiz match) | SR-18 | **Pass** |
-| IT-38 | quiz: the server calculates and saves the result; a retake replaces it | SR-19, SR-20, NFR-12 | **Pass** |
-| IT-39 | event approval: an event set back to pending is hidden and takes no registrations | SR-07 | **Pass** |
-| IT-40 | recruitment period: after the end date no application is accepted | SR-11, SR-13 | **Pass** |
-| IT-41 | role limits: admin cannot post; managers cannot register, join a waitlist or take the quiz | SR-02, SR-03 | **Pass** |
-| IT-42 | image upload: managers upload real images; students and fake images are refused | SR-25, NFR-10 | **Pass** |
-| IT-43 | a post can carry an uploaded image | SR-03 | **Pass** |
-| IT-44 | admin adds a club with a logo and description; others cannot | SR-25, NFR-18 | **Pass** |
-| IT-45 | the new club's manager logs in and edits the profile, but not the name | SR-01, SR-03, SR-18 | **Pass** |
-| IT-46 | admin adds a second manager; e-mail must be new | SR-01, SR-25 | **Pass** |
-| IT-47 | privacy: visitors and students don't get other students' e-mails, IDs or attendee lists | NFR-10, NFR-12 | **Pass** |
-| IT-48 | attachment download: applicant, that club's manager and admin only | SR-12, NFR-12 | **Pass** |
-| IT-49 | member counts are the real number of members; accepted applicants are members | SR-14, SR-23 | **Pass** |
-| IT-50 | only the administrator can reset the demo data | SR-02 | **Pass** |
-| IT-51 | admin suspends a student, who can no longer log in | SR-02, NFR-13 | **Pass** |
-| IT-52 | admin sees the activity log; students do not | NFR-13 | **Pass** |
-| IT-53 | mark all notifications read | SR-04 | **Pass** |
-| IT-54 | logout ends the session | NFR-10 | **Pass** |
-| IT-55 | reset the demo data after the tests | SR-02 | **Pass** |
+| IT-33 | event dates: registration closes today or later, on or before the event | SR-06, NFR-09 | **Pass** |
+| IT-34 | manager creates an event with capacity 1 | SR-06 | **Pass** |
+| IT-35 | editing an event: changed dates cannot be in the past; a past event can still be fixed | SR-06, SR-07, NFR-09 | **Pass** |
+| IT-36 | register; full event refuses; waiting list; cancel promotes the next student | SR-08, SR-09, NFR-16 | **Pass** |
+| IT-37 | capacity cannot drop below registrations | SR-08 | **Pass** |
+| IT-38 | confirm attendance, check-in, then cancel the event notifies attendees | SR-10, SR-04 | **Pass** |
+| IT-39 | every club has quiz tags (the five original clubs keep their quiz match) | SR-18 | **Pass** |
+| IT-40 | quiz: the server calculates and saves the result; a retake replaces it | SR-19, SR-20, NFR-12 | **Pass** |
+| IT-41 | event approval: an event set back to pending is hidden and takes no registrations | SR-07 | **Pass** |
+| IT-42 | recruitment period: after the end date no application is accepted | SR-11, SR-13 | **Pass** |
+| IT-43 | recruitment dates: a changed start or end date cannot be in the past | SR-11, NFR-09 | **Pass** |
+| IT-44 | role limits: admin cannot post; managers cannot register, join a waitlist or take the quiz | SR-02, SR-03 | **Pass** |
+| IT-45 | image upload: managers upload real images; students and fake images are refused | SR-25, NFR-10 | **Pass** |
+| IT-46 | a post can carry an uploaded image | SR-03 | **Pass** |
+| IT-47 | admin adds a club with a logo, cover photo and description; others cannot | SR-25, NFR-18 | **Pass** |
+| IT-48 | the new club's manager logs in and edits the profile and cover, but not the name | SR-01, SR-03, SR-18 | **Pass** |
+| IT-49 | admin adds a second manager; e-mail must be new | SR-01, SR-25 | **Pass** |
+| IT-50 | privacy: visitors and students don't get other students' e-mails, IDs or attendee lists | NFR-10, NFR-12 | **Pass** |
+| IT-51 | attachment download: applicant, that club's manager and admin only | SR-12, NFR-12 | **Pass** |
+| IT-52 | member counts are the real number of members; accepted applicants are members | SR-14, SR-23 | **Pass** |
+| IT-53 | only the administrator can reset the demo data | SR-02 | **Pass** |
+| IT-54 | admin suspends a student, who can no longer log in | SR-02, NFR-13 | **Pass** |
+| IT-55 | admin sees the activity log; students do not | NFR-13 | **Pass** |
+| IT-56 | mark all notifications read | SR-04 | **Pass** |
+| IT-57 | logout ends the session | NFR-10 | **Pass** |
+| IT-58 | club managers are notified when a student joins or leaves | SR-04, SR-28 | **Pass** |
+| IT-59 | reset the demo data after the tests | SR-02 | **Pass** |
 
 ## 6.2 Test traceability
 
@@ -197,59 +201,63 @@ Unit tests check one class or function on its own (`tests/unit/php/run.php`, `te
 | IT-30 | SR-15, NFR-16 |
 | IT-31 | SR-16, SR-14 |
 | IT-32 | SR-06, NFR-09 |
-| IT-33 | SR-06 |
-| IT-34 | SR-08, SR-09, NFR-16 |
-| IT-35 | SR-08 |
-| IT-36 | SR-10, SR-04 |
-| IT-37 | SR-18 |
-| IT-38 | SR-19, SR-20, NFR-12 |
-| IT-39 | SR-07 |
-| IT-40 | SR-11, SR-13 |
-| IT-41 | SR-02, SR-03 |
-| IT-42 | SR-25, NFR-10 |
-| IT-43 | SR-03 |
-| IT-44 | SR-25, NFR-18 |
-| IT-45 | SR-01, SR-03, SR-18 |
-| IT-46 | SR-01, SR-25 |
-| IT-47 | NFR-10, NFR-12 |
-| IT-48 | SR-12, NFR-12 |
-| IT-49 | SR-14, SR-23 |
-| IT-50 | SR-02 |
-| IT-51 | SR-02, NFR-13 |
-| IT-52 | NFR-13 |
-| IT-53 | SR-04 |
-| IT-54 | NFR-10 |
-| IT-55 | SR-02 |
+| IT-33 | SR-06, NFR-09 |
+| IT-34 | SR-06 |
+| IT-35 | SR-06, SR-07, NFR-09 |
+| IT-36 | SR-08, SR-09, NFR-16 |
+| IT-37 | SR-08 |
+| IT-38 | SR-10, SR-04 |
+| IT-39 | SR-18 |
+| IT-40 | SR-19, SR-20, NFR-12 |
+| IT-41 | SR-07 |
+| IT-42 | SR-11, SR-13 |
+| IT-43 | SR-11, NFR-09 |
+| IT-44 | SR-02, SR-03 |
+| IT-45 | SR-25, NFR-10 |
+| IT-46 | SR-03 |
+| IT-47 | SR-25, NFR-18 |
+| IT-48 | SR-01, SR-03, SR-18 |
+| IT-49 | SR-01, SR-25 |
+| IT-50 | NFR-10, NFR-12 |
+| IT-51 | SR-12, NFR-12 |
+| IT-52 | SR-14, SR-23 |
+| IT-53 | SR-02 |
+| IT-54 | SR-02, NFR-13 |
+| IT-55 | NFR-13 |
+| IT-56 | SR-04 |
+| IT-57 | NFR-10 |
+| IT-58 | SR-04, SR-28 |
+| IT-59 | SR-02 |
 
 ### Requirements and the tests that cover them
 
 | SRS ID | Tests |
 |---|---|
-| SR-01 | UT-01, UT-02, UT-03, UT-04, UT-05, UT-06, UT-07, UT-24, UT-25, UT-26, UT-27, UT-28, IT-10, IT-11, IT-12, IT-13, IT-14, IT-15, IT-16, IT-17, IT-18, IT-45, IT-46 |
-| SR-02 | UT-23, UT-31, UT-32, UT-33, UT-34, IT-02, IT-06, IT-21, IT-23, IT-25, IT-41, IT-50, IT-51, IT-55 |
-| SR-03 | UT-29, UT-30, IT-07, IT-20, IT-24, IT-41, IT-43, IT-45 |
-| SR-04 | IT-14, IT-20, IT-28, IT-36, IT-53 |
+| SR-01 | UT-01, UT-02, UT-03, UT-04, UT-05, UT-06, UT-07, UT-24, UT-25, UT-26, UT-27, UT-28, IT-10, IT-11, IT-12, IT-13, IT-14, IT-15, IT-16, IT-17, IT-18, IT-48, IT-49 |
+| SR-02 | UT-23, UT-31, UT-32, UT-33, UT-34, IT-02, IT-06, IT-21, IT-23, IT-25, IT-44, IT-53, IT-54, IT-59 |
+| SR-03 | UT-29, UT-30, IT-07, IT-20, IT-24, IT-44, IT-46, IT-48 |
+| SR-04 | IT-14, IT-20, IT-28, IT-38, IT-56, IT-58 |
 | SR-05 | UT-36, UT-37, UT-38 |
-| SR-06 | UT-10, IT-32, IT-33 |
-| SR-07 | IT-39 |
-| SR-08 | UT-39, IT-34, IT-35 |
-| SR-09 | IT-34 |
-| SR-10 | IT-36 |
-| SR-11 | IT-40 |
-| SR-12 | UT-11, UT-18, IT-26, IT-27, IT-48 |
-| SR-13 | UT-21, UT-22, IT-28, IT-40 |
-| SR-14 | IT-28, IT-31, IT-49 |
+| SR-06 | UT-10, IT-32, IT-33, IT-34, IT-35 |
+| SR-07 | IT-35, IT-41 |
+| SR-08 | UT-39, IT-36, IT-37 |
+| SR-09 | IT-36 |
+| SR-10 | IT-38 |
+| SR-11 | IT-42, IT-43 |
+| SR-12 | UT-11, UT-18, IT-26, IT-27, IT-51 |
+| SR-13 | UT-21, UT-22, IT-28, IT-42 |
+| SR-14 | IT-28, IT-31, IT-52 |
 | SR-15 | IT-29, IT-30 |
 | SR-16 | IT-31 |
 | SR-17 | — (checked by review or a usability test, see below) |
-| SR-18 | UT-12, UT-14, IT-37, IT-45 |
-| SR-19 | UT-13, UT-16, UT-17, IT-38 |
-| SR-20 | IT-38 |
+| SR-18 | UT-12, UT-14, IT-39, IT-48 |
+| SR-19 | UT-13, UT-16, UT-17, IT-40 |
+| SR-20 | IT-40 |
 | SR-21 | — (checked by review or a usability test, see below) |
 | SR-22 | UT-15 |
-| SR-23 | UT-40, IT-49 |
+| SR-23 | UT-40, IT-52 |
 | SR-24 | UT-40, UT-41 |
-| SR-25 | IT-42, IT-44, IT-46 |
+| SR-25 | IT-45, IT-47, IT-49 |
 | NFR-01 | — (checked by review or a usability test, see below) |
 | NFR-02 | — (checked by review or a usability test, see below) |
 | NFR-03 | — (checked by review or a usability test, see below) |
@@ -258,15 +266,16 @@ Unit tests check one class or function on its own (`tests/unit/php/run.php`, `te
 | NFR-06 | UT-12 |
 | NFR-07 | — (checked by review or a usability test, see below) |
 | NFR-08 | — (checked by review or a usability test, see below) |
-| NFR-09 | UT-04, UT-08, UT-09, UT-17, UT-25, UT-35, IT-04, IT-22, IT-27, IT-32 |
-| NFR-10 | UT-05, UT-06, UT-07, UT-20, UT-28, IT-03, IT-04, IT-05, IT-06, IT-09, IT-13, IT-18, IT-19, IT-23, IT-42, IT-47, IT-54 |
+| NFR-09 | UT-04, UT-08, UT-09, UT-17, UT-25, UT-35, IT-04, IT-22, IT-27, IT-32, IT-33, IT-35, IT-43 |
+| NFR-10 | UT-05, UT-06, UT-07, UT-20, UT-28, IT-03, IT-04, IT-05, IT-06, IT-09, IT-13, IT-18, IT-19, IT-23, IT-45, IT-50, IT-57 |
 | NFR-11 | — (checked by review or a usability test, see below) |
-| NFR-12 | UT-19, IT-08, IT-38, IT-47, IT-48 |
-| NFR-13 | IT-24, IT-51, IT-52 |
+| NFR-12 | UT-19, IT-08, IT-40, IT-50, IT-51 |
+| NFR-13 | IT-24, IT-54, IT-55 |
 | NFR-14 | IT-01 |
 | NFR-15 | — (checked by review or a usability test, see below) |
-| NFR-16 | IT-30, IT-34 |
+| NFR-16 | IT-30, IT-36 |
 | NFR-17 | UT-23 |
-| NFR-18 | IT-44 |
+| NFR-18 | IT-47 |
+| SR-28 | IT-58 |
 
 Requirements without an automated test are about speed, availability, browsers, phones, HTTPS or ease of use (for example NFR-01 to NFR-08, NFR-11, NFR-14, NFR-15). They are checked by hand, by a usability test with new students, or on the production server, not by unit or API tests.

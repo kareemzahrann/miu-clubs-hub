@@ -35,6 +35,15 @@ final class ClubController
             $sets[] = 'logo = ?';
             $params[] = $logo !== '' ? $logo : null;
         }
+        if (array_key_exists('cover', $patch)) {
+            // A club always keeps a cover photo: it can be replaced, not removed.
+            $cover = trim((string) $patch['cover']);
+            if (!ImageStore::isMediaRef($cover)) {
+                throw new ApiError('Upload the cover photo again.');
+            }
+            $sets[] = 'cover = ?';
+            $params[] = $cover;
+        }
         if (array_key_exists('quizTags', $patch)) {
             $sets[] = 'quiz_tags = ?';
             $params[] = jenc(self::cleanQuizTags($patch['quizTags']));
@@ -83,6 +92,15 @@ final class ClubController
             $r = self::cleanRecruitment($patch['recruitment']);
             // A cleared date (null) removes the key: the app treats missing and empty the same.
             $merged = array_filter(array_merge($old, $r), fn($v) => $v !== null);
+            // A changed start or end date can't be before today (university time); unchanged dates are kept.
+            $todayStart = local_ts((new DateTimeImmutable('now', local_tz()))->format('Y-m-d'), '00:00');
+            foreach (['startDate' => 'start date', 'deadline' => 'end date'] as $k => $label) {
+                $new = $r[$k] ?? null;
+                $changed = $new !== null && (empty($old[$k]) || ts($new) !== ts((string) $old[$k]));
+                if ($changed && ts($new) < $todayStart) {
+                    throw new ApiError("The recruitment $label can’t be in the past.");
+                }
+            }
             if (!empty($merged['startDate']) && !empty($merged['deadline']) && ts($merged['deadline']) <= ts($merged['startDate'])) {
                 throw new ApiError('The recruitment deadline must be after its start date.');
             }
@@ -184,7 +202,7 @@ final class ClubController
     }
 
     /**
-     * Administrator only: add a new club. The logo (an uploaded image) and the description are required;
+     * Administrator only: add a new club. The logo and cover photo (uploaded images) and the description are required;
      * both appear on the club's profile page. The club starts with recruitment closed and a default
      * application form, which its manager can change later.
      */
@@ -210,6 +228,10 @@ final class ClubController
         $logo = trim((string) ($input['logo'] ?? ''));
         if (!ImageStore::isMediaRef($logo)) {
             throw new ApiError('Upload the club logo.');
+        }
+        $cover = trim((string) ($input['cover'] ?? ''));
+        if (!ImageStore::isMediaRef($cover)) {
+            throw new ApiError('Upload a cover photo for the club.');
         }
         $joinMode = Validator::oneOf($input['joinMode'] ?? 'application', ['application', 'open'], 'how students join');
         // Club-quiz matching: which interests lead students to this club, and the "why this club" text.
@@ -248,10 +270,10 @@ final class ClubController
                 ['id' => 'availability', 'label' => 'When are you usually free?', 'type' => 'choice', 'required' => true, 'options' => ['Weekday afternoons', 'Weekday evenings', 'Weekends', 'Flexible']],
             ],
         ];
-        tx(function () use ($id, $name, $short, $category, $tagline, $description, $mission, $logo, $quizTags, $quizReason, $joinMode, $founded, $recruitment, $manager) {
+        tx(function () use ($id, $name, $short, $category, $tagline, $description, $mission, $cover, $logo, $quizTags, $quizReason, $joinMode, $founded, $recruitment, $manager) {
             q('INSERT INTO clubs (id, name, short_name, category, tagline, description, mission, cover, logo, quiz_tags, quiz_reason, logo_color, member_count, founded, verified, featured, join_mode, socials, board, recruitment, approval, created_at)
-               VALUES (?,?,?,?,?,?,?,\'\',?,?,?,\'#10284B\',0,?,1,0,?,\'{}\',\'[]\',?,\'approved\',?)', [
-                $id, $name, $short, $category, $tagline, $description, $mission, $logo, jenc($quizTags), $quizReason !== '' ? $quizReason : null, $founded, $joinMode, jenc($recruitment), now_db(),
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,\'#10284B\',0,?,1,0,?,\'{}\',\'[]\',?,\'approved\',?)', [
+                $id, $name, $short, $category, $tagline, $description, $mission, $cover, $logo, jenc($quizTags), $quizReason !== '' ? $quizReason : null, $founded, $joinMode, jenc($recruitment), now_db(),
             ]);
             UserRepository::createManager($manager, $id);
             ActivityLog::record("The Student Activities Office added the club $name, managed by {$manager['name']}");

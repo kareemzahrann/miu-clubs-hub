@@ -11,11 +11,11 @@ import { readImageFile } from '../../lib/readImage';
 import { cn, isMiuEmail, passwordError } from '../../lib/utils';
 import { CLUB_CATEGORIES, QUIZ_TAGS, QUIZ_TAG_LABELS, type Club, type ClubCategory, type QuizTag } from '../../types';
 
-type Errors = Partial<Record<'name' | 'shortName' | 'description' | 'logo' | 'mgrName' | 'mgrEmail' | 'mgrPassword' | 'form', string>>;
+type Errors = Partial<Record<'name' | 'shortName' | 'description' | 'logo' | 'cover' | 'mgrName' | 'mgrEmail' | 'mgrPassword' | 'form', string>>;
 
 /**
  * The club form, used three ways:
- *  - mode "create": the administrator adds a club (logo, description and a manager account are required);
+ *  - mode "create": the administrator adds a club (logo, cover photo, description and a manager account are required);
  *  - mode "admin": the administrator edits any club;
  *  - mode "manager": a club manager edits their own club's profile (not its name, category or how students join).
  * The logo and description are shown on the club profile.
@@ -25,6 +25,7 @@ export function ClubDialog({ open, onClose, mode, club }: { open: boolean; onClo
   const toast = useToast();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
+  const coverRef = useRef<HTMLInputElement>(null);
   const creating = mode === 'create';
   const canRename = mode !== 'manager';
   const [name, setName] = useState('');
@@ -35,12 +36,14 @@ export function ClubDialog({ open, onClose, mode, club }: { open: boolean; onClo
   const [mission, setMission] = useState('');
   const [joinMode, setJoinMode] = useState<'application' | 'open'>('application');
   const [logo, setLogo] = useState('');
+  const [cover, setCover] = useState('');
   const [quizTags, setQuizTags] = useState<QuizTag[]>([]);
   const [quizReason, setQuizReason] = useState('');
   const [mgrName, setMgrName] = useState('');
   const [mgrEmail, setMgrEmail] = useState('');
   const [mgrPassword, setMgrPassword] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
 
@@ -49,7 +52,7 @@ export function ClubDialog({ open, onClose, mode, club }: { open: boolean; onClo
     if (!open) return;
     setName(club?.name ?? ''); setShortName(club?.shortName ?? ''); setCategory(club?.category ?? CLUB_CATEGORIES[0]);
     setTagline(club?.tagline ?? ''); setDescription(club?.description ?? ''); setMission(club?.mission ?? '');
-    setJoinMode(club?.joinMode ?? 'application'); setLogo(club?.logo ?? ''); setQuizTags(Array.isArray(club?.quizTags) ? club.quizTags : []);
+    setJoinMode(club?.joinMode ?? 'application'); setLogo(club?.logo ?? ''); setCover(club?.cover ?? ''); setQuizTags(Array.isArray(club?.quizTags) ? club.quizTags : []);
     setQuizReason(club?.quizReason ?? ''); setMgrName(''); setMgrEmail(''); setMgrPassword(''); setErrors({});
   }, [open, club]);
 
@@ -68,6 +71,19 @@ export function ClubDialog({ open, onClose, mode, club }: { open: boolean; onClo
     setLogo(r.value);
   };
 
+  const pickCover = async (file?: File) => {
+    if (!file) return;
+    clear('cover');
+    const read = await readImageFile(file);
+    if (!read.ok) return setErrors((e) => ({ ...e, cover: read.error }));
+    setUploadingCover(true);
+    const r = await uploadImage(read.data);
+    setUploadingCover(false);
+    if (coverRef.current) coverRef.current.value = '';
+    if (!r.ok || !r.value) return setErrors((e) => ({ ...e, cover: r.ok ? 'Upload failed.' : r.error }));
+    setCover(r.value);
+  };
+
   const save = async () => {
     const e: Errors = {};
     if (canRename) {
@@ -77,6 +93,7 @@ export function ClubDialog({ open, onClose, mode, club }: { open: boolean; onClo
     }
     if (description.trim().length < 30) e.description = 'Describe the club in at least 30 characters.';
     if (creating && !logo) e.logo = 'Upload the club logo.';
+    if (creating && !cover) e.cover = 'Upload a cover photo for the club.';
     if (creating) {
       if (mgrName.trim().length < 3) e.mgrName = 'Enter the manager’s full name.';
       if (!isMiuEmail(mgrEmail)) e.mgrEmail = 'Use a university address ending in @miuegypt.edu.eg.';
@@ -90,7 +107,7 @@ export function ClubDialog({ open, onClose, mode, club }: { open: boolean; onClo
     const profile = { tagline: tagline.trim(), description: description.trim(), mission: mission.trim(), quizTags, quizReason: quizReason.trim() };
     if (creating) {
       const r = await createClub({
-        ...profile, name: name.trim(), shortName: shortName.trim(), category, joinMode, founded: new Date().getFullYear(), logo,
+        ...profile, name: name.trim(), shortName: shortName.trim(), category, joinMode, founded: new Date().getFullYear(), logo, cover,
         quizReason: quizReason.trim() || undefined, manager: { name: mgrName.trim(), email: mgrEmail.trim().toLowerCase(), password: mgrPassword },
       });
       setSaving(false);
@@ -104,6 +121,7 @@ export function ClubDialog({ open, onClose, mode, club }: { open: boolean; onClo
     const r = await updateClub(club.id, {
       ...profile,
       ...(logo !== (club.logo ?? '') ? { logo } : {}),
+      ...(cover && cover !== (club.cover ?? '') ? { cover } : {}),
       ...(canRename ? { name: name.trim(), shortName: shortName.trim(), category, joinMode } : {}),
     });
     setSaving(false);
@@ -117,12 +135,12 @@ export function ClubDialog({ open, onClose, mode, club }: { open: boolean; onClo
       open={open}
       onClose={onClose}
       title={creating ? 'Add a club' : `Edit ${club?.name ?? 'club'}`}
-      description="The logo and description appear on the club's profile page."
+      description="The logo, cover photo and description appear on the club's profile page."
       size="lg"
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={save} loading={saving} disabled={uploading}>{creating ? 'Add club' : 'Save changes'}</Button>
+          <Button onClick={save} loading={saving} disabled={uploading || uploadingCover}>{creating ? 'Add club' : 'Save changes'}</Button>
         </>
       }
     >
@@ -141,6 +159,23 @@ export function ClubDialog({ open, onClose, mode, club }: { open: boolean; onClo
             <input ref={fileRef} id="ac-logo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={(e) => void pickLogo(e.target.files?.[0])} />
             <Button variant="secondary" loading={uploading} onClick={() => fileRef.current?.click()}>
               {logo || club ? 'Change logo' : 'Upload logo'}
+            </Button>
+          </div>
+        </Field>
+        <Field label="Cover photo" htmlFor="ac-cover" required={creating} error={errors.cover} hint="Shown at the top of the club page and on club cards. JPG, PNG, WebP or GIF, up to 4 MB. A wide picture looks best.">
+          <div className="space-y-2">
+            <div className={cn('grid h-36 w-full place-items-center overflow-hidden rounded-xl border border-dashed bg-surface', errors.cover ? 'border-red-400' : 'border-line')}>
+              {cover ? (
+                <img src={cover} alt="Cover preview" className="h-full w-full object-cover" />
+              ) : (
+                <span className="flex flex-col items-center gap-1 text-[13px] text-ink-faint">
+                  <ImagePlus className="h-6 w-6" /> No cover photo yet
+                </span>
+              )}
+            </div>
+            <input ref={coverRef} id="ac-cover" type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={(e) => void pickCover(e.target.files?.[0])} />
+            <Button variant="secondary" loading={uploadingCover} onClick={() => coverRef.current?.click()}>
+              {cover ? 'Change cover photo' : 'Upload cover photo'}
             </Button>
           </div>
         </Field>

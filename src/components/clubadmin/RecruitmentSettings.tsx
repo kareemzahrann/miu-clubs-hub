@@ -34,18 +34,23 @@ export function RecruitmentSettings({ clubId }: { clubId: string }) {
   const save = async () => {
     if (split(f.departments).length === 0) return setErr('List at least one open position.');
     if (f.status === 'open' && !f.startDate) return setErr('Set the date recruitment starts.');
-    if (f.startDate && f.deadline && f.deadline < f.startDate) return setErr('The end date must be after the start date.');
+    // Dates that were not touched keep their saved value, so an old start date doesn't block other changes.
+    const today = dateKey(new Date());
+    const startChanged = f.startDate !== (r.startDate ? dateKey(r.startDate) : '');
+    const deadlineChanged = f.deadline !== (r.deadline ? dateKey(r.deadline) : '');
+    if (startChanged && f.startDate && f.startDate < today) return setErr('The start date can’t be in the past.');
+    if (deadlineChanged && f.deadline && f.deadline < today) return setErr('The end date can’t be in the past.');
+    if (f.startDate && f.deadline && f.deadline < f.startDate) return setErr('The end date can’t be before the start date.');
     if (form.some((q) => !q.label.trim())) return setErr('Every question in the form needs a text.');
     if (form.some((q) => q.type === 'choice' && (q.options ?? []).filter((o) => o.trim()).length < 2)) return setErr('Choice questions need at least two choices.');
     if (f.status === 'open' && club.joinMode === 'application' && !f.deadline) return setErr('Set an application deadline when recruitment is open.');
-    if (f.deadline && new Date(f.deadline) < new Date(dateKey(new Date()))) return setErr('The deadline can’t be in the past.');
     setErr(undefined);
     const res = await updateClub(clubId, {
       recruitment: {
         ...r,
         status: f.status,
-        startDate: f.startDate ? new Date(`${f.startDate}T00:00`).toISOString() : undefined,
-        deadline: f.deadline ? new Date(`${f.deadline}T23:59`).toISOString() : undefined,
+        startDate: !f.startDate ? undefined : startChanged ? new Date(`${f.startDate}T00:00`).toISOString() : r.startDate,
+        deadline: !f.deadline ? undefined : deadlineChanged ? new Date(`${f.deadline}T23:59`).toISOString() : r.deadline,
         form: form.map((q) => ({ ...q, label: q.label.trim(), options: q.options?.map((o) => o.trim()).filter(Boolean) })),
         departments: split(f.departments),
         requiredSkills: split(f.requiredSkills),

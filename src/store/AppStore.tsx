@@ -32,6 +32,7 @@ export type SlotInput = Omit<InterviewSlot, 'id' | 'bookedBy' | 'startTime'> & {
 export type NewManagerInput = { name: string; email: string; password: string };
 export type NewClubInput = Pick<Club, 'name' | 'shortName' | 'category' | 'tagline' | 'description' | 'mission' | 'joinMode' | 'founded' | 'quizTags' | 'quizReason'> & {
   logo: string;
+  cover: string;
   manager: NewManagerInput;
 };
 
@@ -137,7 +138,7 @@ function useStoreValue(initial: { data: DataState; userId: string | null; demoMo
     leaveClub: (clubId: string) => fire('leaveClub', { clubId }),
     updateClub: (
       clubId: string,
-      patch: Partial<Pick<Club, 'tagline' | 'description' | 'mission' | 'logo' | 'quizTags' | 'quizReason' | 'name' | 'shortName' | 'category' | 'joinMode'>> & { recruitment?: Partial<Recruitment> },
+      patch: Partial<Pick<Club, 'tagline' | 'description' | 'mission' | 'logo' | 'cover' | 'quizTags' | 'quizReason' | 'name' | 'shortName' | 'category' | 'joinMode'>> & { recruitment?: Partial<Recruitment> },
     ) => call('updateClub', { clubId, patch }),
     addClubManager: (clubId: string, manager: NewManagerInput) => call('addClubManager', { clubId, manager }),
     setClubApproval: (clubId: string, approval: Club['approval']) => fire('setClubApproval', { clubId, approval }),
