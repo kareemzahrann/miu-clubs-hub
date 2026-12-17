@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 function seed_database(): array
 {
-    ensure_schema(); // add any newer columns to a database made from an older schema.sql
+    Schema::upgrade(); // add any newer columns to a database made from an older schema.sql
     $file = __DIR__ . '/seed.json';
     $seed = json_decode((string) file_get_contents($file), true);
     if (!is_array($seed) || empty($seed['users'])) {
@@ -39,7 +39,7 @@ function seed_database(): array
     $days = (int) round($dayShift / 86400);
     $shiftDate = static fn(string $ymd) => (new DateTimeImmutable($ymd))->modify(($days >= 0 ? '+' : '') . $days . ' days')->format('Y-m-d');
 
-    $pdo = db();
+    $pdo = Database::connection();
     // Keep what real people created: accounts that signed up (or that the administrator made for a
     // new club) and clubs the administrator added. Their posts, events and applications are not kept.
     $seedEmails = array_map('strtolower', array_column($seed['users'], 'email'));

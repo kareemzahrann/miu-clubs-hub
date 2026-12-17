@@ -10,17 +10,15 @@
  */
 declare(strict_types=1);
 
-require __DIR__ . '/../lib/core.php';
-require __DIR__ . '/../lib/notify.php';
-require __DIR__ . '/../lib/mailer.php';
+require __DIR__ . '/../bootstrap.php';
 
 $args = array_slice($argv, 1);
 $m = config('mail');
 if (in_array('--status', $args, true)) {
-    echo mail_enabled() ? "      Real e-mail: ON, sent as \"{$m['from_name']}\" <" . ($m['from'] ?: $m['username']) . ">\n" : "      Real e-mail: OFF (sign-up e-mails only go to the demo inbox)\n";
+    echo Notifier::mailEnabled() ? "      Real e-mail: ON, sent as \"{$m['from_name']}\" <" . ($m['from'] ?: $m['username']) . ">\n" : "      Real e-mail: OFF (sign-up e-mails only go to the demo inbox)\n";
     exit(0);
 }
-if (mail_enabled() && !in_array('--change', $args, true)) {
+if (Notifier::mailEnabled() && !in_array('--change', $args, true)) {
     exit(0);
 }
 
@@ -67,11 +65,11 @@ $settings = [
 ];
 
 echo "\n  Sending a test e-mail to $user ...\n";
-$err = smtp_send_all([[
+$err = Mailer::sendAll([[
     $user,
     'MIU Clubs Hub e-mail is working',
     "This is a test from MIU Clubs Hub. Sign-up and password-reset e-mails will now be sent from this account.\n",
-    email_html('MIU Clubs Hub e-mail is working', 'This is a test from MIU Clubs Hub. Sign-up and password-reset e-mails will now be sent from this account.', null),
+    Notifier::emailHtml('MIU Clubs Hub e-mail is working', 'This is a test from MIU Clubs Hub. Sign-up and password-reset e-mails will now be sent from this account.', null),
 ]], $settings['mail']);
 if ($err !== null) {
     echo "  [!] It didn't work: $err\n";

@@ -11,7 +11,7 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-require __DIR__ . '/../lib/core.php';
+require __DIR__ . '/../bootstrap.php';
 require __DIR__ . '/seeder.php';
 
 date_default_timezone_set('UTC');

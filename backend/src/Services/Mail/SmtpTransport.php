@@ -1,67 +1,12 @@
 <?php
 /**
- * Sends real e-mail through an SMTP server (Gmail, Outlook/Office 365, the university mail server, ...).
- * No extra packages needed: a small SMTP client using PHP's openssl extension (on by default in XAMPP).
+ * SMTP implementation of MailTransport (STARTTLS or SSL, login, UTF-8 text and HTML).
  *
- * Turn it on in backend/config.local.php (see config.local.example.php):
- *   'mail' => ['enabled' => true, 'host' => 'smtp.gmail.com', 'port' => 587, 'secure' => 'tls',
- *              'username' => 'you@gmail.com', 'password' => 'your app password', 'from' => 'you@gmail.com']
+ * No extra packages needed: it uses PHP's openssl extension, which XAMPP has by default.
  */
 declare(strict_types=1);
 
-final class MailError extends RuntimeException
-{
-}
-
-/**
- * Sends messages over one connection. Each message: [to, subject, text, html].
- * Returns null when all were sent, or the first error message. Every result is written to
- * backend/storage/mail.log, so a broken mail setting never breaks the site.
- */
-function smtp_send_all(array $messages, ?array $settings = null): ?string
-{
-    if (!$messages) {
-        return null;
-    }
-    $m = $settings ?? config('mail');
-    $from = (string) ($m['from'] ?: $m['username']);
-    $name = (string) ($m['from_name'] ?? 'MIU Clubs Hub');
-    try {
-        $s = new SmtpClient($m);
-    } catch (Throwable $e) {
-        mail_log('FAILED to connect: ' . $e->getMessage() . ' (' . count($messages) . ' e-mail(s) not sent)');
-        return $e->getMessage();
-    }
-    $error = null;
-    foreach ($messages as [$to, $subject, $text, $html]) {
-        try {
-            if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
-                throw new MailError("Invalid recipient address $to");
-            }
-            $s->send($from, $name, $to, $subject, $text, $html);
-            mail_log("sent to $to: $subject");
-        } catch (Throwable $e) {
-            mail_log("FAILED to $to: $subject — " . $e->getMessage());
-            $error ??= $e->getMessage();
-            if (!$s->alive()) {
-                break;
-            }
-            $s->reset();
-        }
-    }
-    $s->close();
-    return $error;
-}
-
-function mail_log(string $line): void
-{
-    $dir = __DIR__ . '/../storage';
-    // Local university time (config 'timezone'), the same in the web server and the setup tool.
-    $now = (new DateTimeImmutable('now', new DateTimeZone((string) (config('timezone') ?: 'UTC'))))->format('Y-m-d H:i:s');
-    @file_put_contents("$dir/mail.log", "[$now] $line\n", FILE_APPEND);
-}
-
-final class SmtpClient
+final class SmtpTransport implements MailTransport
 {
     /** @var resource */
     private $sock;
