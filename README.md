@@ -74,7 +74,7 @@ By default e-mails only go to the demo inbox. To send them to the real address (
 
 **By hand:**
 
-1. Copy `backend/config.local.example.php` to `backend/config.local.php` (this file is in `.gitignore`, so the password never goes to GitHub).
+1. Copy `backend/config.local.example.php` to `backend/config.local.php`. In this team's private repo the file is committed on purpose, so every teammate's copy sends real e-mail; if the repo is ever made public, delete it from the repo and cancel the App Password first.
 2. Fill in your mail account. **Gmail:** turn on 2-Step Verification, create an App Password at <https://myaccount.google.com/apppasswords>, and paste its 16 characters as `password` (your normal password won't work). **Outlook / Office 365:** host `smtp.office365.com`, port `587`, secure `tls`.
 3. Restart Apache in XAMPP. Make sure `extension=openssl` is on in `php.ini` (it is by default).
 4. Sign up with a real address you can open. Every send, skip or failure is written to `backend/storage/mail.log`, with the reason if it failed.

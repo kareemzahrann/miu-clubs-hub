@@ -2,7 +2,7 @@
 /**
  * Sets up real e-mail for MIU Clubs Hub (run by "Start MIU Clubs Hub.bat", or: php backend/tools/setup-mail.php).
  * Asks for the Gmail address and App Password, saves them in backend/config.local.php
- * (never committed to GitHub) and sends a test e-mail to check they work.
+ * (kept in the team's private GitHub repo) and sends a test e-mail to check they work.
  *
  *   php backend/tools/setup-mail.php            ask (only if e-mail isn't set up yet)
  *   php backend/tools/setup-mail.php --change   ask again, to change the account
@@ -77,7 +77,7 @@ if ($err !== null) {
     exit(0);
 }
 $file = __DIR__ . '/../config.local.php';
-$php = "<?php\n// Mail account for MIU Clubs Hub, written by backend/tools/setup-mail.php.\n// This file is in .gitignore: it never goes to GitHub. Delete it to turn real e-mail off.\nreturn " . var_export($settings, true) . ";\n";
+$php = "<?php\n// Mail account for MIU Clubs Hub, written by backend/tools/setup-mail.php.\n// The team keeps this file in its private GitHub repo so every copy sends real e-mail. Delete it to turn real e-mail off.\nreturn " . var_export($settings, true) . ";\n";
 if (file_put_contents($file, $php) === false) {
     echo "  [!] Could not save backend/config.local.php.\n\n";
     exit(0);

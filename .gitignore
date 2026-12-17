@@ -3,7 +3,8 @@ dist
 dist-single
 *.log
 .DS_Store
-backend/config.local.php
+# backend/config.local.php (the team's e-mail account) is kept in the private repo on purpose,
+# so every teammate's copy sends real activation e-mails.
 
 # Test results (docs/TESTING.md is generated from them)
 tests/results/
